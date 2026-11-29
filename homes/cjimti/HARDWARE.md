@@ -26,14 +26,14 @@ file is the controller, power, wiring and what it measures. Keep it current when
 
 ## Pixels and ports
 
-562 12 V WS2811 pixels in six runs: Porch Front and Porch Right at 2" spacing on the new rail, the others still at 3" (see
+601 12 V WS2811 pixels in six runs: Porch Left, Porch Front and Porch Right at 2" spacing on the new rail, the others still at 3" (see
 [Planned](#planned-new-metal-rail-at-2-spacing)). The controller sits centrally, at the back-left corner of the porch;
 two ports carry the house, ports 3-8 are unused.
 
 | port | runs, in data order                              | pixels | channels | power injection                                |
 |-----:|--------------------------------------------------|-------:|----------|------------------------------------------------|
-| 1    | Porch Left (82), Left (98), Side (81)            | 261    | 1-783    | far end (back end of Side), 5 A fuse; see Open |
-| 2    | Porch Front (107), Porch Right (74), Right (120) | 301    | 784-1686 | far end (free end of Right), 5 A fuse; see Open |
+| 1    | Porch Left (121), Left (98), Side (81)           | 300    | 1-900    | far end (back end of Side), 5 A fuse; see Open |
+| 2    | Porch Front (107), Porch Right (74), Right (120) | 301    | 901-1803 | far end (free end of Right), 5 A fuse; see Open |
 
 Each port is fed from both ends when its injection is on: the controller end through the port's eFuse, the far end
 through its own 5 A fuse.
@@ -159,11 +159,11 @@ the box if the SoC passes about 80 °C.
 ## Planned: new metal rail at 2" spacing
 
 The same rooflines at 2" instead of 3" is 1.5x the pixels: about 752. It goes up a run at a time; Porch Front is
-done (107, 2026-11-21), and so is Porch Right (74, 2026-11-22).
+done (107, 2026-11-21), and so are Porch Right (74, 2026-11-22) and Porch Left (121, 2026-11-28).
 
 | run         | at 3" | at 2"      |
 |-------------|------:|-----------:|
-| Porch Left  |    82 |        123 |
+| Porch Left  |    82 | 121 (done) |
 | Left        |    98 |        147 |
 | Side        |    81 |        122 |
 | Porch Front |    71 | 107 (done) |
@@ -175,7 +175,7 @@ about half:
 
 | port | pixels | full white | each end | at 80% channel, each end |
 |-----:|-------:|-----------:|---------:|-------------------------:|
-| 1 today (3", 261)       | 261 | ~11.8 A | ~5.9 A | ~4.8 A |
+| 1 today (300)           | 300 | ~13.5 A | ~6.8 A | ~5.4 A |
 | 2 today (301)           | 301 | ~13.6 A | ~6.8 A | ~5.5 A |
 | 1 at 2" on two ports    | 392 | ~17.7 A | ~8.9 A | ~7.2 A |
 | 2 at 2" on two ports    | 361 | ~16.3 A | ~8.2 A | ~6.6 A |
@@ -183,8 +183,8 @@ about half:
 The ends are a 5.2 A eFuse and a 5 A fuse, so **once injection works, full white is already over both on today's
 ports**; the starving is what hides it now (and the catalog does reach full white: GD03 Dawn holds it a second). At
 2" the whole house is about 34 A (410 W) at full white: more than one LRS-350-12 (29 A), within the two. Before
-injection goes back in, cap the draw: FPP brightness (60% keeps port 1 at 4.4 A an end, but port 2, at 301 pixels since Porch Right went to 2", at 5.1 A;
-55% brings it to 4.7 A), or a cap on each
+injection goes back in, cap the draw: FPP brightness (60% puts both ports at about 5.1 A an end now that each has 300-301 pixels;
+55% brings them to 4.6-4.7 A), or a cap on each
 port's frame draw in the build. For 2", spread the runs over more ports (3-8 are wired and unused, each with its own
 eFuse; PSU2 is there for injection): one run a port, e.g. Right's 180 at about 8.1 A, is about 4 A an end. Data is
 well inside the 800-pixel port rating.
