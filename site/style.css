@@ -278,6 +278,8 @@ body.page { height: auto; overflow: visible; }
 .hw svg { display: block; width: 100%; min-width: 560px; height: auto; }
 .hw .run { fill: none; stroke-width: 7; stroke-linejoin: round; opacity: 0.35; }
 .hw .dots { fill: none; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 0 15; }
+.hw .dots.d2 { stroke-dasharray: 0 14; }   /* 2" and 3" spacing, 2:3 */
+.hw .dots.d3 { stroke-dasharray: 0 21; }
 .hw .p1 { stroke: #ff6a1f; }
 .hw .p2 { stroke: #3fd0c9; }
 .hw .p1f { fill: #ff6a1f; }
@@ -317,6 +319,7 @@ body.page { height: auto; overflow: visible; }
 .sw.p2 { background: #3fd0c9; }
 .sw.pw { background: repeating-linear-gradient(90deg, #ff4d6d 0 6px, transparent 6px 9px); }
 .sw.ch { background: var(--muted); }
+.sw.sp { height: 6px; background: radial-gradient(circle, var(--muted) 2px, transparent 2.5px) 0 0 / 6px 6px repeat-x; }
 .doc footer { padding-top: 16px; }
 /* About: three pages. Wide screens: the pages and the current page's sections in a sticky column on the left (as a set
    page lists its scenes), the text beside it. Narrow screens: the pages as tabs above the text. */
