@@ -144,8 +144,9 @@ with no drop to speak of, draw in a straight line.
 So a pixel draws about **45 mA at full white** with the 80% brightness (15 mA a channel), linear in the channel value,
 plus 0.13 mA idle. Low loads follow that exactly: the night loops measured 0.18 A (Candlelight), 0.22 A (Food Coma)
 and 0.57 A (Amber Waves), and Daylight 0.24 A, each within 0.01 A of `0.07 A + 15 mA x the sum of channel values`.
-Fully fed, the house at full white would draw about 25 A (310 W), 12-14 A a port: the starving is what keeps the
-ports under their limits today. See [Planned](#planned-new-metal-rail-at-2-spacing) for what that means.
+Fully fed, the house at full white would draw at most about 30 A (365 W) at 669 pixels, if every pixel got a full 12 V
+(voltage drop keeps the real draw below that): 13.5 A on port 1 (300) and 16.6 A on
+port 2 (369). Starving keeps port 1 under its limits; port 2 has been fully fed since 2026-11-29, so only a cap does. See [Planned](#planned-new-metal-rail-at-2-spacing) for what that means.
 
 The heaviest show moments on the first full night (2026-11-14, Das Rheingold's finale): port 1 3.8 A peak and 2.4 A
 average over Entry into Valhalla, port 2's controller end 3.0 A peak. No eFuse trips. The catalog does reach full
@@ -182,7 +183,7 @@ about half:
 
 The ends are a 5.2 A eFuse and a 5 A fuse, so **once injection works, full white is already over both on today's
 ports**; the starving is what hides it now (and the catalog does reach full white: GD03 Dawn holds it a second). At
-2" the whole house is about 34 A (410 W) at full white: more than one LRS-350-12 (29 A), within the two. Before
+2" the whole house at full white is at most about 34 A (410 W), less with voltage drop: more than one LRS-350-12 (29 A), within the two. Before
 injection goes back in, cap the draw: FPP brightness (60% puts port 1, at 300 pixels, at about 5.1 A an end, and port 2, at 369 since Right went to 2", at
 6.2 A; 55% brings port 1 to 4.6 A, and port 2 needs 45% for 4.7 A), or a cap on each
 port's frame draw in the build. For 2", spread the runs over more ports (3-8 are wired and unused, each with its own

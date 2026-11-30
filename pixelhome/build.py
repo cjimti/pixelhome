@@ -163,14 +163,21 @@ def version():
 
 
 def _stamp_version(out, label, link):
-    """Fill each page's <span class="version"></span> with a quiet link to the release it was built from."""
+    """Fill each page's <span class="version"></span> with a quiet link to the release it was built from, and give
+    every page site/update.js, which reloads it when /version.json (written here) names a newer release."""
+    with open(os.path.join(out, 'version.json'), 'w') as fh:
+        json.dump(dict(version=label), fh)
+    check = f'<script src="/update.js?v={label}" data-version="{label}" defer></script>\n</body>'
     for page in glob.glob(os.path.join(out, '**', '*.html'), recursive=True):
         with open(page) as fh:
             html = fh.read()
-        if '<span class="version"></span>' in html:
+        new = html.replace('<span class="version"></span>',
+                           f'<a class="version" href="{link}" title="The release this site was built from">{label}</a>')
+        if '</body>' in new and '/update.js' not in new:
+            new = new.replace('</body>', check, 1)
+        if new != html:
             with open(page, 'w') as fh:
-                fh.write(html.replace('<span class="version"></span>',
-                                      f'<a class="version" href="{link}" title="The release this site was built from">{label}</a>'))
+                fh.write(new)
 
 
 def _has_music(s):

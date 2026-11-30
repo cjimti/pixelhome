@@ -479,6 +479,7 @@
   const music = new Audio();
   music.preload = 'auto';
   music.addEventListener('ended', () => { if (playing) advance(); });
+  window.pixelhomeBusy = () => playing || !music.paused;    // update.js waits for a tap while a show plays
   let soundOn = false;
   try { soundOn = localStorage.getItem('pixelhome.sound') === '1'; } catch (e) { /* storage blocked */ }
   const hasMusic = () => !!(seq && seq.meta.audio && music.getAttribute('src'));

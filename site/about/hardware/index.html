@@ -176,10 +176,12 @@ gtag('config', 'G-KQYBQLRBMP');
       <li><b>45 mA</b><span>one pixel at full white</span></li>
       <li><b>2–7 W</b><span>an all-night loop, a few cents a night</span></li>
       <li><b>3.8 A</b><span>the busiest port at the peak of a show</span></li>
-      <li><b>~310 W</b><span>the whole house at full white, fully fed</span></li>
+      <li><b>~365 W</b><span>the most the whole house could draw at full white</span></li>
     </ul>
-    <p>That last number is the one to plan around. Each end of a port is protected at about 5 A, and a fully fed port
-      at full white wants 12 to 14 A, 6 to 7 A at each end. Port 1 can't draw that much because it only gets power from one
+    <p>That last number is a ceiling: it's 45 mA for every pixel, which only a pixel getting a full 12V draws. Down a long
+      run the voltage sags and the pixels draw less, so the real figure is lower; how much lower depends on the injection.
+      It's still the one to plan around. Each end of a port is protected at about 5 A, and a port at that ceiling
+      wants 13 to 17 A, 7 to 8 A at each end. Port 1 can't draw that much because it only gets power from one
       end, but port 2 now has its injection, so the brightest frames need a cap on each port's draw so
       a show never trips a fuse.</p>
   </section>
@@ -203,7 +205,7 @@ gtag('config', 'G-KQYBQLRBMP');
         </tbody>
       </table>
     </div>
-    <p>At 2 inches the house at full white would want about 34 A, more than one supply gives and within the two. The
+    <p>At 2 inches that ceiling is about 34 A, more than one supply gives and within the two. The
       plan is to spread the runs over more of the controller's ports, one run a port, with the second supply feeding
       their far ends.</p>
   </section>
