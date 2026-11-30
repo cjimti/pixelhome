@@ -1,6 +1,6 @@
 {
   "name": "Roofline House",
-  "description": "Single-story house with a front porch. 601 RGB pixels along the roofline in six runs, driven by FPP on a Kulp K8-PB.",
+  "description": "Single-story house with a front porch. 669 RGB pixels along the roofline in six runs, driven by FPP on a Kulp K8-PB.",
   "units": "xLights layout units",
   "controller": {
     "name": "fpp2",
@@ -49,7 +49,7 @@
     {
       "name": "Right",
       "start_channel": 1444,
-      "nodes": 120,
+      "nodes": 188,
       "first": [152.977707, 149.444702, -190.836594],
       "last": [628.623459, 149.444702, -190.836598]
     }

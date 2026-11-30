@@ -19,15 +19,26 @@ FPP's whole schedule: every day and night still to come, the daytime loops, the 
 the night's playlist at its published time, and the loops again until the next morning.
 
 A playlist that already exists keeps its order (items still on the site stay where they are, new ones go at the
-end), so a hand-arranged running order survives a sync. Files are uploaded when missing or a different size.
+end), so a hand-arranged running order survives a sync. Files are uploaded when missing or changed: a different
+size, or different contents by the SHA-256 recorded in uploads/pixelhome-sync.json on the player at the last upload
+(a re-rendered soundtrack is the same size; with no record, a file is uploaded once and recorded).
 Then everything else goes: sequences, music and playlists the site doesn't have, and any schedule entry that isn't
 one of the home's nights. The sequence and song
 FPP is playing right now are never overwritten or deleted; the next sync catches up with them.
 """
-import argparse, datetime as dt, json, os, sys, urllib.error, urllib.parse, urllib.request
+import argparse, datetime as dt, hashlib, json, os, sys, urllib.error, urllib.parse, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 q = urllib.parse.quote
+MANIFEST = 'pixelhome-sync.json'        # in FPP's uploads/: {"<dir>/<name>": sha256 of the file last uploaded}
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for chunk in iter(lambda: f.read(1 << 20), b''):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 class FPP:
@@ -184,11 +195,20 @@ def main():
     files, lists, sched, by_name = wanted(a.dist, a.home)
     night_lists, new_sched = nights(sched, by_name, dt.datetime.now().astimezone(), {n for n, _, _ in lists}) if sched else ([], None)
     have = {d: {f['name']: f['sizeBytes'] for f in fpp.get(f'files/{d}')['files']} for d in files}
+    try:
+        sums = fpp.get(f'file/uploads/{MANIFEST}')
+        sums = sums if isinstance(sums, dict) else {}
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            raise
+        sums = {}
+    local = {f'{d}/{n}': sha256(p) for d in files for n, p in files[d].items()}
     status = fpp.get('fppd/status')
     playing = {status.get('current_sequence', ''), status.get('current_song', '')}
 
     upload = [(d, n, p) for d in files for n, p in sorted(files[d].items())
-              if have[d].get(n) != os.path.getsize(p) and n not in playing]
+              if (have[d].get(n) != os.path.getsize(p) or sums.get(f'{d}/{n}') != local[f'{d}/{n}'])
+              and n not in playing]
     delete = [(d, n) for d in files for n in sorted(have[d]) if n not in files[d]]
     lists_have = fpp.get('playlists')
     lists_new = {name for name, _, _ in lists + night_lists}
@@ -219,12 +239,24 @@ def main():
         print('(plan only: run with --apply)')
         return
 
+    def record():                       # what's on the player now, for the next sync to compare against
+        keep = {k: v for k, v in sums.items() if k.split('/', 1)[1] in have.get(k.split('/', 1)[0], {})}
+        fpp.call('POST', f'file/uploads/{MANIFEST}', json.dumps(keep, indent=0, sort_keys=True).encode(),
+                 'application/octet-stream')
+
     for i, (d, n, p) in enumerate(upload, 1):
         with open(p, 'rb') as f:
             r = fpp.call('POST', f'file/{d}/{q(n)}', f.read(), 'application/octet-stream')
         if not (isinstance(r, dict) and r.get('status') == 'OK'):
+            record()
             sys.exit(f'upload of {d}/{n} failed: {r}')
+        sums[f'{d}/{n}'] = local[f'{d}/{n}']
+        have[d][n] = os.path.getsize(p)
         print(f'  [{i}/{len(upload)}] {d}/{n}')
+    for d, n in delete:
+        if n not in playing:
+            have[d].pop(n, None)
+    record()
     for name, desc, items in lists + night_lists:
         old = fpp.get(f'playlist/{q(name)}') if name in lists_have else None
         pl = dict(name=name, version=3, repeat=0, loopCount=0, desc=desc, random=0, empty=False, leadIn=[],

@@ -11,13 +11,13 @@ gtag('config', 'G-KQYBQLRBMP');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The hardware · Pixelhome</title>
-<meta name="description" content="The hardware behind Pixelhome: 601 12V pixels in six runs along the roofline, a Kulp K8-PB running FPP in a weatherproof box, two Mean Well supplies, what it all draws, and the move to a pixel every 2 inches.">
+<meta name="description" content="The hardware behind Pixelhome: 669 12V pixels in six runs along the roofline, a Kulp K8-PB running FPP in a weatherproof box, two Mean Well supplies, what it all draws, and the move to a pixel every 2 inches.">
 <meta name="theme-color" content="#0b0a09">
 <link rel="canonical" href="https://pixelhome.app/about/hardware/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Pixelhome">
 <meta property="og:title" content="The hardware behind Pixelhome">
-<meta property="og:description" content="601 12V pixels along a roofline, a Kulp K8-PB running FPP in a weatherproof box, two supplies, and what it all draws.">
+<meta property="og:description" content="669 12V pixels along a roofline, a Kulp K8-PB running FPP in a weatherproof box, two supplies, and what it all draws.">
 <meta property="og:url" content="https://pixelhome.app/about/hardware/">
 <meta property="og:image" content="https://pixelhome.app/og.png">
 <meta property="og:image:width" content="1200">
@@ -25,7 +25,7 @@ gtag('config', 'G-KQYBQLRBMP');
 <meta property="og:image:alt" content="A single-story house at night, its roofline lit by orange and red pixel lights">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="The hardware behind Pixelhome">
-<meta name="twitter:description" content="601 12V pixels along a roofline, a Kulp K8-PB running FPP in a weatherproof box, two supplies, and what it all draws.">
+<meta name="twitter:description" content="669 12V pixels along a roofline, a Kulp K8-PB running FPP in a weatherproof box, two supplies, and what it all draws.">
 <meta name="twitter:image" content="https://pixelhome.app/og.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -52,25 +52,25 @@ gtag('config', 'G-KQYBQLRBMP');
   <section class="intro">
     <p class="kicker">About · The house</p>
     <h1>The hardware</h1>
-    <p class="lede">601 12V pixels along the roofline, one controller in a weatherproof box on the ground, and two power
+    <p class="lede">669 12V pixels along the roofline, one controller in a weatherproof box on the ground, and two power
       supplies. Here's how it's wired, what it draws, and where it's going next.</p>
   </section>
 
   <section id="roofline">
     <h2>The roofline</h2>
-    <p>601 12V pixels (WS2811) in six straight runs along the roofline, driven by
+    <p>669 12V pixels (WS2811) in six straight runs along the roofline, driven by
       <a href="https://github.com/FalconChristmas/fpp">FPP</a> on a Kulp K8-PB. Data leaves the controller at the
       back-left corner of the porch on two ports, each a chain of three runs. Every pixel sits at the same height, so
       from above the roofline is a flat outline: two wings come forward toward the street with the porch set back
       between them.</p>
     <p>Each port is fed 12V at the controller end, and an injection line runs to its far end so the last pixels can
-      stay as bright and as white as the first. For now the injection lines are unplugged while I track down a fault
-      in them, and the house runs from the controller end alone, well within what the ports can carry.</p>
+      stay as bright and as white as the first. Port 2's has been on since Right went to 2 inches; port 1's is unplugged while I track down a
+      fault in it, and that port runs from the controller end alone, well within what it can carry.</p>
 
     <figure class="diagram hw" aria-labelledby="d3">
       <figcaption id="d3">The roofline from above, street at the bottom</figcaption>
       <div class="hwscroll">
-        <svg viewBox="-720 -760 1480 720" role="img" aria-label="Plan of the roofline. The controller at the back-left corner of the porch sends port 1 down Porch Left, along Left and up Side, and port 2 along Porch Front, down Porch Right and out along Right. The three porch runs have pixels every 2 inches, the others every 3. A 12V supply powers the controller, and an injection line runs to the far end of each port: the back end of Side and the free end of Right.">
+        <svg viewBox="-720 -760 1480 720" role="img" aria-label="Plan of the roofline. The controller at the back-left corner of the porch sends port 1 down Porch Left, along Left and up Side, and port 2 along Porch Front, down Porch Right and out along Right. The three porch runs and Right have pixels every 2 inches, Left and Side every 3. A 12V supply powers the controller, and an injection line runs to the far end of each port: the back end of Side and the free end of Right.">
           <defs>
             <marker id="ah1" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="p1f"/></marker>
             <marker id="ah2" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="p2f"/></marker>
@@ -84,7 +84,7 @@ gtag('config', 'G-KQYBQLRBMP');
           <polyline class="dots d3 p1" points="-596,-146 -596,-637"/>
           <polyline class="dots d2 p2" points="-194,-569 150,-569"/>
           <polyline class="dots d2 p2" points="152,-565 152,-196"/>
-          <polyline class="dots d3 p2" points="153,-191 629,-191"/>
+          <polyline class="dots d2 p2" points="153,-191 629,-191"/>
           <!-- data direction -->
           <path class="dir p1" d="M-172,-300 V-170" marker-end="url(#ah1)"/>
           <path class="dir p1" d="M-300,-115 H-480" marker-end="url(#ah1)"/>
@@ -98,7 +98,7 @@ gtag('config', 'G-KQYBQLRBMP');
           <text class="lbl" transform="translate(-222 -358) rotate(-90)" text-anchor="middle">Porch Left 121</text>
           <text class="lbl" x="-120" y="-640">Porch Front 107</text>
           <text class="lbl" transform="translate(196 -380) rotate(90)" text-anchor="middle">Porch Right 74</text>
-          <text class="lbl" x="340" y="-225">Right 120</text>
+          <text class="lbl" x="340" y="-225">Right 188</text>
           <!-- controller and supply inside the porch notch -->
           <rect class="ctrl" x="-150" y="-545" width="250" height="118" rx="12"/>
           <text class="ctxt" x="-132" y="-503">Kulp K8-PB</text>
@@ -118,10 +118,10 @@ gtag('config', 'G-KQYBQLRBMP');
       </div>
       <dl class="legend">
         <div><dt><i class="sw p1"></i>Port 1</dt><dd>Porch Left → Left → Side · 300 pixels</dd></div>
-        <div><dt><i class="sw p2"></i>Port 2</dt><dd>Porch Front → Porch Right → Right · 301 pixels</dd></div>
-        <div><dt><i class="sw sp"></i>Spacing</dt><dd>close dots 2" (the porch), wide 3"</dd></div>
-        <div><dt><i class="sw pw"></i>Power</dt><dd>12V at the controller; injection wired to both far ends, unplugged for now</dd></div>
-        <div><dt><i class="sw ch"></i>Channels</dt><dd>601 × RGB = 1,803, at 80% brightness, gamma 1.0</dd></div>
+        <div><dt><i class="sw p2"></i>Port 2</dt><dd>Porch Front → Porch Right → Right · 369 pixels</dd></div>
+        <div><dt><i class="sw sp"></i>Spacing</dt><dd>close dots 2" (the porch and Right), wide 3"</dd></div>
+        <div><dt><i class="sw pw"></i>Power</dt><dd>12V at the controller; injection to both far ends, port 2's on, port 1's unplugged for now</dd></div>
+        <div><dt><i class="sw ch"></i>Channels</dt><dd>669 × RGB = 2,007, at 80% brightness, gamma 1.0</dd></div>
       </dl>
     </figure>
   </section>
@@ -179,15 +179,15 @@ gtag('config', 'G-KQYBQLRBMP');
       <li><b>~310 W</b><span>the whole house at full white, fully fed</span></li>
     </ul>
     <p>That last number is the one to plan around. Each end of a port is protected at about 5 A, and a fully fed port
-      at full white wants 12 to 14 A, 6 to 7 A at each end. Today the runs can't draw that much because they only get
-      power from one end, but once the injection goes back in, the brightest frames need a cap on each port's draw so
+      at full white wants 12 to 14 A, 6 to 7 A at each end. Port 1 can't draw that much because it only gets power from one
+      end, but port 2 now has its injection, so the brightest frames need a cap on each port's draw so
       a show never trips a fuse.</p>
   </section>
 
   <section id="rail">
     <h2>Going to 2 inches</h2>
     <p>I'm moving the roofline onto a new metal rail with a pixel every 2 inches instead of 3, a run at a time: about
-      750 pixels when it's done, half as many again as the house started with. Porch Front went first, then Porch Right, then Porch Left. The shows
+      760 pixels when it's done, half as many again as the house started with. Porch Front went first, then Porch Right, then Porch Left, then Right. The shows
       don't need rewriting: they place everything by run names and distances, so each one fills in the new pixels on
       the next build.</p>
     <div class="tablewrap prose">
@@ -199,7 +199,7 @@ gtag('config', 'G-KQYBQLRBMP');
           <tr><td>Porch Left</td><td>82</td><td>121</td><td>Done</td></tr>
           <tr><td>Left</td><td>98</td><td>~147</td><td></td></tr>
           <tr><td>Side</td><td>81</td><td>~122</td><td></td></tr>
-          <tr><td>Right</td><td>120</td><td>~180</td><td></td></tr>
+          <tr><td>Right</td><td>120</td><td>188</td><td>Done</td></tr>
         </tbody>
       </table>
     </div>
@@ -212,7 +212,7 @@ gtag('config', 'G-KQYBQLRBMP');
     <h2>Parts</h2>
     <ul class="oss">
       <li><b><a href="https://kulplights.com/manuals/boards/k8-pb/">Kulp K8-PB</a></b><span>Pixel controller on a PocketBeagle 2, 8 ports, running FPP</span></li>
-      <li><b>12V WS2811 pixels</b><span>601 today, on 3" and 2" spacing</span></li>
+      <li><b>12V WS2811 pixels</b><span>669 today, on 3" and 2" spacing</span></li>
       <li><b>2× Mean Well LRS-350-12</b><span>12V, 29A supplies: one for the controller and injection, one for the expansion</span></li>
       <li><b>Faststorm 6-way fuse block</b><span>5A blade fuses on each injection line</span></li>
       <li><b>QILIPSU IP66 box</b><span>PC/ABS, every cable through glands in one wall</span></li>

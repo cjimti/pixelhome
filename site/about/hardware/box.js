@@ -21,7 +21,7 @@ function model() {
     psu1: { group: 'comp', name: 'PSU1 · LRS-350-12', chips: ['12 V', '29 A', '348 W'], sw: '#b9bcc0',
             text: 'Feeds the K8-PB and the fuse block over 10 AWG, so both far-end injection lines come from here. Gets its AC from PSU2 over a jumper.' },
     psu2: { group: 'comp', name: 'PSU2 · LRS-350-12', chips: ['12 V', '29 A', 'for the expansion'], sw: '#b9bcc0',
-            text: 'Here for the expansion: the roofline is going onto a new metal rail with a pixel every 2 inches instead of 3, about 752 pixels instead of 501 when every run is done (Porch Front is: 107 where it had 71). Its AC is already wired (the cord lands here and is jumped across to PSU1) and its V− is tied to PSU1’s, so when the new rail goes up its outputs can feed more injection with no new wiring in the box. Its DC outputs are unused until then.' },
+            text: 'Here for the expansion: the roofline is going onto a new metal rail with a pixel every 2 inches instead of 3, about 760 pixels instead of 501 when every run is done (four of the six are: Porch Front, Porch Right, Porch Left and Right). Its AC is already wired (the cord lands here and is jumped across to PSU1) and its V− is tied to PSU1’s, so when the new rail goes up its outputs can feed more injection with no new wiring in the box. Its DC outputs are unused until then.' },
     fuse: { group: 'comp', name: 'Faststorm fuse block', chips: ['6-way', '2 × 5 A', '10 AWG feed'], sw: '#d2a15a',
             text: 'A 6-way blade block, 85 × 88. PSU1’s 10 AWG +V lands on the positive nut at the bottom and −V on the negative nut at the top, which feeds the two negative bus bars. Two 5 A fuses sit in the left slots of the first two rows, one per far-end injection line, each leaving from its row’s left screw; the injection negatives come off the left bus bar. The other four slots are empty. Used without its cover.' },
     box:  { group: 'comp', name: 'QILIPSU IP66 enclosure', chips: ['IP66', 'UL 94 V-0', 'PC/ABS'], sw: '#c9ccd0',
@@ -47,7 +47,7 @@ function model() {
     'bottom row (nearer the ground), 1st from the left', 'bottom row, 2nd from the left', 'bottom row, 3rd from the left', 'bottom row, 4th from the left'];
   const PORTS = [
     { chips: ['house', '300 px', 'ch 1–900'], text: 'Porch Left, then Left, then Side, ending at the back corner. Its far-end injection from fuse 1 is disconnected until a fault in that line is fixed.' },
-    { chips: ['house', '301 px', 'ch 901–1803'], text: 'Porch Front, then Porch Right, then Right. Far-end injection from fuse 2 at the free end of Right.' },
+    { chips: ['house', '369 px', 'ch 901–2007'], text: 'Porch Front, then Porch Right, then Right. Far-end injection from fuse 2 at the free end of Right.' },
   ];
   for (let i = 0; i < 8; i++) {
     const p = PORTS[i] || { chips: ['spare'], text: 'Wired out to its gland, not connected to any pixels yet.' };
