@@ -316,6 +316,7 @@
   // ---------- the music ----------
   const music = new Audio();
   music.preload = 'auto';
+  window.pixelhomeBusy = () => !music.paused;               // update.js waits for a tap while the music plays
   let soundOn = false, seekedAt = 0, wake = null;
   // A phone takes a moment to start sounding after a seek, so a seek aims this far ahead of the house.
   // Measured on each seek and remembered on this phone, so it is usually right first time. (Never muted while

@@ -6,6 +6,7 @@ verify:
 	uv run python -m compileall -q pixelhome homes
 	node --check site/app.js
 	node --check site/schedule.js
+	node --check site/update.js
 	uv run python -m pixelhome build --out dist
 	scripts/verify-sentinel.sh
 
