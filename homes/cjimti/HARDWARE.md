@@ -26,14 +26,14 @@ file is the controller, power, wiring and what it measures. Keep it current when
 
 ## Pixels and ports
 
-601 12 V WS2811 pixels in six runs: Porch Left, Porch Front and Porch Right at 2" spacing on the new rail, the others still at 3" (see
+669 12 V WS2811 pixels in six runs: Porch Left, Porch Front, Porch Right and Right at 2" spacing on the new rail, the others still at 3" (see
 [Planned](#planned-new-metal-rail-at-2-spacing)). The controller sits centrally, at the back-left corner of the porch;
 two ports carry the house, ports 3-8 are unused.
 
 | port | runs, in data order                              | pixels | channels | power injection                                |
 |-----:|--------------------------------------------------|-------:|----------|------------------------------------------------|
 | 1    | Porch Left (121), Left (98), Side (81)           | 300    | 1-900    | far end (back end of Side), 5 A fuse; see Open |
-| 2    | Porch Front (107), Porch Right (74), Right (120) | 301    | 901-1803 | far end (free end of Right), 5 A fuse; see Open |
+| 2    | Porch Front (107), Porch Right (74), Right (188) | 369    | 901-2007 | far end (free end of Right), 5 A fuse; on since 2026-11-29 |
 
 Each port is fed from both ends when its injection is on: the controller end through the port's eFuse, the far end
 through its own 5 A fuse.
@@ -158,8 +158,8 @@ the box if the SoC passes about 80 °C.
 
 ## Planned: new metal rail at 2" spacing
 
-The same rooflines at 2" instead of 3" is 1.5x the pixels: about 752. It goes up a run at a time; Porch Front is
-done (107, 2026-11-21), and so are Porch Right (74, 2026-11-22) and Porch Left (121, 2026-11-28).
+The same rooflines at 2" instead of 3" is 1.5x the pixels: about 760 (Right came out at 188, not 180). It goes up a run at a time; Porch Front is
+done (107, 2026-11-21), and so are Porch Right (74, 2026-11-22), Porch Left (121, 2026-11-28) and Right (188, 2026-11-29).
 
 | run         | at 3" | at 2"      |
 |-------------|------:|-----------:|
@@ -168,7 +168,7 @@ done (107, 2026-11-21), and so are Porch Right (74, 2026-11-22) and Porch Left (
 | Side        |    81 |        122 |
 | Porch Front |    71 | 107 (done) |
 | Porch Right |    49 |  74 (done) |
-| Right       |   120 |        180 |
+| Right       |   120 | 188 (done) |
 
 At the measured 45 mA a pixel at full white (see [Measured](#measured)), fully fed from both ends, each end carrying
 about half:
@@ -176,17 +176,17 @@ about half:
 | port | pixels | full white | each end | at 80% channel, each end |
 |-----:|-------:|-----------:|---------:|-------------------------:|
 | 1 today (300)           | 300 | ~13.5 A | ~6.8 A | ~5.4 A |
-| 2 today (301)           | 301 | ~13.6 A | ~6.8 A | ~5.5 A |
+| 2 today (369)           | 369 | ~16.6 A | ~8.3 A | ~6.6 A |
 | 1 at 2" on two ports    | 392 | ~17.7 A | ~8.9 A | ~7.2 A |
-| 2 at 2" on two ports    | 361 | ~16.3 A | ~8.2 A | ~6.6 A |
+| 2 at 2" on two ports    | 369 | ~16.6 A | ~8.3 A | ~6.6 A |
 
 The ends are a 5.2 A eFuse and a 5 A fuse, so **once injection works, full white is already over both on today's
 ports**; the starving is what hides it now (and the catalog does reach full white: GD03 Dawn holds it a second). At
 2" the whole house is about 34 A (410 W) at full white: more than one LRS-350-12 (29 A), within the two. Before
-injection goes back in, cap the draw: FPP brightness (60% puts both ports at about 5.1 A an end now that each has 300-301 pixels;
-55% brings them to 4.6-4.7 A), or a cap on each
+injection goes back in, cap the draw: FPP brightness (60% puts port 1, at 300 pixels, at about 5.1 A an end, and port 2, at 369 since Right went to 2", at
+6.2 A; 55% brings port 1 to 4.6 A, and port 2 needs 45% for 4.7 A), or a cap on each
 port's frame draw in the build. For 2", spread the runs over more ports (3-8 are wired and unused, each with its own
-eFuse; PSU2 is there for injection): one run a port, e.g. Right's 180 at about 8.1 A, is about 4 A an end. Data is
+eFuse; PSU2 is there for injection): one run a port, e.g. Right's 188 at about 8.5 A, is about 4.2 A an end. Data is
 well inside the 800-pixel port rating.
 
 ## Re-stringing a run
@@ -212,7 +212,7 @@ sized by `G.N`), so those MP3s are re-rendered. In order:
 
 ## Open
 
-- **Far-end injection, both ports**: connecting either port's far-end injection (PSU1, through the fuse block) makes
+- **Far-end injection, port 1** (port 2's works since 2026-11-29, on the new 2" Right): connecting either port's far-end injection (PSU1, through the fuse block) makes
   the far half of that port go dark, with either polarity. Both are unplugged; the house runs from the controller end
   only. On 2026-11-21 over Götterdämmerung that peaked at 2.9 A on port 1 and 3.4 A on port 2 (averages 1.0 A and
   1.2 A), well under the eFuses, and the far ends looked fine. The same result in both polarities means the two
@@ -228,4 +228,4 @@ sized by `G.N`), so those MP3s are re-rendered. In order:
   Then connect it while watching the port's current (`GET /api/fppd/ports`, `ma`): it should drop as the far end takes
   a share. A jump of amps is a short; unplug at once.
   Once it works, a fully fed port at full white is over its fuses (see Planned): cap the draw before leaving it
-  connected.
+  connected. Port 2 is now fully fed with 369 pixels, about 8.3 A an end at full white: cap it (#109).
