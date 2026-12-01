@@ -1,0 +1,152 @@
+# O Little Town of Bethlehem: our arrangement of Lewis Redner's tune St. Louis (Philadelphia, 1868), in shorthand for
+# scripts/shorthand.py (pitches as they sound, durations in sixteenths):
+#
+#   uv run python scripts/shorthand.py homes/cjimti/sequences/christmas/o_little_town.notes \
+#       homes/cjimti/sequences/christmas/o_little_town.musicxml
+#
+# The melody checked note for note against the score of St. Louis in the English Wikipedia article "O Little Town of
+# Bethlehem" (read 2026-12-01; printed there in G, transposed down a step to F, as hymnals print it); the harmony is
+# our own, not Redner's. Written here in G and played in F for the first three verses, 4/4 from a crotchet upbeat. The
+# form: four verses (O little town; For Christ is born of Mary; How silently; O holy Child of Bethlehem), the fourth a
+# step higher (in G) after a bar of D7, its last note held. Parts: Mel, Har (a line under the tune from our chords, from
+# the second verse), Bass (the chords' roots) and Chd (the chords held, like an organ).
+TITLE = 'O Little Town of Bethlehem'
+SOURCE = 'tune St. Louis (Lewis H. Redner, 1868), arranged for pixelhome'
+COMPOSER = 'Lewis H. Redner (tune); arrangement for pixelhome'
+LYRICIST = 'Phillips Brooks (1868)'
+PARTS = [('P1', 'Melody', 'Mel.', ['Mel']), ('P2', 'Harmony', 'Har.', ['Har']),
+         ('P3', 'Bass', 'Bass', ['Bass']), ('P4', 'Chords', 'Chd.', ['Chd'])]
+CLEFS = {'Chd': ('G', 2, 0)}
+
+SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+FLAT = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B']
+STEP = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
+
+
+def midi(p):
+    return 12 * (int(p[-1]) + 1) + STEP[p[0]] + {'#': 1, 'b': -1, '': 0}[p[1:-1]]
+
+
+def name(m, flats=False):
+    return (FLAT if flats else SHARP)[m % 12] + str(m // 12 - 1)
+
+
+def tr(tokens, up=0):
+    """Transpose; down a step (to F) a natural spells with flats and a sharp stays a sharp (A sharp to G sharp)."""
+    out = []
+    for t in tokens.split():
+        if t.startswith('!') or t.startswith('r:'):
+            out.append(t)
+            continue
+        p, d = t.split(':', 1)
+        out.append('+'.join(name(midi(q) + up, up < 0 and '#' not in q) for q in p.split('+')) + ':' + d)
+    return ' '.join(out)
+
+
+# the tune, a bar a row, with our chords a crotchet each; the last bar leaves its last beat for the next upbeat
+VERSE = [
+    ('B4:4 B4:4 A#4:4 B4:4', 'G Em C#o G'),        # little town of
+    ('D5:4 C5:4 E4:4 A4:4', 'Bm Am C D7'),         # Bethlehem, how
+    ('G4:4 F#4:2 G4:2 A4:4 D4:4', 'Em D D7 D'),    # still we see thee
+    ('B4:12 r:4', 'G G G Em'),                     # lie; a-
+    ('B4:4 B4:4 E5:4 D5:4', 'Em G C G'),           # bove thy deep and
+    ('D5:4 C5:4 E4:4 A4:4', 'Bm Am C D'),          # dreamless sleep the
+    ('G4:4 F#4:2 G4:2 B4:4 A4:4', 'C D G D7'),     # silent stars go
+    ('G4:12 r:4', 'G C G G'),                      # by. Yet
+    ('B4:4 B4:4 A4:4 G4:4', 'Em G D C'),           # in thy dark streets
+    ('F#4:8 F#4:4 F#4:4', 'Bm Bm B7 B7'),          # shineth the ev-
+    ('E4:4 F#4:4 G4:4 A4:4', 'Em D G D'),          # erlasting
+    ('B4:12 r:4', 'G G Em Em'),                    # Light; the
+    ('B4:4 B4:4 A#4:4 B4:4', 'G G F#7 Bm'),        # hopes and fears of
+    ('D5:4 C5:4 E4:4 E5:4', 'G Am C C'),           # all the years are
+    ('D5:4 G4:4 B4:6 A4:2', 'G Em G D7'),          # met in thee to-
+    ('G4:12 r:4', 'G G G G'),                      # night.
+]
+CH = {'G': ('G2', 'B3+D4+G4'), 'Em': ('E3', 'B3+E4+G4'), 'C#o': ('C#3', 'G3+A#3+E4'), 'Bm': ('B2', 'B3+D4+F#4'),
+      'Am': ('A2', 'A3+C4+E4'), 'C': ('C3', 'C4+E4+G4'), 'D7': ('D3', 'A3+C4+F#4'), 'D': ('D3', 'A3+D4+F#4'),
+      'B7': ('B2', 'A3+D#4+F#4'), 'F#7': ('F#2', 'A#3+C#4+E4')}
+
+
+def groups(beats):
+    out = []
+    for c in beats.split():
+        if out and out[-1][0] == c:
+            out[-1][1] += 4
+        else:
+            out.append([c, 4])
+    return out
+
+
+def accompany(beats, up=0, held=False):
+    g = groups(beats)
+    if held:
+        g = [[g[0][0], 16]]
+    return dict(Bass=tr(' '.join(f'{CH[c][0]}:{d}' for c, d in g), up),
+                Chd=tr(' '.join(f'{CH[c][1]}:{d}' for c, d in g), up))
+
+
+def harmony(mel, beats, prev=62):
+    """A line under the tune: for each note, the chord's note a third to a sixth below it, nearest the last one."""
+    cs = beats.split()
+    pos, out = 0, []
+    for t in mel.split():
+        if t.startswith('!'):
+            continue
+        p, d = t.split(':', 1)
+        d16 = int(d.rstrip('^~.'))
+        if p == 'r':
+            out.append(t)
+        else:
+            m = midi(p)
+            c = CH[cs[min(pos // 4, len(cs) - 1)]]
+            pcs = {midi(q) % 12 for q in c[1].split('+')} | {midi(c[0]) % 12}
+            cand = [k for k in range(m - 9, m - 2) if k % 12 in pcs and k >= 55]
+            k = min(cand, key=lambda k: (abs(k - prev), -k)) if cand else m - 12
+            prev = k
+            out.append(name(k) + ':' + d)
+        pos += d16
+    return ' '.join(out)
+
+
+def upbeat(tokens, pitch):
+    assert tokens.endswith('r:4')
+    return tokens[:-3] + f'{pitch}:4'
+
+
+BARS, KEY, METER, TEMPO, SECTIONS = {}, {1: -1}, {1: (4, 4)}, {1: (84, 'Andante')}, {}
+b = 1
+
+
+def add(name_, rows, up=0, har=True, nxt='B4', dyn=None):
+    global b
+    SECTIONS[name_] = (b, b + len(rows))
+    for k, (m, c) in enumerate(rows):
+        d = accompany(c, up)
+        h = harmony(m, c) if har else None
+        if k == len(rows) - 1 and nxt:
+            m = upbeat(m, nxt)
+            if h:
+                h = upbeat(h, 'G4')
+        d['Mel'] = tr((f'!{dyn} ' if k == 0 and dyn else '') + m, up)
+        if har:
+            d['Har'] = tr(h, up)
+        BARS[b] = d
+        b += 1
+
+
+BARS[b] = dict(Mel='!mp ' + tr('r:12 B4:4', -2), Har='r:16', Bass='r:16', Chd='r:16')     # the upbeat, "O"
+SECTIONS['upbeat'] = (b, b + 1)
+b += 1
+add('verse 1', VERSE, up=-2, har=False)
+add('verse 2', VERSE, up=-2, dyn='mf')
+add('verse 3', VERSE, up=-2, dyn='p', nxt=None)
+SECTIONS['lift'] = (b, b + 1)                   # D7, and the upbeat in G
+BARS[b] = dict(accompany('D7 D7 D7 D7'), Mel='r:12 B4:4', Har='r:12 G4:4')
+b += 1
+KEY[b] = 1
+add('verse 4', VERSE, dyn='f', nxt=None)
+TEMPO[b - 2] = (76, 'rit.')
+TEMPO[b - 1] = (64, '')
+BARS[b - 1].update(accompany('G', held=True))
+BARS[b - 1]['Mel'] = 'G4:16^'
+BARS[b - 1]['Har'] = 'B3:16^'

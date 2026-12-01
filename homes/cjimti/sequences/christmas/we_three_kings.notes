@@ -1,0 +1,162 @@
+# We Three Kings: our arrangement of John Henry Hopkins Jr.'s carol (We Three Kings of Orient Are, 1857, printed in
+# his Carols, Hymns and Songs, 1863), in shorthand for scripts/shorthand.py (pitches as they sound, durations in
+# sixteenths):
+#
+#   uv run python scripts/shorthand.py homes/cjimti/sequences/christmas/we_three_kings.notes \
+#       homes/cjimti/sequences/christmas/we_three_kings.musicxml
+#
+# The melody checked against the score in the English Wikipedia article "We Three Kings" (read 2026-12-01): E minor,
+# 3/8, the verse's first line sung twice, then the refrain in G, "O star of wonder", its "O" held under a fermata.
+# The harmony is our own. The form: four bars of the caravan (a drone on E and B under the camels' gait), the five
+# verses each with the refrain (the kings together; Gaspar's gold; Melchior's frankincense; Balthazar's myrrh;
+# "Glorious now behold Him arise"), two bars of the caravan between verses, and the fifth a step higher (F sharp
+# minor, the refrain in A) after a bar of C sharp 7, its last note held. Parts: Mel, Har (our counter-voice, from the
+# chords under each note), Bass (the roots, or the drone) and Chd (a harp's chord, an eighth a note).
+TITLE = 'We Three Kings'
+SOURCE = 'tune of We Three Kings of Orient Are (John Henry Hopkins Jr., 1857), arranged for pixelhome'
+COMPOSER = 'John Henry Hopkins Jr. (words and tune); arrangement for pixelhome'
+LYRICIST = 'John Henry Hopkins Jr.'
+PARTS = [('P1', 'Melody', 'Mel.', ['Mel']), ('P2', 'Harmony', 'Har.', ['Har']),
+         ('P3', 'Bass', 'Bass', ['Bass']), ('P4', 'Harp', 'Chd.', ['Chd'])]
+CLEFS = {'Chd': ('G', 2, 0)}
+
+SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+STEP = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
+
+
+def midi(p):
+    return 12 * (int(p[-1]) + 1) + STEP[p[0]] + {'#': 1, 'b': -1, '': 0}[p[1:-1]]
+
+
+def name(n):
+    return SHARP[n % 12] + str(n // 12 - 1)
+
+
+def tr(tokens, up=0):
+    out = []
+    for t in tokens.split():
+        if t.startswith('!') or t.startswith('r:'):
+            out.append(t)
+            continue
+        p, d = t.split(':', 1)
+        out.append('+'.join(name(midi(q) + up) for q in p.split('+')) + ':' + d)
+    return ' '.join(out)
+
+
+# chords: (bass root, chord tones as pitch classes)
+CH = {'Em': ('E2', (4, 7, 11)), 'B7': ('B1', (11, 3, 6, 9)), 'D': ('D2', (2, 6, 9)), 'G': ('G2', (7, 11, 2)),
+      'C': ('C2', (0, 4, 7)), 'Am': ('A1', (9, 0, 4)), 'D7': ('D2', (2, 6, 9, 0)), 'Bm': ('B1', (11, 2, 6)),
+      'C#7': ('C#2', (1, 5, 8, 11))}
+
+# the verse (15 bars) and the refrain (17 bars), in E minor: (melody, chords in eighths)
+VERSE = [('B4:4 A4:2', 'Em:3'), ('G4:4 E4:2', 'Em:3'), ('F#4:2 G4:2 F#4:2', 'B7:3'), ('E4:4 r:2', 'Em:3'),
+         ('B4:4 A4:2', 'Em:3'), ('G4:4 E4:2', 'C:3'), ('F#4:2 G4:2 F#4:2', 'B7:3'), ('E4:4 r:2', 'Em:3'),
+         ('G4:4 G4:2', 'Em:3'), ('A4:4 A4:2', 'D:3'), ('B4:4 B4:2', 'G:3'), ('D5:2 C5:2 B4:2', 'G:3'),
+         ('A4:2 B4:2 A4:2', 'Am:3'), ('G4:4 F#4:2', 'Em:2 B7:1'), ('E4:4 r:2', 'Em:3')]
+REFRAIN = [('F#4:4^ A4:2', 'D7:3'),
+           ('G4:4 G4:2', 'G:3'), ('G4:4 D4:2', 'G:3'), ('G4:4 E4:2', 'C:3'), ('G4:4 r:2', 'G:3'),
+           ('G4:4 G4:2', 'G:3'), ('G4:4 D4:2', 'G:2 D:1'), ('G4:4 E4:2', 'C:3'), ('G4:4 r:2', 'G:3'),
+           ('G4:4 G4:2', 'Em:3'), ('A4:4 B4:2', 'D:2 G:1'), ('C5:4 B4:2', 'C:2 G:1'), ('A4:4 B4:2', 'D:2 G:1'),
+           ('G4:4 G4:2', 'Em:2 C:1'), ('G4:4 D4:2', 'G:2 D:1'), ('G4:4 E4:2', 'C:3'), ('G4:6', 'G:3')]
+
+
+def chords_of(spec):
+    out = []
+    for c in spec.split():
+        n, k = c.split(':')
+        out += [n] * int(k)
+    return out                                      # one chord an eighth
+
+
+def under(m, tones, low=55):
+    """Our counter-voice: the highest chord tone at least a minor third below the melody note, not below G3."""
+    for n in range(m - 3, low - 1, -1):
+        if n % 12 in tones:
+            return n
+    return m - 12
+
+
+def har_line(mel, chords):
+    out, pos = [], 0
+    for tok in mel.split():
+        p, d = tok.split(':', 1)
+        d16 = int(d.rstrip('^~.>'))
+        if p == 'r':
+            out.append(f'r:{d16}')
+        else:
+            c = chords[min(pos // 2, len(chords) - 1)]
+            out.append(name(under(midi(p), CH[c][1])) + f':{d16}')
+        pos += d16
+    return ' '.join(out)
+
+
+def bass_line(chords):
+    out, k = [], 0
+    while k < len(chords):
+        j = k
+        while j < len(chords) and chords[j] == chords[k]:
+            j += 1
+        out.append(f'{CH[chords[k]][0]}:{2 * (j - k)}')
+        k = j
+    return ' '.join(out)
+
+
+def harp_line(chords):
+    out = []
+    for k, c in enumerate(chords):
+        root = midi(CH[c][0]) + 12
+        tones = sorted({root + ((pc - root) % 12) for pc in CH[c][1]} | {root + 12})
+        out.append(name(tones[(0, 2, 1)[k % 3]] + 12) + ':2')     # root, fifth, third, rising and settling
+    return ' '.join(out)
+
+
+BARS, KEY, METER, TEMPO, SECTIONS = {}, {1: 1}, {1: (3, 8)}, {1: (90, 'Dotted crotchet = 60, a caravan')}, {}
+b = 1
+
+
+def caravan(name_, n, up=0, dyn='!p'):
+    global b
+    SECTIONS[name_] = (b, b + n)
+    for k in range(n):
+        lead = dyn + ' ' if k == 0 else ''
+        BARS[b] = dict(Bass=lead + tr('E2+B2:6', up), Chd=lead + tr('E4:2 B4:2 G4:2' if k % 2 == 0 else 'E4:2 B4:2 A4:2', up))
+        b += 1
+
+
+def add(name_, rows, up=0, dyn=None, last=False):
+    global b
+    SECTIONS[name_] = (b, b + len(rows))
+    for k, (mel, spec) in enumerate(rows):
+        cs = chords_of(spec)
+        lead = (dyn + ' ') if (dyn and k == 0) else ''
+        if last and k == len(rows) - 1:
+            mel, cs = 'G4:6^', ['G'] * 3
+        d = dict(Mel=lead + tr(mel, up), Har=lead + tr(har_line(mel, cs), up),
+                 Bass=lead + tr(bass_line(cs), up), Chd=lead + tr(harp_line(cs), up))
+        if last and k == len(rows) - 1:
+            d['Bass'] = tr('G2+D3:6^', up)
+            d['Chd'] = tr('G3+B3+D4+G4:6^', up)
+        BARS[b] = d
+        b += 1
+
+
+caravan('intro', 4)
+DYN = ['!mp', '!mf', '!mp', '!p', '!f']
+for v in range(5):
+    up = 2 if v == 4 else 0
+    if v == 4:
+        SECTIONS['lift'] = (b, b + 1)
+        BARS[b] = dict(Bass='!mf ' + 'C#2:6', Chd='!mf ' + 'C#4:2 G#4:2 F4:2')
+        b += 1
+        KEY[b] = 3
+    add(f'verse {v + 1}', VERSE, up, DYN[v])
+    o = b
+    add(f'refrain {v + 1}', REFRAIN, up, '!f' if v == 4 else ('!mf' if v != 3 else '!mp'), last=(v == 4))
+    TEMPO[o] = [(0, 90 * (0.95 if v == 4 else 1), ''), (4, 60, '')]    # "O", held
+    TEMPO[o + 1] = (90 * (0.95 if v == 4 else 1), '')
+    if v < 3:
+        caravan(f'caravan {v + 1}', 2)
+    elif v == 3:
+        caravan('caravan 4', 1)
+TEMPO[b - 2] = (72, 'rit.')
+TEMPO[b - 1] = (54, '')

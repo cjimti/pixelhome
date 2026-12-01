@@ -1,0 +1,164 @@
+# Hark! The Herald Angels Sing: our arrangement of Mendelssohn's Festgesang tune (1840) as W. H. Cummings fitted it to
+# the hymn (1856), in shorthand for scripts/shorthand.py (pitches as they sound, durations in sixteenths):
+#
+#   uv run python scripts/shorthand.py homes/cjimti/sequences/christmas/hark_the_herald_angels.notes \
+#       homes/cjimti/sequences/christmas/hark_the_herald_angels.musicxml
+#
+# The melody checked note for note against the SATB score in the English Wikipedia article "Hark! The Herald Angels
+# Sing" (its LilyPond source, read 2026-12-01): F major, 4/4, from the downbeat, twenty bars a verse. The harmony is our
+# own. The form: a herald's fanfare on the refrain's last four bars, then three verses (Hark! the herald angels sing;
+# Christ, by highest heaven adored; Hail the heaven-born Prince of Peace), the third a step higher (in G) after a bar of
+# trumpet call, its last note held. Parts: Mel, Har (a second voice under the tune, taken from the chord on each
+# note), Bass (the chord's bass a beat, held where the chord holds) and Chd (the chord in the middle, held while it
+# lasts, like an organ).
+TITLE = 'Hark! The Herald Angels Sing'
+SOURCE = 'Mendelssohn, Festgesang (1840), as fitted by W. H. Cummings (1856), arranged for pixelhome'
+COMPOSER = 'Felix Mendelssohn; adapted by W. H. Cummings; arrangement for pixelhome'
+LYRICIST = 'Charles Wesley (1739), altered by George Whitefield (1753)'
+PARTS = [('P1', 'Melody', 'Mel.', ['Mel']), ('P2', 'Harmony', 'Har.', ['Har']),
+         ('P3', 'Bass', 'Bass', ['Bass']), ('P4', 'Chords', 'Chd.', ['Chd'])]
+CLEFS = {'Chd': ('G', 2, 0)}
+
+SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+FLAT = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B']
+STEP = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
+
+
+def midi(p):
+    return 12 * (int(p[-1]) + 1) + STEP[p[0]] + {'#': 1, 'b': -1, '': 0}[p[1:-1]]
+
+
+def name(m, flats):
+    return (FLAT if flats else SHARP)[m % 12] + str(m // 12 - 1)
+
+
+def tr(tokens, up=0):
+    flats = up == 0
+    out = []
+    for t in tokens.split():
+        if t.startswith('!') or t.startswith('r:'):
+            out.append(t)
+            continue
+        p, d = t.split(':', 1)
+        out.append('+'.join(name(midi(q) + up, flats) for q in p.split('+')) + ':' + d)
+    return ' '.join(out)
+
+
+# the tune, a bar a row, with our chords a beat (a slash names the bass)
+TUNE = [
+    ('C4:4 F4:4 F4:6 E4:2', 'F F/A Bb C'),            # Hark! the herald
+    ('F4:4 A4:4 A4:4 G4:4', 'F F/A Dm C'),            # angels sing,
+    ('C5:4 C5:4 C5:6 Bb4:2', 'F C/E Dm C7'),          # Glory to the
+    ('A4:4 G4:4 A4:8', 'F C7 F F'),                   # newborn King;
+    ('C4:4 F4:4 F4:6 E4:2', 'F F/A Bb C'),            # Peace on earth and
+    ('F4:4 A4:4 A4:4 G4:4', 'F F/A Dm C'),            # mercy mild,
+    ('C5:4 G4:4 G4:6 E4:2', 'Am Em C/E C'),           # God and sinners
+    ('E4:4 D4:4 C4:8', 'C G7 C C'),                   # reconciled!
+    ('C5:4 C5:4 C5:4 F4:4', 'F Am F Dm'),             # Joyful, all ye
+    ('Bb4:4 A4:4 A4:4 G4:4', 'Gm F/A Dm C'),          # nations, rise,
+    ('C5:4 C5:4 C5:4 F4:4', 'F C/E Dm Bb'),           # Join the triumph
+    ('Bb4:4 A4:4 A4:4 G4:4', 'Gm Dm/F F/C C'),        # of the skies;
+    ('D5:4 D5:4 D5:4 C5:4', 'Bb Gm Bb Am'),           # With th'angelic
+    ('Bb4:4 A4:4 Bb4:8', 'Gm F/A Bb Bb'),             # host proclaim,
+    ('G4:4 A4:2 Bb4:2 C5:6 F4:2', 'C/E F F/A F'),     # "Christ is born in
+    ('F4:4 G4:4 A4:8', 'Bb C7 F F'),                  # Bethlehem!"
+    ('D5:6 D5:2 D5:4 C5:4', 'Bb Bb/D Gm F/A'),        # Hark! the herald
+    ('Bb4:4 A4:4 Bb4:8', 'Gm Dm Bb Bb'),              # angels sing,
+    ('G4:4 A4:2 Bb4:2 C5:6 F4:2', 'C/E F F/C F/A'),   # "Glory to the
+    ('F4:4 G4:4 F4:8', 'Bb C7 F F'),                  # newborn King!"
+]
+assert len(TUNE) == 20
+PCS = {'C': 0, 'Db': 1, 'D': 2, 'Eb': 3, 'E': 4, 'F': 5, 'F#': 6, 'G': 7, 'Ab': 8, 'A': 9, 'Bb': 10, 'B': 11}
+KINDS = {'': (0, 4, 7), 'm': (0, 3, 7), '7': (0, 4, 7, 10)}
+
+
+def chord(sym):
+    """(pitch classes, bass pitch class) of a chord symbol such as 'Dm', 'C7/E'."""
+    top, _, bass = sym.partition('/')
+    root = top[:2] if top[1:2] in ('b', '#') else top[:1]
+    pcs = [(PCS[root] + k) % 12 for k in KINDS[top[len(root):]]]
+    return pcs, PCS[bass] if bass else pcs[0]
+
+
+def place(pc, lo):
+    """The pitch of class pc at or above midi lo."""
+    return lo + (pc - lo) % 12
+
+
+def bass_of(sym, up):
+    return place((chord(sym)[1] + up) % 12, 40)            # E2..D#3
+
+
+def voicing(sym, up):
+    """A close chord from F3; a seventh chord drops its fifth for the seventh."""
+    pcs, _ = chord(sym)
+    use = pcs if len(pcs) == 3 else [pcs[0], pcs[1], pcs[3]]
+    return '+'.join(name(m, up == 0) for m in sorted(place((p + up) % 12, 53) for p in use))
+
+
+def harmony(mel, beats, up):
+    """A second voice under the tune: on each note, the highest note of the beat's chord a third to a sixth below."""
+    out, at = [], 0
+    for tok in mel.split():
+        p, d = tok.split(':')
+        if p == 'r':
+            out.append(tok)
+            at += int(d)
+            continue
+        m = midi(p) + up
+        pcs = [(q + up) % 12 for q in chord(beats[at // 4])[0]]
+        cands = [k for k in range(m - 9, m - 2) if k % 12 in pcs and k >= 55]
+        h = max(cands) if cands else max(k for k in range(m - 12, m - 2) if k % 12 in pcs)
+        out.append(f'{name(h, up == 0)}:{d}')
+        at += int(d)
+    return ' '.join(out)
+
+
+def merged(beats):
+    """[(chord, beats held)] with repeated chords held."""
+    out = []
+    for c in beats:
+        if out and out[-1][0] == c:
+            out[-1][1] += 1
+        else:
+            out.append([c, 1])
+    return out
+
+
+def organ(beats, up=0):
+    run = merged(beats)
+    return dict(Bass=' '.join(f'{name(bass_of(c, up), up == 0)}:{4 * k}' for c, k in run),
+                Chd=' '.join(f'{voicing(c, up)}:{4 * k}' for c, k in run))
+
+
+BARS, KEY, METER, TEMPO, SECTIONS = {}, {1: -1}, {1: (4, 4)}, {1: (100, 'Allegro maestoso')}, {}
+b = 1
+
+
+def add(section, rows, up=0, har=True):
+    global b
+    SECTIONS[section] = (b, b + len(rows))
+    for mel, chords in rows:
+        beats = chords.split()
+        d = organ(beats, up)
+        d['Mel'] = tr(mel, up)
+        if har:
+            d['Har'] = harmony(mel, beats, up)
+        BARS[b] = d
+        b += 1
+
+
+add('fanfare', TUNE[16:])                                  # the refrain's last four bars, as a herald's call
+add('verse 1', TUNE, har=False)
+add('verse 2', TUNE)
+SECTIONS['lift'] = (b, b + 1)
+BARS[b] = dict(Mel='D4:2 F#4:2 A4:4 D5:8', Har='A3:2 D4:2 F#4:4 A4:8', Bass='D3:16', Chd='F#3+A3+C4:16')
+b += 1
+KEY[b] = 1
+add('verse 3', TUNE, up=2)
+TEMPO[b - 2] = (88, 'rit.')
+TEMPO[b - 1] = (72, '')
+BARS[b - 1]['Mel'] = 'G4:4 A4:4 G4:8^'
+BARS[b - 1]['Har'] = 'D4:4 F#4:4 D4:8^'
+BARS[b - 1]['Bass'] = 'C3:4 D3:4 G2:8^'
+BARS[b - 1]['Chd'] = 'G3+C4+E4:4 F#3+A3+C4:4 G3+B3+D4:8^'

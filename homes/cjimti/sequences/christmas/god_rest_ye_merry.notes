@@ -1,0 +1,150 @@
+# God Rest Ye Merry, Gentlemen: our arrangement of the traditional English tune (the familiar minor one, as the carol was
+# sung in London when William Sandys printed it in 1833), in shorthand for scripts/shorthand.py (pitches as they sound,
+# durations in sixteenths):
+#
+#   uv run python scripts/shorthand.py homes/cjimti/sequences/christmas/god_rest_ye_merry.notes \
+#       homes/cjimti/sequences/christmas/god_rest_ye_merry.musicxml
+#
+# The melody checked note for note against the score in the English Wikipedia article "God Rest Ye Merry, Gentlemen"
+# (its LilyPond source, read 2026-12-01): E minor, 4/4, from a crotchet upbeat, its first strain repeated, nineteen bars
+# a verse. The harmony is our own. The form: four bars of the band stamping, then four verses (God rest ye merry,
+# gentlemen; In Bethlehem, in Israel; From God our heavenly Father; Now to the Lord sing praises), the fourth a step
+# higher (in F sharp minor) after a bar's lift, ending on a major chord. Parts: Mel, Har (a second voice under the
+# tune, taken from the chord on each note), Bass (the chord's bass in driving quavers, low and high) and Chd (the chord
+# a beat, for the strings to chop).
+TITLE = 'God Rest Ye Merry, Gentlemen'
+SOURCE = 'English traditional tune (as printed by William Sandys, 1833), arranged for pixelhome'
+COMPOSER = 'English traditional; arrangement for pixelhome'
+LYRICIST = 'English traditional'
+PARTS = [('P1', 'Melody', 'Mel.', ['Mel']), ('P2', 'Harmony', 'Har.', ['Har']),
+         ('P3', 'Bass', 'Bass', ['Bass']), ('P4', 'Chords', 'Chd.', ['Chd'])]
+CLEFS = {'Chd': ('G', 2, 0)}
+
+SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+STEP = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
+
+
+def midi(p):
+    return 12 * (int(p[-1]) + 1) + STEP[p[0]] + {'#': 1, 'b': -1, '': 0}[p[1:-1]]
+
+
+def name(m):
+    return SHARP[m % 12] + str(m // 12 - 1)
+
+
+def tr(tokens, up=0):
+    out = []
+    for t in tokens.split():
+        if t.startswith('!') or t.startswith('r:') or t == 'R':
+            out.append(t)
+            continue
+        p, d = t.split(':', 1)
+        out.append('+'.join(name(midi(q) + up) for q in p.split('+')) + ':' + d)
+    return ' '.join(out)
+
+
+# the tune, a bar a row, with our chords a beat (a slash names the bass)
+LINE = [
+    ('E4:4 B4:4 B4:4 A4:4', 'Em Em Em D'),            # (God) rest ye merry,
+    ('G4:4 F#4:4 E4:4 D4:4', 'C D Em Bm'),            # gentlemen, let
+    ('E4:4 F#4:4 G4:4 A4:4', 'C D Em Am'),            # nothing you dis-
+]
+VERSE = LINE + [('B4:12 E4:4', 'B B B7 Em')] + LINE + [('B4:12 B4:4', 'B B B7 G')] + [
+    ('C5:4 A4:4 B4:4 C5:4', 'Am D G C'),              # (To) save us all from
+    ('D5:4 E5:4 B4:4 A4:4', 'G C Em D'),              # Satan's power when
+    ('G4:4 E4:4 F#4:4 G4:4', 'Em C D Em'),            # we were gone a-
+    ('A4:8 G4:4 A4:4', 'D D Em D'),                   # -stray: O
+    ('B4:8 C5:4 B4:4', 'G G Am G'),                   # tidings of
+    ('B4:4 A4:4 G4:4 F#4:4', 'Em D C B7'),            # comfort and
+    ('E4:8 G4:2 F#4:2 E4:4', 'Em Em C Am'),           # joy, comfort and
+    ('A4:8 G4:4 A4:4', 'D D Em D'),                   # joy, O
+    ('B4:4 C5:4 D5:4 E5:4', 'G Am Bm C'),             # tidings of
+    ('B4:4 A4:4 G4:4 F#4:4', 'G D/F# Em B7'),         # comfort and
+    ('E4:12 E4:4', 'Em Em Em Em'),                    # joy. (God)
+]
+assert len(VERSE) == 19
+PCS = {'C': 0, 'C#': 1, 'D': 2, 'D#': 3, 'E': 4, 'F': 5, 'F#': 6, 'G': 7, 'G#': 8, 'A': 9, 'A#': 10, 'B': 11}
+KINDS = {'': (0, 4, 7), 'm': (0, 3, 7), '7': (0, 4, 7, 10)}
+
+
+def chord(sym):
+    """(pitch classes, bass pitch class) of a chord symbol such as 'Em', 'D/F#'."""
+    top, _, bass = sym.partition('/')
+    root = top[:2] if top[1:2] == '#' else top[:1]
+    pcs = [(PCS[root] + k) % 12 for k in KINDS[top[len(root):]]]
+    return pcs, PCS[bass] if bass else pcs[0]
+
+
+def place(pc, lo):
+    return lo + (pc - lo) % 12
+
+
+def voicing(sym, up):
+    """A close chord from E3; a seventh chord drops its fifth for the seventh."""
+    pcs, _ = chord(sym)
+    use = pcs if len(pcs) == 3 else [pcs[0], pcs[1], pcs[3]]
+    return '+'.join(name(m) for m in sorted(place((p + up) % 12, 52) for p in use))
+
+
+def harmony(mel, beats, up):
+    """A second voice under the tune: on each note, the highest note of the beat's chord a third to a sixth below."""
+    out, at = [], 0
+    for tok in mel.split():
+        p, d = tok.split(':')
+        if p == 'r':
+            out.append(tok)
+            at += int(d)
+            continue
+        m = midi(p) + up
+        pcs = [(q + up) % 12 for q in chord(beats[at // 4])[0]]
+        cands = [k for k in range(m - 9, m - 2) if k % 12 in pcs and k >= 55]
+        h = max(cands) if cands else max(k for k in range(m - 12, m - 2) if k % 12 in pcs)
+        out.append(f'{name(h)}:{d}')
+        at += int(d)
+    return ' '.join(out)
+
+
+def band(beats, up=0):
+    """The bass in driving quavers, the chord's bass low then an octave up, and the chord a beat."""
+    bass = []
+    for c in beats:
+        lo = place((chord(c)[1] + up) % 12, 40)            # E2..D#3
+        bass.append(f'{name(lo)}:2 {name(lo + 12)}:2')
+    return dict(Bass=' '.join(bass), Chd=' '.join(f'{voicing(c, up)}:4' for c in beats))
+
+
+BARS, KEY, METER, TEMPO, SECTIONS = {}, {1: 1}, {1: (4, 4)}, {1: (126, 'Allegro')}, {}
+b = 1
+
+
+def add(section, rows, up=0, har=True, last=None):
+    global b
+    SECTIONS[section] = (b, b + len(rows))
+    for k, (mel, chords) in enumerate(rows):
+        if k == len(rows) - 1 and last:
+            mel = last
+        beats = chords.split()
+        d = band(beats, up)
+        d['Mel'] = tr(mel, up)
+        if har:
+            d['Har'] = harmony(mel, beats, up)
+        BARS[b] = d
+        b += 1
+
+
+INTRO = [('R', 'Em Em Em Em'), ('R', 'Am Am B7 B7'), ('R', 'Em Em Em Em'), ('r:12 E4:4', 'Am B7 B7 Em')]
+SECTIONS['stamping'] = (b, b + 4)
+for mel, chords in INTRO:
+    BARS[b] = dict(band(chords.split()), Mel=mel)
+    b += 1
+add('verse 1', VERSE, har=False)
+add('verse 2', VERSE)
+add('verse 3', VERSE, last='E4:12 r:4')
+SECTIONS['lift'] = (b, b + 1)
+BARS[b] = dict(band('B7 B7 B7 Em'.split(), 2), Mel=tr('r:12 E4:4', 2), Har='r:16')
+b += 1
+KEY[b] = 3
+add('verse 4', VERSE, up=2)
+TEMPO[b - 2] = (112, 'rit.')
+TEMPO[b - 1] = (92, '')
+BARS[b - 1] = dict(Mel='F#4:16^', Har='C#4:16^', Bass='F#2:16^', Chd='F#3+A#3+C#4:16^')

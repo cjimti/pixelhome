@@ -1,0 +1,162 @@
+# The First Noel: our arrangement of the traditional English carol (the tune as Davies Gilbert printed it in 1823 and
+# William Sandys in 1833), in shorthand for scripts/shorthand.py (pitches as they sound, durations in sixteenths):
+#
+#   uv run python scripts/shorthand.py homes/cjimti/sequences/christmas/the_first_noel.notes \
+#       homes/cjimti/sequences/christmas/the_first_noel.musicxml
+#
+# The melody checked note for note against the treble line of John Stainer's Christmas Carols New and Old (1871), No. VI
+# "The First Nowell" (the page reproduced on Wikimedia Commons, First_Nowell_Stainer_complete.jpg, read 2026-12-01),
+# and the incipit 32123 45671 76567 on Hymnary.org; the harmony is our own, not Stainer's. D major, 3/4, from an
+# upbeat of two quavers. The form: four verses, each two lines of the tune (the second the same as the first) and the
+# refrain (Noel four times, Born is the King of Israel), a bar's breath between verses with the next upbeat in it; the
+# fourth verse a step higher (in E) after a bar of B7, then the last line again as a tag, slowing. Parts: Mel, Har
+# (a line under the tune from our chords, from the second verse), Bass (the chords' roots) and Chd (the chords held, like
+# an organ).
+TITLE = 'The First Noel'
+SOURCE = 'traditional English carol (Gilbert 1823, Sandys 1833), arranged for pixelhome'
+COMPOSER = 'English traditional; arrangement for pixelhome'
+LYRICIST = 'English traditional'
+PARTS = [('P1', 'Melody', 'Mel.', ['Mel']), ('P2', 'Harmony', 'Har.', ['Har']),
+         ('P3', 'Bass', 'Bass', ['Bass']), ('P4', 'Chords', 'Chd.', ['Chd'])]
+CLEFS = {'Chd': ('G', 2, 0)}
+
+SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+STEP = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
+
+
+def midi(p):
+    return 12 * (int(p[-1]) + 1) + STEP[p[0]] + {'#': 1, 'b': -1, '': 0}[p[1:-1]]
+
+
+def name(m):
+    return SHARP[m % 12] + str(m // 12 - 1)
+
+
+def tr(tokens, up=0):
+    out = []
+    for t in tokens.split():
+        if t.startswith('!') or t.startswith('r:'):
+            out.append(t)
+            continue
+        p, d = t.split(':', 1)
+        out.append('+'.join(name(midi(q) + up) for q in p.split('+')) + ':' + d)
+    return ' '.join(out)
+
+
+# the tune, a bar a row, with our chords a crotchet each
+VERSE = [
+    ('D4:6 E4:2 F#4:2 G4:2', 'D D A7'),         # The first Noel
+    ('A4:8 B4:2 C#5:2', 'D D A'),               # the angel
+    ('D5:4 C#5:4 B4:4', 'D A G'),               # did say
+    ('A4:8 B4:2 C#5:2', 'D D A'),               # was to
+    ('D5:4 C#5:4 B4:4', 'Bm F#m G'),            # certain poor
+    ('A4:4 B4:4 C#5:4', 'D G A'),               # shepherds in
+    ('D5:4 A4:4 G4:4', 'Bm D A7'),              # fields as they
+    ('F#4:8 F#4:2 E4:2', 'D D A'),              # lay; in
+    ('D4:6 E4:2 F#4:2 G4:2', 'D Bm A7'),        # fields where they
+    ('A4:8 B4:2 C#5:2', 'F#m D A'),             # lay keeping
+    ('D5:4 C#5:4 B4:4', 'Bm A G'),              # their sheep
+    ('A4:8 B4:2 C#5:2', 'D D A'),               # on a
+    ('D5:4 C#5:4 B4:4', 'G A Em'),              # cold winter's
+    ('A4:4 B4:4 C#5:4', 'F#m G A'),             # night that
+    ('D5:4 A4:4 G4:4', 'G D A7'),               # was so
+    ('F#4:8 F#4:2 E4:2', 'D D A7'),             # deep. Noel
+    ('D4:6 E4:2 F#4:2 G4:2', 'D G A7'),         # Noel, Noel
+    ('A4:8 D5:2 C#5:2', 'D D A'),               # Noel
+    ('B4:8 B4:4', 'G G E7'),                    # No-
+    ('A4:12', 'D D A7'),                        # el
+    ('D5:4 C#5:4 B4:4', 'D A Bm'),              # Born is the
+    ('A4:4 B4:4 C#5:4', 'F#m G A'),             # King of
+    ('D5:4 A4:4 G4:4', 'Bm D A7'),              # Is-ra-
+    ('F#4:12', 'D D D'),                        # el
+]
+CH = {'D': ('D3', 'A3+D4+F#4'), 'A': ('A2', 'A3+C#4+E4'), 'A7': ('A2', 'G3+C#4+E4'), 'G': ('G2', 'B3+D4+G4'),
+      'Bm': ('B2', 'B3+D4+F#4'), 'F#m': ('F#2', 'A3+C#4+F#4'), 'Em': ('E3', 'B3+E4+G4'), 'E7': ('E3', 'B3+D4+G#4')}
+BREATH = ('r:8 F#4:2 E4:2', 'D D A7')            # between verses: the chord held, the next upbeat
+
+
+def groups(beats):
+    out = []
+    for c in beats.split():
+        if out and out[-1][0] == c:
+            out[-1][1] += 4
+        else:
+            out.append([c, 4])
+    return out
+
+
+def accompany(beats, up=0, held=False):
+    g = groups(beats)
+    if held:
+        g = [[g[0][0], 4 * len(beats.split())]]
+    return dict(Bass=tr(' '.join(f'{CH[c][0]}:{d}' for c, d in g), up),
+                Chd=tr(' '.join(f'{CH[c][1]}:{d}' for c, d in g), up))
+
+
+def harmony(mel, beats, prev=62):
+    """A line under the tune: for each note, the chord's note a third to a sixth below it, nearest the last one."""
+    cs = beats.split()
+    pos, out = 0, []
+    for t in mel.split():
+        if t.startswith('!'):
+            continue
+        p, d = t.split(':', 1)
+        d16 = int(d.rstrip('^~.'))
+        if p == 'r':
+            out.append(t)
+        else:
+            m = midi(p)
+            c = CH[cs[min(pos // 4, len(cs) - 1)]]
+            pcs = {midi(q) % 12 for q in c[1].split('+')} | {midi(c[0]) % 12}
+            cand = [k for k in range(m - 9, m - 2) if k % 12 in pcs and k >= 54]
+            k = min(cand, key=lambda k: (abs(k - prev), -k)) if cand else m - 12
+            prev = k
+            out.append(name(k) + ':' + d)
+        pos += d16
+    return ' '.join(out)
+
+
+BARS, KEY, METER, TEMPO, SECTIONS = {}, {1: 2}, {1: (3, 4)}, {1: (108, 'Moderato')}, {}
+b = 1
+
+
+def add(name_, rows, up=0, har=True, dyn=None):
+    global b
+    SECTIONS[name_] = (b, b + len(rows))
+    for k, (m, c) in enumerate(rows):
+        d = accompany(c, up)
+        mel = m if not (k == 0 and dyn) else f'!{dyn} ' + m
+        d['Mel'] = tr(mel, up)
+        if har:
+            d['Har'] = tr(harmony(m, c), up)
+        BARS[b] = d
+        b += 1
+
+
+def breath(up=0, chords=BREATH[1]):
+    global b
+    SECTIONS[f'breath {b}'] = (b, b + 1)
+    BARS[b] = dict(accompany(chords, up), Mel=tr(BREATH[0], up))
+    b += 1
+
+
+BARS[b] = dict(Mel='!mp r:8 F#4:2 E4:2', Har='r:12', Bass='r:12', Chd='r:12')     # the upbeat, "The first"
+SECTIONS['upbeat'] = (b, b + 1)
+b += 1
+add('verse 1', VERSE, har=False)
+breath()
+add('verse 2', VERSE, dyn='mf')
+breath()
+add('verse 3', VERSE, dyn='mp')
+SECTIONS['lift'] = (b, b + 1)                   # B7, and the upbeat in E
+BARS[b] = dict(accompany('A7 A7 A7', 2), Mel=tr('r:8 F#4:2 E4:2', 2))
+b += 1
+KEY[b] = 4
+add('verse 4', VERSE, up=2, dyn='f')
+add('tag', VERSE[20:], up=2)                    # Born is the King of Israel, again, slowing
+TEMPO[b - 4] = (100, 'rit.')
+TEMPO[b - 2] = (88, '')
+TEMPO[b - 1] = (72, '')
+BARS[b - 1].update(accompany('D D D', 2, held=True))
+BARS[b - 1]['Mel'] = tr('F#4:12^', 2)
+BARS[b - 1]['Har'] = tr('A3:12^', 2)

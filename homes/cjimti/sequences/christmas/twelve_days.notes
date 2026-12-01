@@ -1,0 +1,171 @@
+# The Twelve Days of Christmas: our arrangement of Frederic Austin's tune (Novello, 1909), in shorthand for
+# scripts/shorthand.py (pitches as they sound, durations in sixteenths):
+#
+#   uv run python scripts/shorthand.py homes/cjimti/sequences/christmas/twelve_days.notes \
+#       homes/cjimti/sequences/christmas/twelve_days.musicxml
+#
+# The tune as Austin published it (checked against the melody from his 1909 arrangement and the "five gold rings"
+# flourish of his last verse, both shown in the English Wikipedia article "The Twelve Days of Christmas (song)", read
+# 2026-12-01), in F, all twelve verses. Each verse is "On the nth day of Christmas my true love sent to me" in two bars
+# of 4/4, then the gifts counted down, a bar of 3/4 a gift, "five gold rings" in two bars of 4/4, "two turtle doves"
+# and "a partridge in a pear tree" in 4/4, and "Tree" with the next verse's "On the". Verses 2 to 4 sing the earlier
+# gifts on the old figure (C G A B flat); from the fifth verse "four calling birds, three French hens, two turtle
+# doves" have their own falling line, and the sixth to the twelfth gifts take "sol re mi fa re". In the last verse
+# "five gold rings" has Austin's flourish, molto allargando. Parts: Mel (the tune), Har (a line under it, the chord
+# tone below each note), Bass (the oom on the strong beats) and Chd (the pah between).
+#
+# PLAN lists every bar for the sequence: (bar, verse, kind, gift), kind one of 'pickup', 'day' ("On the nth day of
+# Christmas my"), 'sent' ("true love sent to me"), 'gift' (gift is which, 1 to 12) and 'tree' ("Tree").
+TITLE = 'The Twelve Days of Christmas'
+SOURCE = 'tune of The Twelve Days of Christmas as published by Frederic Austin (Novello, 1909), arranged for pixelhome'
+COMPOSER = 'English traditional, as published by Frederic Austin (1909); arrangement for pixelhome'
+LYRICIST = 'English traditional'
+PARTS = [('P1', 'Melody', 'Mel.', ['Mel']), ('P2', 'Harmony', 'Har.', ['Har']),
+         ('P3', 'Bass', 'Bass', ['Bass']), ('P4', 'Chords', 'Chd.', ['Chd'])]
+CLEFS = {'Chd': ('G', 2, 0), 'Har': ('G', 2, 0)}
+
+STEP = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
+FLAT = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B']
+
+
+def midi(p):
+    return 12 * (int(p[-1]) + 1) + STEP[p[0]] + {'#': 1, 'b': -1, '': 0}[p[1:-1]]
+
+
+def name(m):
+    return FLAT[m % 12] + str(m // 12 - 1)
+
+
+# chords: (root, fifth below or above for the second oom, the pah voicing)
+CH = {'F': ('F2', 'C3', 'A3+C4+F4'), 'C7': ('C3', 'G2', 'G3+Bb3+E4'), 'Gm': ('G2', 'D3', 'G3+Bb3+D4'),
+      'Dm7': ('D3', 'A2', 'A3+C4+F4'), 'Bb': ('Bb2', 'F2', 'Bb3+D4+F4'), 'G7': ('G2', 'D3', 'G3+B3+F4'),
+      'C': ('C3', 'G2', 'G3+C4+E4'), 'F7': ('F2', 'C3', 'A3+Eb4+F4'), 'C/E': ('E2', 'G2', 'G3+C4+E4'),
+      'Dm': ('D3', 'A2', 'A3+D4+F4')}
+
+# the tune, bar by bar, with its chords a beat
+DAY1 = 'C4:4 F4:2 F4:2 F4:4 E4:2 F4:2'                 # "first day of Christmas my" (a day of one syllable)
+DAY2 = 'C4:2 F4:2 F4:2 F4:2 F4:4 E4:2 F4:2'           # "Second", "Seventh", "-le-venth"
+SENT1 = 'G4:2 A4:2 Bb4:2 G4:2 A4:6 Bb4:2'             # "true love sent to me, a"
+SENT = 'G4:2 A4:2 Bb4:2 G4:2 A4:8'                     # "true love sent to me"
+PARTRIDGE = 'C5:4 D5:2 Bb4:2 A4:2 F4:2 G4:4'          # "Partridge in a Pear"
+TREE = 'F4:12 C4:2 C4:2'                               # "Tree. On the"
+TREE11 = 'F4:12 C4:2 C4:1 C4:1'                        # "Tree. On the E-"
+OLD = 'C5:4 G4:2 A4:2 Bb4:4'                           # verses 2-4: "Three French Hens", "Four Calling birds"
+OLD2 = 'C5:4 G4:2 A4:2 Bb4:4 A4:2 Bb4:2'              # verses 2-4: "Two Turtle Doves and a"
+SOL = 'C5:4 G4:2 A4:2 Bb4:2 G4:2'                     # "Six Geese a-laying" ... "Twelve Drummers drumming"
+SOL2 = 'C5:2 C5:2 G4:2 A4:2 Bb4:2 G4:2'               # "Seven Swans a-swimming"
+SOL3 = 'C5:1 C5:1 C5:2 G4:2 A4:2 Bb4:2 G4:2'          # "E-le-ven Pipers piping" (Austin's grace note for "E-")
+FIVE = 'C5:8 D5:2 B4:6'                                # "Five Gold"
+FIVE12 = 'C5:8 D5:4~ D5:1 C5:1 E5:1 D5:1'              # Austin's flourish in the last verse
+RINGS = 'C5:16'                                        # "Rings"
+FOUR = 'C5:2 Bb4:2 A4:2 G4:2 F4:4'                    # from verse 5: "Four Calling birds"
+THREE = 'Bb4:4 D4:4 F4:4'                              # "Three French Hens"
+TWO = 'G4:2 F4:2 E4:2 D4:2 C4:4 A4:2 Bb4:2'           # "Two Turtle Doves and a"
+
+C_DAY = ['F', 'F', 'F', 'F']
+C_SENT = ['C7', 'C7', 'F', 'F']
+C_PART = ['Bb', 'Bb', 'F', 'C7']
+C_TREE = ['F', 'F', 'F', 'C7']
+C_OLD = ['F', 'C7', 'C7']
+C_OLD2 = ['F', 'C7', 'Gm', 'C7']
+C_SOL = [['F', 'C7', 'C7'], ['Dm7', 'Gm', 'C7']]       # by turns down the list
+C_FIVE = ['F', 'F', 'G7', 'G7']
+C_RINGS = ['C', 'C', 'C7', 'C7']
+C_FOUR = ['F', 'C/E', 'Dm']
+C_THREE = ['Bb', 'Bb', 'Bb']
+C_TWO = ['Gm', 'C7', 'F', 'F7']
+
+
+def parse(mel):
+    """[(onset, dur, midi or None)] in sixteenths, skipping dynamics."""
+    out, t = [], 0
+    for tok in mel.split():
+        if tok.startswith('!'):
+            continue
+        p, d = tok.split(':')
+        d = float(d.rstrip('~.>^'))
+        out.append((t, d, None if p == 'r' else midi(p)))
+        t += d
+    return out
+
+
+def under(mel, chords):
+    """Har: the chord tone below each note of the tune (at least a minor third under it), its rests kept."""
+    toks = []
+    for t, d, m in parse(mel):
+        dd = int(d) if d == int(d) else d
+        if m is None:
+            toks.append(f'r:{dd}')
+            continue
+        ch = CH[chords[min(int(t // 4), len(chords) - 1)]]
+        pcs = {midi(q) % 12 for q in ch[2].split('+')} | {midi(ch[0]) % 12}
+        h = max(k for k in range(m - 16, m - 2) if k % 12 in pcs)
+        toks.append(f'{name(h)}:{dd}')
+    return ' '.join(toks)
+
+
+def acc(chords, held=False):
+    beats = len(chords)
+    if held:
+        c = CH[chords[0]]
+        return dict(Bass=f'{c[0]}:{4 * beats}', Chd=f'{c[2]}:{4 * beats}')
+    c = [CH[x] for x in chords]
+    if beats == 4:
+        second = c[2][1] if chords[2] == chords[0] else c[2][0]
+        return dict(Bass=f'{c[0][0]}:4 r:4 {second}:4 r:4', Chd=f'r:4 {c[1][2]}:4 r:4 {c[3][2]}:4')
+    return dict(Bass=f'{c[0][0]}:4 r:8', Chd=f'r:4 {c[1][2]}:4 {c[2][2]}:4')
+
+
+BARS, KEY, METER, TEMPO, PLAN = {}, {1: -1}, {1: (4, 4)}, {1: (138, 'Allegro')}, []
+b = 1
+meter = (4, 4)
+
+
+def add(mel, chords, verse, kind, gift=0, dyn=''):
+    global b, meter
+    m = (len(chords), 4)
+    if m != meter:
+        METER[b] = m
+        meter = m
+    d = acc(chords)
+    d['Mel'] = (dyn + ' ' if dyn else '') + mel
+    d['Har'] = under(mel, chords)
+    BARS[b] = d
+    PLAN.append((b, verse, kind, gift))
+    b += 1
+
+
+BARS[b] = dict(Mel='!mp r:12 C4:2 C4:2', Har='r:16', Bass='r:16', Chd='r:16')     # "On the"
+PLAN.append((b, 1, 'pickup', 0))
+b += 1
+DYN = {1: '!mp', 2: '!mf', 5: '!mf', 9: '!f', 12: '!f'}
+for v in range(1, 13):
+    add(DAY2 if v in (2, 7, 11) else DAY1, C_DAY, v, 'day', dyn=DYN.get(v, ''))
+    add(SENT1 if v == 1 else SENT, C_SENT, v, 'sent')
+    for g in range(v, 5, -1):                          # twelve drummers down to six geese
+        add(SOL2 if g == 7 else SOL3 if g == 11 else SOL, C_SOL[g % 2], v, 'gift', g)
+    if v >= 5:
+        add(FIVE12 if v == 12 else FIVE, C_FIVE, v, 'gift', 5, dyn='!f')
+        add(RINGS, C_RINGS, v, 'gift', 5)
+        add(FOUR, C_FOUR, v, 'gift', 4, dyn=DYN.get(v, '!mf') if v < 9 else '!f')
+        add(THREE, C_THREE, v, 'gift', 3)
+        add(TWO, C_TWO, v, 'gift', 2)
+    else:
+        for g in range(v, 2, -1):                      # four calling birds, three French hens on the old figure
+            add(OLD, C_OLD if g == 3 else C_SOL[1], v, 'gift', g)
+        if v >= 2:
+            add(OLD2, C_OLD2, v, 'gift', 2)
+    add(PARTRIDGE, C_PART, v, 'gift', 1)
+    if v < 12:
+        add(TREE11 if v == 10 else TREE, C_TREE, v, 'tree', 1)
+
+# Austin's flourish: molto allargando, then a tempo on "Rings"
+five12 = [p[0] for p in PLAN if p[1] == 12 and p[3] == 5][0]
+TEMPO[five12] = [(0, 112, 'molto allargando'), (8, 84, ''), (12, 66, '')]
+TEMPO[five12 + 1] = (138, 'a tempo')
+# the last partridge broadens, and "Tree" holds
+TEMPO[b - 1] = [(0, 124, 'rit.'), (8, 104, '')]
+BARS[b] = dict(Mel='F4:16^', Har='A3+C4:16^', Bass='F2:16^', Chd='F3+A3+C4:16^')
+TEMPO[b] = (96, '')
+PLAN.append((b, 12, 'tree', 1))
+b += 1
