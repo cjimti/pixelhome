@@ -8,12 +8,13 @@
   // Every page is static HTML from the build. The library page (#groups) lists every sequence here, with filters;
   // a set, occasion or sequence page has its rows in the HTML (.list .item[data-id]) and the player plays them.
   const R = (p) => '/' + p;      // catalog paths are relative to the site's root; pages sit at any depth
+  const FRESH = { cache: 'no-cache' };  // the data changes with every release: always revalidate (Pages caches 10 min)
   const page = document.querySelector('[data-home]');
   const isLibrary = !!$('groups');
 
   let CAT;
   try {
-    CAT = await (await fetch(R('data/catalog.json'))).json();
+    CAT = await (await fetch(R('data/catalog.json'), FRESH)).json();
   } catch (e) {
     status.textContent = 'Could not load the sequence catalog. Reload the page to try again.';
     return;
@@ -653,7 +654,7 @@
     status.textContent = 'Loading the house…';
     let layout;
     try {
-      layout = await (await fetch(R(home.layout))).json();
+      layout = await (await fetch(R(home.layout), FRESH)).json();
     } catch (e) {
       status.textContent = 'Could not load this home. Reload the page to try again.';
       return;
