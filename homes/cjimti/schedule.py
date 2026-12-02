@@ -70,16 +70,15 @@ NIGHTS = [
                   dict(sets=['elijah']),
                   dict(sets=FAMILY),
                   dict(sets=['{each}'], note='Late show')]),
-    # Christmas from December 1: Christmas Classics replaces the Thanksgiving sets, twice a night, around the Ring's
-    # early and late shows and Elijah. Hanukkah's loop keeps the house lit late until Christmas has loops of its own
-    # (#137).
+    # The Christmas season from December 1, the Ring done: Christmas Classics leads and comes round again after
+    # Elijah, with Messiah as the early and late show. Hanukkah's loop keeps the house lit late until Christmas has
+    # loops of its own (#137).
     dict(dates=('2026-12-01', '2026-12-03'), shows='17:30', day='daytime', late='hanukkah',
-         each_night=['die-walkure', 'siegfried', 'gotterdammerung'],
          program=[dict(sets=['christmas']),
-                  dict(sets=['{each}'], note='Early show'),
+                  dict(sets=['messiah'], note='Early show'),
                   dict(sets=['elijah']),
                   dict(sets=['christmas']),
-                  dict(sets=['{each}'], note='Late show')]),
+                  dict(sets=['messiah'], note='Late show')]),
     # Hanukkah, eight nights: Judas Maccabaeus is the early and late show, each time opened by that night's
     # candle-lighting, with Christmas Classics around them
     dict(dates=('2026-12-04', '2026-12-11'), shows='17:30', day='daytime', late='hanukkah',
@@ -89,4 +88,11 @@ NIGHTS = [
                   dict(sets=['elijah']),
                   dict(sets=['christmas']),
                   dict(sets=['judas-maccabaeus'], opener='hanukkah/the-{each}-night', note='Late show')]),
+    # Christmas nights again after Hanukkah, through Christmas Day
+    dict(dates=('2026-12-12', '2026-12-25'), shows='17:30', day='daytime', late='hanukkah',
+         program=[dict(sets=['christmas']),
+                  dict(sets=['messiah'], note='Early show'),
+                  dict(sets=['elijah']),
+                  dict(sets=['christmas']),
+                  dict(sets=['messiah'], note='Late show')]),
 ]
