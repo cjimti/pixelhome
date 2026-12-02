@@ -6,6 +6,9 @@
 (async function () {
   const $ = (id) => document.getElementById(id);
   const ROOT = '../';
+  // the site's data changes with every release: always check with the server (a 304 when nothing changed), since
+  // Pages lets a phone keep a copy for ten minutes and a home-screen page would show the old show times
+  const FRESH = { cache: 'no-cache' };
   const HOUSE = 'cjimti';
   const RELAY = `wss://live.pixelhome.app/ws/${HOUSE}`;
   const track = (name, params = {}) => { try { if (window.gtag) gtag('event', name, params); } catch (e) { /* analytics blocked */ } };
@@ -13,9 +16,9 @@
 
   let CAT, home, layout;
   try {
-    CAT = await (await fetch(ROOT + 'data/catalog.json')).json();
+    CAT = await (await fetch(ROOT + 'data/catalog.json', FRESH)).json();
     home = CAT.homes.find((h) => h.id === HOUSE);
-    layout = await (await fetch(ROOT + home.layout)).json();
+    layout = await (await fetch(ROOT + home.layout, FRESH)).json();
   } catch (e) {
     msg('Could not load the house. Reload the page to try again.');
     return;
@@ -24,7 +27,7 @@
   const sets = Object.fromEntries(CAT.occasions.flatMap((o) => o.playlists.map((p) => [p.id, p])));
   // show times, worked out by the build from the house's schedule (the same times FPP plays at)
   let SCHED = null;
-  try { SCHED = await (await fetch(`${ROOT}data/${HOUSE}/schedule.json`)).json(); } catch (e) { /* no show times */ }
+  try { SCHED = await (await fetch(`${ROOT}data/${HOUSE}/schedule.json`, FRESH)).json(); } catch (e) { /* no show times */ }
 
   // ---------- the house (the same scene as the main page, from the street, still) ----------
   const canvas = $('view');
