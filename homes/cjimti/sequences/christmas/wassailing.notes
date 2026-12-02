@@ -1,0 +1,191 @@
+# Here We Come A-Wassailing: our arrangement of the Yorkshire Wassail Song, in shorthand for scripts/shorthand.py
+# (pitches as they sound, durations in sixteenths):
+#
+#   uv run python scripts/shorthand.py homes/cjimti/sequences/christmas/wassailing.notes \
+#       homes/cjimti/sequences/christmas/wassailing.musicxml
+#
+# The tune note for note as Stainer and Bramley printed it ("The Wassail Song", No. XXXVII of Christmas Carols New and
+# Old, Novello, about 1871; read 2026-12-01 from the scan at ccel.org, and checked against the score in the English
+# Wikipedia article "Here We Come A-wassailing"), in E: the verse in 6/8, its last note a dotted crotchet on the
+# fourth, and the refrain "Love and joy come to you" in common time, from a two-crotchet upbeat. Stainer's upbeat
+# quaver (his asterisk: "required for verses 2, 3, 4, 5, 6, and 8") and the second line's upbeat play from the second
+# verse on. The beat carries across the change of metre: the verse's dotted crotchet is the refrain's minim. The
+# harmony, bass, band parts and form are ours.
+#
+# The form: four bars of the band's vamp, four verses (Stainer's 1, 2, 3 and 8) each with the refrain, the fourth a
+# step up in F after a bar of C7, and the refrain's last line again as a tag, slowing. Parts: Mel (the tune), Har (a
+# third under the refrains, and held chord notes under the later verses), Bass (oom on the beats) and Chd (the pah).
+TITLE = 'Here We Come A-Wassailing'
+SOURCE = ('Yorkshire Wassail Song, as printed in Stainer and Bramley, Christmas Carols New and Old (Novello, about '
+          '1871), No. XXXVII; arranged for pixelhome')
+COMPOSER = 'English traditional (tune); arrangement for pixelhome'
+LYRICIST = 'English traditional'
+PARTS = [('P1', 'Melody', 'Mel.', ['Mel']), ('P2', 'Harmony', 'Har.', ['Har']),
+         ('P3', 'Bass', 'Bass', ['Bass']), ('P4', 'Chords', 'Chd.', ['Chd'])]
+CLEFS = {'Chd': ('G', 2, 0)}
+
+SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+FLAT = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B']
+STEP = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
+
+
+def midi(p):
+    return 12 * (int(p[-1]) + 1) + STEP[p[0]] + {'#': 1, 'b': -1, '': 0}[p[1:-1]]
+
+
+def name(m, flats):
+    return (FLAT if flats else SHARP)[m % 12] + str(m // 12 - 1)
+
+
+def tr(tokens, up=0, flats=False):
+    out = []
+    for t in tokens.split():
+        p, d = t.split(':', 1)
+        if p == 'r':
+            out.append(t)
+            continue
+        out.append('+'.join(name(midi(q) + up, flats) for q in p.split('+')) + ':' + d)
+    return ' '.join(out)
+
+
+# the verse (6/8; the last bar is a 3/8 bar, its dotted crotchet on the fourth) and the refrain (4/4), in E
+VERSE = ['E4:4 F#4:2 G#4:4 F#4:2', 'E4:4 F#4:2 G#4:4 F#4:2', 'E4:4 B4:2 B4:4 B4:2', 'B4:6~ B4:6',
+         'C#5:4 C#5:2 B4:4 G#4:2', 'B4:4 B4:2 A4:4 G#4:2', 'F#4:4 E4:2 F#4:4 G#4:2', 'A4:6']
+UPBEAT = 'G#4:4 A4:4'
+CHORUS = ['B4:8 E5:4 C#5:4', 'B4:8 G#4:4 A4:4', 'B4:4 B4:4 E5:4 C#5:4', 'B4:8 G#4:4 A4:4',
+          'B4:8 C#5:4 G#4:4', 'A4:4 F#4:4 E4:4 D#4:4', 'E4:6 F#4:2 G#4:4 E4:4', 'A4:8 G#4:4 A4:4',
+          'B4:8 C#5:4 G#4:4', 'A4:4 F#4:4 E4:4 D#4:4', 'E4:16']
+# our harmony under the refrain
+UPBEAT_H = 'E4:4 F#4:4'
+CHORUS_H = ['G#4:8 C#5:4 A4:4', 'G#4:8 E4:4 F#4:4', 'G#4:4 G#4:4 C#5:4 A4:4', 'G#4:8 E4:4 F#4:4',
+            'G#4:8 G#4:4 E4:4', 'F#4:4 C#4:4 B3:4 B3:4', 'B3:6 D#4:2 E4:4 C#4:4', 'C#4:8 E4:4 F#4:4',
+            'G#4:8 G#4:4 E4:4', 'F#4:4 C#4:4 B3:4 A3:4', 'B3:16']
+# chords by half bar (a dotted crotchet in the verse, a minim in the refrain)
+VERSE_C = [('E', 'E'), ('C#m', 'C#m'), ('A', 'E'), ('E', 'B7'), ('A', 'E'), ('E', 'B7'), ('F#m7', 'B7'), ('A',)]
+UPBEAT_C = ('E', 'B7')
+CHORUS_C = [('E', 'A'), ('E', 'B7'), ('E', 'A'), ('E', 'E'), ('E', 'C#m'), ('F#m', 'B7'), ('E', 'C#m'), ('A', 'E'),
+            ('E', 'C#m'), ('F#m7', 'B7'), ('E', 'E')]
+# root, fifth (for the second oom on the same chord), the pah's voicing and the chord's third (for the held notes)
+CH = {'E': ('E2', 'B2', 'G#3+B3+E4', 'G#3'), 'A': ('A2', 'E2', 'A3+C#4+E4', 'C#4'), 'B7': ('B2', 'F#2', 'A3+B3+D#4', 'D#4'),
+      'C#m': ('C#3', 'G#2', 'G#3+C#4+E4', 'E4'), 'F#m': ('F#2', 'C#3', 'A3+C#4+F#4', 'A3'),
+      'F#m7': ('F#2', 'C#3', 'A3+C#4+E4', 'A3'), 'C7': ('C3', 'G2', 'G3+Bb3+E4', 'E4')}
+
+
+def jig(chords, up=0, flats=False, held=False):
+    """A 6/8 bar of the band: oom on each dotted crotchet (the fifth when the chord stays), pah-pah between."""
+    bass, chd, har = [], [], []
+    for i, c in enumerate(chords):
+        root, fifth, pah, third = CH[c]
+        same = i > 0 and chords[i - 1] == c
+        bass.append(f'{fifth if same else root}:4 r:2')
+        chd.append(f'r:2 {pah}:2 {pah}:2')
+        har.append(f'{third}:6')
+    d = dict(Bass=tr(' '.join(bass), up, flats), Chd=tr(' '.join(chd), up, flats))
+    if held:
+        d['Har'] = tr(' '.join(har), up, flats)
+    return d
+
+
+def march(chords, up=0, flats=False, last=False):
+    """A 4/4 bar of the band: oom on one and three, pah on two and four."""
+    if last:
+        return dict(Bass=tr(CH[chords[0]][0] + ':16', up, flats), Chd=tr(CH[chords[0]][2] + ':16', up, flats))
+    bass, chd = [], []
+    for i, c in enumerate(chords):
+        root, fifth, pah, _ = CH[c]
+        same = i > 0 and chords[i - 1] == c
+        bass.append(f'{fifth if same else root}:4 r:4')
+        chd.append(f'r:4 {pah}:4')
+    return dict(Bass=tr(' '.join(bass), up, flats), Chd=tr(' '.join(chd), up, flats))
+
+
+VERSE_T, CHORUS_T = 150, 192          # crotchets a minute: dotted crotchet = minim = 100 and 96
+BARS, KEY, METER, TEMPO, SECTIONS = {}, {1: 4}, {1: (6, 8)}, {1: (VERSE_T, 'Briskly (dotted crotchet = 100)')}, {}
+b = 1
+
+
+def meter(m):
+    global METER
+    last = [METER[k] for k in sorted(METER) if k < b]
+    if not last or last[-1] != m:
+        METER[b] = m
+
+
+def verse(name_, k, up=0, flats=False):
+    """Verse k (0..3) and its refrain."""
+    global b
+    first = b
+    if k > 0:                                       # Stainer's upbeat quaver
+        meter((1, 8))
+        TEMPO[b] = (VERSE_T, 'a tempo')
+        BARS[b] = dict(Mel=tr('E4:2', up, flats))
+        b += 1
+    meter((6, 8))
+    if k == 0:
+        TEMPO.setdefault(b, (VERSE_T, ''))
+    for i, row in enumerate(VERSE[:7]):
+        if i == 3 and k > 0:                        # the second line's upbeat, from the second verse
+            row = 'B4:6~ B4:4 B4:2'
+        d = jig(VERSE_C[i], up, flats, held=k >= 2)
+        d['Mel'] = tr(row, up, flats)
+        BARS[b] = d
+        b += 1
+    meter((3, 8))
+    root, _, pah, third = CH['A']
+    BARS[b] = dict(Mel=tr(VERSE[7], up, flats), Bass=tr(f'{root}:4 r:2', up, flats), Chd=tr(f'r:2 {pah}:2 {pah}:2', up, flats))
+    if k >= 2:
+        BARS[b]['Har'] = tr(f'{third}:6', up, flats)
+    b += 1
+    SECTIONS[name_] = (first, b)
+    first = b
+    meter((2, 4))                                   # "Love and": the refrain's upbeat, in the refrain's time
+    TEMPO[b] = (CHORUS_T, 'Love and joy (minim = 96)')
+    e, b7 = CH[UPBEAT_C[0]], CH[UPBEAT_C[1]]
+    BARS[b] = dict(Mel=tr(UPBEAT, up, flats), Har=tr(UPBEAT_H, up, flats),
+                   Bass=tr(f'{e[0]}:4 {b7[0]}:4', up, flats), Chd=tr(f'{e[2]}:2 r:2 {b7[2]}:2 r:2', up, flats))
+    b += 1
+    meter((4, 4))
+    for i, row in enumerate(CHORUS):
+        d = march(CHORUS_C[i], up, flats, last=i == len(CHORUS) - 1)
+        d['Mel'] = tr(row, up, flats)
+        d['Har'] = tr(CHORUS_H[i], up, flats)
+        BARS[b] = d
+        b += 1
+    SECTIONS['refrain ' + name_[-1]] = (first, b)
+
+
+def vamp(chords):
+    global b
+    for c in chords:
+        BARS[b] = jig(c)
+        b += 1
+
+
+SECTIONS['intro'] = (1, 5)
+vamp([('E', 'E'), ('A', 'E'), ('B7', 'B7'), ('E', 'E')])
+verse('verse 1', 0)
+verse('verse 2', 1)
+verse('verse 3', 2)
+# the lift: a bar of C7, into F
+meter((6, 8))
+TEMPO[b] = (VERSE_T, 'a tempo')
+SECTIONS['lift'] = (b, b + 1)
+BARS[b] = dict(Bass='C3:4 r:2 G2:4 r:2', Chd='r:2 G3+Bb3+E4:2 G3+Bb3+E4:2 r:2 G3+Bb3+E4:2 G3+Bb3+E4:2',
+               Mel='r:6 G4:4 r:2', Har='r:6 E4:4 r:2')
+b += 1
+KEY[b] = -1
+verse('verse 4', 3, up=1, flats=True)
+# the last "year" makes way for "and God send you a happy new year" again, slowing to a held last note
+BARS[b - 1] = dict(march(('E', 'E'), 1, True), Mel=tr('E4:8 G#4:4 A4:4', 1, True), Har=tr('B3:8 E4:4 F#4:4', 1, True))
+first = b
+for i in (8, 9, 10):
+    d = march(CHORUS_C[i], 1, True, last=i == 10)
+    d['Mel'] = tr(CHORUS[i], 1, True)
+    d['Har'] = tr(CHORUS_H[i], 1, True)
+    BARS[b] = d
+    b += 1
+SECTIONS['tag'] = (first, b)
+TEMPO[b - 2] = (168, 'rit.')
+TEMPO[b - 1] = (132, '')
+BARS[b - 1]['Mel'] = 'F4:16^'
+BARS[b - 1]['Har'] = 'C4:16^'

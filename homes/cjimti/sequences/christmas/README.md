@@ -13,11 +13,14 @@ arrangement is our own.
 
 Half the songs are mainly red and green (Jingle Bells, We Wish You a Merry Christmas, O Christmas Tree, Good King
 Wenceslas, Joy to the World, Hark! The Herald Angels Sing, God Rest Ye Merry Gentlemen, The Twelve Days of Christmas,
-What Child Is This?, Away in a Manger); the other half keep their own looks: icy white and blue for Carol of the Bells,
+What Child Is This?, Away in a Manger, Ding Dong Merrily on High, The Holly and the Ivy, Good Christian Men, Rejoice,
+Here We Come A-Wassailing, Up on the Housetop); the other half keep their own looks: icy white and blue for Carol of the Bells,
 vintage multicolour bulbs for Deck the Halls, candlelight for Silent Night, gold and white for Angels We Have Heard on
 High, royal blue, white and gold for O Come, All Ye Faithful, a gold star on a deep blue night for The First Noel, warm
 white and gold for O Holy Night, purple, gold and amber for We Three Kings, midnight blue and silver for It Came Upon the
-Midnight Clear, amber windows under the stars for O Little Town of Bethlehem. Each song has its own look, from vintage to modern: big old-fashioned C9 bulbs for Deck the Halls, a dashing sleigh for
+Midnight Clear, amber windows under the stars for O Little Town of Bethlehem, sea blue and white for I Saw Three Ships, Advent purple for
+O Come, O Come, Emmanuel, sunrise amber for Go Tell It on the Mountain, snow white and ice blue for In the Bleak
+Midwinter, candle gold for Once in Royal David's City. Each song has its own look, from vintage to modern: big old-fashioned C9 bulbs for Deck the Halls, a dashing sleigh for
 Jingle Bells, rings ringing out from the porch for Carol of the Bells, the house dressed as a tree for O Christmas Tree.
 No stories and no narration: just the song and the house playing along with it, note for note, each from its first
 note.
@@ -34,7 +37,11 @@ Heard on High and *Adeste Fideles* for O Come, All Ye Faithful; then Mendelssohn
 Herald Angels Sing, the traditional English tunes of The First Noel and God Rest Ye Merry, Gentlemen, Adam's *Cantique
 de Noël* (1847), Austin's Twelve Days of Christmas (1909), Hopkins's We Three Kings (1857), *Greensleeves* for What
 Child Is This?, Willis's *Carol* (1850) for It Came Upon the Midnight Clear, Redner's *St. Louis* (1868) and
-Kirkpatrick's *Cradle Song* (1895) for Away in a Manger. They are played on a sampled orchestra (the VSCO 2
+Kirkpatrick's *Cradle Song* (1895) for Away in a Manger; then Arbeau's *Branle de l'Official* (1589) with Woodward's
+words (1924) for Ding Dong Merrily on High, the English I Saw Three Ships, the Chipping Campden Holly and the Ivy (Sharp,
+1911), *Veni Emmanuel* (Helmore, 1856), *In dulci jubilo* for Good Christian Men, Rejoice, the Yorkshire *Wassail Song*,
+Hanby's Up on the House Top (1864), the spiritual Go Tell It on the Mountain as Hampton printed it (1909), Holst's
+*Cranham* (1906) for In the Bleak Midwinter and Gauntlett's *Irby* (1849) for Once in Royal David's City. They are played on a sampled orchestra (the VSCO 2
 Community Edition) with organ, piano, harp, glockenspiel, sleigh bells and tubular bells where a song wants them.
 
 ## The stage
@@ -193,6 +200,66 @@ uv run python scripts/score_excerpt.py $C/midnight_clear.musicxml 1-71 --tempo \
   --act "It Came Upon the Midnight Clear: two bars in, four verses (the fourth in C), the last line again as a tag" \
   --perf "Dotted crotchet = 60; the tag slowing to 56, 52, 47 and 40; fermatas doubled" \
   --out $C/midnight_clear.score.json
+uv run python scripts/score_excerpt.py $C/ding_dong_merrily.musicxml 1-56 --tempo \
+  --part Mel.=Mel:0 --part Har.=Har:0 --part Bass=Bass:1 --part Chd.=Chd:1 --part Bel.=Bel:0 \
+  --source "Branle de l'Official (Thoinot Arbeau, Orchesographie, 1589) as set to G. R. Woodward's words in The Cambridge Carol-Book (1924), the melody checked against the score in Wikipedia's Ding Dong Merrily on High; our arrangement; public domain tune" \
+  --act "Ding Dong Merrily on High: four bars of bells and band, three verses with the Gloria (the third in A), Hosanna in excelsis again as a tag" \
+  --perf "Crotchet = 120; the tag slowing to 112, 104 and 84; fermatas doubled" \
+  --out $C/ding_dong_merrily.score.json
+uv run python scripts/score_excerpt.py $C/three_ships.musicxml 1-93 --tempo \
+  --part Mel.=Mel:0 --part Har.=Har:0 --part Bass=Bass:1 --part Chd.=Chd:1 --part Arp.=Arp:1 \
+  --source "English traditional carol (William Sandys, Christmas Carols Ancient and Modern, 1833), the melody checked against the score in Wikipedia's I Saw Three Ships; our arrangement; public domain tune" \
+  --act "I Saw Three Ships: four bars of the sea, Sandys's nine verses with a verse for the band and two bars of the sea between, the ninth in A, the last line again as a tag" \
+  --perf "Dotted crotchet = 92; the tag slowing to 84, 76, 67 and 56; fermatas doubled" \
+  --out $C/three_ships.score.json
+uv run python scripts/score_excerpt.py $C/holly_and_ivy.musicxml 1.6667-107 --tempo \
+  --part Mel.=Mel:0 --part Har.=Har:0 --part Bass=Bass:1 --part Chd.=Chd:1 --part Arp.=Arp:1 \
+  --source "English traditional tune collected by Cecil Sharp at Chipping Campden (English Folk-Carols, 1911), checked against the score in Wikipedia's The Holly and the Ivy; our arrangement; public domain tune" \
+  --act "The Holly and the Ivy: the refrain's last line on the organ, six verses with the refrain (the sixth in A), the last line again as a tag" \
+  --perf "Crotchet = 112; the tag slowing to 104, 94 and 80; fermatas doubled" \
+  --out $C/holly_and_ivy.score.json
+uv run python scripts/score_excerpt.py $C/o_come_emmanuel.musicxml 1-26 --tempo \
+  --part Mel.=Mel:0 --part Har.=Har:0 --part Bass=Bass:1 --part Chd.=Chd:1 --part Drn.=Drn:1 \
+  --source "Veni Emmanuel as Thomas Helmore printed it (The Hymnal Noted, part II, 1856), checked against the score in Wikipedia's O Come, O Come, Emmanuel; our arrangement; public domain tune" \
+  --act "O Come, O Come, Emmanuel: a drone, four verses (Emmanuel; Rod of Jesse; Dayspring; Key of David), the last ending on E major" \
+  --perf "Minim = 76, in free rhythm, a line a bar; the last line slowing to 70, 60, 50 and 42" \
+  --out $C/o_come_emmanuel.score.json
+uv run python scripts/score_excerpt.py $C/good_christian_men.musicxml 1-59 --tempo \
+  --part Mel.=Mel:0 --part Har.=Har:0 --part Bass=Bass:1 --part Chd.=Chd:1 --part Bel.=Bel:0 \
+  --source "In dulci jubilo (Piae Cantiones, 1582) as fitted to John Mason Neale's words (1853), the tune as printed in Bramley and Stainer, Christmas Carols New and Old (about 1871), No. 8; our arrangement; public domain tune" \
+  --act "Good Christian Men, Rejoice: four bars of bells, three verses (the third in G), the last line again as a tag" \
+  --perf "Dotted crotchet = 67; the tag slowing to 56 and 44; fermatas doubled" \
+  --out $C/good_christian_men.score.json
+uv run python scripts/score_excerpt.py $C/wassailing.musicxml 1-92 --tempo \
+  --part Mel.=Mel:0 --part Har.=Har:0 --part Bass=Bass:1 --part Chd.=Chd:1 \
+  --source "Yorkshire Wassail Song, as printed in Stainer and Bramley, Christmas Carols New and Old (Novello, about 1871), No. XXXVII, our arrangement; public domain tune" \
+  --act "Here We Come A-Wassailing: four bars of the band, four verses with the refrain (the fourth in F), the last line again as a tag" \
+  --perf "Verse in 6/8 at dotted crotchet = 100, refrain in 4/4 at minim = 96; the tag slowing to 84 and 66; fermatas doubled" \
+  --out $C/wassailing.score.json
+uv run python scripts/score_excerpt.py $C/up_on_the_housetop.musicxml 1-60 --tempo \
+  --part Mel.=Mel:0 --part Har.=Har:0 --part Bass=Bass:1 --part Chd.=Chd:1 \
+  --source "Benjamin R. Hanby, Santa Claus (Up on the House Top, 1864), as printed in Chapel Gems for Sunday Schools (Root & Cady, 1866), our arrangement; public domain tune" \
+  --act "Up on the Housetop: four bars of sleigh bells, three verses with the chorus, the third in G, the last line again as a tag" \
+  --perf "Crotchet = 72 (2/4, Allegretto); the tag slowing to 64 and 54; fermatas doubled" \
+  --out $C/up_on_the_housetop.score.json
+uv run python scripts/score_excerpt.py $C/go_tell_it.musicxml 1-70 --tempo \
+  --part Mel.=Mel:0 --part Har.=Har:0 --part Bass=Bass:1 --part Chd.=Chd:1 \
+  --source "African American spiritual, the tune as printed in Religious Folk Songs of the Negro as Sung on the Plantations (Hampton, 1909), p. 174, our arrangement; public domain tune" \
+  --act "Go Tell It on the Mountain: two bars in, the refrain, three verses each with the refrain, the last refrain again in G, tag" \
+  --perf "Crotchet = 108; the tag slowing to 96 and 80; fermatas doubled" \
+  --out $C/go_tell_it.score.json
+uv run python scripts/score_excerpt.py $C/bleak_midwinter.musicxml 1-68 --tempo \
+  --part Mel.=Mel:0 --part Har.=Har:0 --part Bass=Bass:1 --part Chd.=Chd:1 --part Arp.=Arp:1 \
+  --source "Gustav Holst, Cranham (The English Hymnal, 1906), the tune as in the public-domain engraving at the Christian Classics Ethereal Hymnary (hymnary.org); our arrangement; public domain tune" \
+  --act "In the Bleak Midwinter: two bars in, four verses (the third hushed, the fourth in G)" \
+  --perf "Crotchet = 72; the last line slowing to 66, 60, 54 and 48; fermatas doubled" \
+  --out $C/bleak_midwinter.score.json
+uv run python scripts/score_excerpt.py $C/royal_davids_city.musicxml 1-62 --tempo \
+  --part Mel.=Mel:0 --part Des.=Des:0 --part Har.=Har:0 --part Bass=Bass:1 --part Chd.=Chd:1 \
+  --source "Henry John Gauntlett, Irby (1849), the tune as in the score in Wikipedia's Once in Royal David's City, checked against hymnary.org; our harmony and descant; public domain tune" \
+  --act "Once in Royal David's City: the first verse a solo, then verses 2, 4, 5 and 6 with organ and orchestra, our descant over the last" \
+  --perf "Crotchet = 72 for the solo, 76 from the second verse; the last bars slowing to 66 and 58; fermatas doubled" \
+  --out $C/royal_davids_city.score.json
 ```
 
 ## The songs
@@ -219,12 +286,29 @@ uv run python scripts/score_excerpt.py $C/midnight_clear.musicxml 1-71 --tempo \
 | CH18 | It Came Upon the Midnight Clear | Willis, *Carol* (1850) | 2:24 | angels gliding under a midnight-blue sky of silver stars |
 | CH19 | O Little Town of Bethlehem | Redner, *St. Louis* (1868) | 3:11 | amber windows lit one by one under slow stars, the everlasting light rising from the porch |
 | CH20 | Away in a Manger | Kirkpatrick, *Cradle Song* (1895) | 2:35 | soft red and green bulbs rocking, stars over the porch |
+| CH21 | Ding Dong Merrily on High | Arbeau, *Branle de l'Official* (1589), Woodward's words (1924) | 1:56 | red and green bells swinging, every Gloria a peal running the roofline |
+| CH22 | I Saw Three Ships | English traditional (Sandys, 1833) | 2:04 | three white-sailed ships over a rolling blue sea, gold on the crests every Christmas morning |
+| CH23 | The Holly and the Ivy | English traditional, Chipping Campden (Sharp, 1911) | 2:53 | dark green ivy creeping along the house, red berries popping, the rising sun gold from the porch |
+| CH24 | O Come, O Come, Emmanuel | *Veni Emmanuel*, Helmore's *Hymnal Noted* (1856) | 3:58 | Advent candles lit one a verse in purple and deep blue, every Rejoice blooming gold and white from the porch |
+| CH25 | Good Christian Men, Rejoice | *In dulci jubilo* (*Piae Cantiones*, 1582; Stainer, 1871) | 1:50 | bouncing bells, chases and rings in red and green, a burst for every News!, Joy! and Peace! |
+| CH26 | Here We Come A-Wassailing | Yorkshire *Wassail Song* (Stainer & Bramley, about 1871) | 1:48 | lantern carollers walking house to house, every refrain a red and green burst |
+| CH27 | Up on the Housetop | Hanby, *Up on the House Top* (1864; Root & Cady, 1866) | 1:42 | a sleigh landing on the roof, reindeer hooves clicking along it, a comet down the chimney |
+| CH28 | Go Tell It on the Mountain | African American spiritual (Hampton, *Religious Folk Songs of the Negro*, 1909) | 2:39 | the porch a mountain, the news shouted from its peak in waves of sunrise amber and gold |
+| CH29 | In the Bleak Midwinter | Holst, *Cranham* (*The English Hymnal*, 1906) | 3:55 | snow drifting and frost growing in white and ice blue, the house turning gold for "give my heart" |
+| CH30 | Once in Royal David's City | Gauntlett, *Irby* (1849) | 3:24 | one candle growing into a procession of candles and lanterns and a gold blaze |
 
-About 50 minutes in all, in two halves of ten: CH01–CH10 (about 21 minutes) and CH11–CH20 (about 29). Melodies checked
+About 76 minutes in all, in three sets of ten: CH01–CH10 (about 21 minutes), CH11–CH20 (about 29) and CH21–CH30
+(about 26). Melodies checked
 against scores: Shchedryk, Joy to the World, Silent Night, O Tannenbaum, Angels We Have Heard on High and O Come, All Ye
 Faithful against the scores in their English Wikipedia articles (read 2026-11-30); Jingle Bells, Deck the Halls, We Wish
 You a Merry Christmas and Good King Wenceslas written from the standard tunes. Of the second ten (read 2026-12-01): Hark!
 The Herald Angels Sing, God Rest Ye Merry Gentlemen (the familiar tune, Chappell 1855), O Little Town of Bethlehem, We
 Three Kings, Away in a Manger and It Came Upon the Midnight Clear against the scores in their English Wikipedia
 articles; The First Noel against Stainer's *Christmas Carols New and Old* (1871); What Child Is This? against the 1870
-printing; O Holy Night against Schirmer's 1871 edition; The Twelve Days of Christmas against Austin's 1909 tune.
+printing; O Holy Night against Schirmer's 1871 edition; The Twelve Days of Christmas against Austin's 1909 tune. Of the third ten (read
+2026-12-01): Ding Dong Merrily on High, I Saw Three Ships, The Holly and the Ivy, O Come, O Come, Emmanuel and Once in
+Royal David's City against the scores in their English Wikipedia articles; Good Christian Men, Rejoice and Here We Come
+A-Wassailing against Stainer and Bramley's *Christmas Carols New and Old* (about 1871); In the Bleak Midwinter against
+the public-domain engraving of *Cranham* at the Christian Classics Ethereal Library; Go Tell It on the Mountain against
+Hampton's 1909 print (the 1940 verses by John W. Work II are not used); Up on the Housetop against Hanby's tune as Root &
+Cady printed it in 1866, which differs in a few bars from the version sung today (the earliest printing of that version we found is from 1935).

@@ -1,0 +1,166 @@
+# Up on the Housetop: our arrangement of Benjamin Hanby's tune (1864), in shorthand for scripts/shorthand.py (pitches
+# as they sound, durations in sixteenths):
+#
+#   uv run python scripts/shorthand.py homes/cjimti/sequences/christmas/up_on_the_housetop.notes \
+#       homes/cjimti/sequences/christmas/up_on_the_housetop.musicxml
+#
+# The tune note for note as Hanby printed it, "Santa Claus" in Chapel Gems for Sunday Schools (Root & Cady, Chicago,
+# 1866), pp. 108-109, from Our Song Birds (1866), read from the archive.org scan (chapelgemsforsun1866root, read
+# 2026-12-01): F major, 2/4, Allegretto, an eight-bar verse and an eight-bar chorus ("O! O! O! Who wouldn't go").
+# Hanby's print sits on repeated notes where later books move ("Up-on the house" is four Cs, not C C D C) and its
+# chorus opens on C C C and B flat B flat D G, where later books have B flat B flat D and C C C A; we play Hanby's.
+# The harmony and everything under the tune are our own.
+# The form: four bars of the band with sleigh bells, the first three of Hanby's verses (Upon the house; Look in the
+# stockings of little Will; Snow-white stocking of little Nell), each with the chorus, two bars between the verses, the
+# third verse a step higher, in G, and the last line again as a tag, slowing, with a stinger.
+# Parts: Mel (the tune), Har (a voice a third or sixth under it, chord tones note by note), Bass (the oom on the beats,
+# root and fifth) and Chd (the pah on the off-beats).
+TITLE = 'Up on the Housetop'
+SOURCE = 'tune of Santa Claus (Up on the House Top) (Benjamin R. Hanby, 1864; Root & Cady, 1866), arranged for pixelhome'
+COMPOSER = 'Benjamin R. Hanby (tune); arrangement for pixelhome'
+LYRICIST = 'Benjamin R. Hanby'
+PARTS = [('P1', 'Melody', 'Mel.', ['Mel']), ('P2', 'Harmony', 'Har.', ['Har']),
+         ('P3', 'Bass', 'Bass', ['Bass']), ('P4', 'Chords', 'Chd.', ['Chd'])]
+CLEFS = {'Chd': ('G', 2, 0), 'Har': ('G', 2, 0)}
+
+SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+FLAT = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B']
+STEP = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
+
+
+def midi(p):
+    return 12 * (int(p[-1]) + 1) + STEP[p[0]] + {'#': 1, 'b': -1, '': 0}[p[1:-1]]
+
+
+def name(m, flats):
+    return (FLAT if flats else SHARP)[m % 12] + str(m // 12 - 1)
+
+
+# Hanby's tune in F, a bar (2/4, eight sixteenths) at a time, with our chords a half bar each
+VERSE = [
+    ('C5:2 C5:1 C5:1 C5:2 A4:1 A4:1', 'F F'),        # Up-on the house, no de-
+    ('F4:2 A4:2 C5:4', 'F F'),                       # -lay, no pause,
+    ('D5:2 D5:1 D5:1 C5:2 A4:2', 'Bb F'),            # Clat-ter the steeds of
+    ('G4:2 C5:2 C5:4', 'C C7'),                      # San-ta Claus;
+    ('C5:2 C5:1 C5:1 C5:2 A4:1 A4:1', 'F F'),        # Down thro' the chim-ney with
+    ('F4:2 A4:2 C5:4', 'F F'),                       # loads of toys,
+    ('D5:2 D5:1 D5:1 C5:1 A4:1 A4:2', 'Bb F'),       # Ho for the lit-tle ones,
+    ('G4:2 C5:2 F4:4', 'C7 F'),                      # Christ-mas joys.
+]
+CHORUS = [
+    ('C5:2 C5:2 C5:4', 'F F'),                       # O! O! O!
+    ('Bb4:2 Bb4:1 D5:1 G4:4', 'Bb C7'),              # Who would-n't go,
+    ('Bb4:2 Bb4:2 Bb4:4', 'C7 C7'),                  # O! O! O!
+    ('A4:2 A4:1 C5:1 F4:4', 'F F'),                  # Who would-n't go,
+    ('C5:2 C5:1 C5:1 C5:2 A4:2', 'F F'),             # Up-on the house-top,
+    ('Bb4:2 D5:2 C5:4', 'Bb F'),                     # click! click! click!
+    ('D5:2 D5:1 D5:1 C5:1 A4:1 A4:2', 'Bb F'),       # Down thro' the chim-ney with
+    ('G4:2 C5:2 F4:4', 'C7 F'),                      # good St Nick.
+]
+
+QUAL = {'': (0, 4, 7), 'm': (0, 3, 7), '7': (0, 4, 7, 10)}
+ROOT = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'Bb': 10, 'B': 11, 'Eb': 3}
+
+
+def chord(c, up=0):
+    """(root midi E2..D#3, fifth, pitch classes) for a chord name moved up `up` semitones."""
+    r = c[:2] if c[1:2] == 'b' else c[:1]
+    pcs = [(ROOT[r] + i + up) % 12 for i in QUAL[c[len(r):]]]
+    root = 40 + (pcs[0] - 4) % 12
+    fifth = root + 7 if root + 7 <= 50 else root - 5
+    return root, fifth, pcs
+
+
+def voicing(pcs):
+    """Three chord tones from G3 up, for the pah (the seventh in place of the fifth in a seventh chord)."""
+    keep = [pcs[0], pcs[1], pcs[3]] if len(pcs) == 4 else pcs
+    return sorted(55 + (p - 7) % 12 for p in keep)
+
+
+def notes_of(tokens):
+    out, at = [], 0.0
+    for t in tokens.split():
+        p, d = t.split(':', 1)
+        d = float(d.rstrip('~.>^'))
+        out.append((at, d, p))
+        at += d
+    return out
+
+
+def bar(mel, chords, up=0, flats=True):
+    cs = chords.split()
+    ns = notes_of(mel)
+    m_toks, h_toks = [], []
+    for at, d, p in ns:
+        if p == 'r':
+            m_toks.append(f'r:{d:g}')
+            h_toks.append(f'r:{d:g}')
+            continue
+        m = midi(p) + up
+        m_toks.append(f'{name(m, flats)}:{d:g}')
+        _, _, pcs = chord(cs[0 if at < 4 else 1], up)
+        cands = [x for x in range(52, m - 2) if x % 12 in pcs]          # the highest chord tone a third or more below
+        h_toks.append(f'{name(max(cands), flats)}:{d:g}' if cands else f'r:{d:g}')
+    return dict(Mel=' '.join(m_toks), Har=' '.join(h_toks), **band(chords, up, flats))
+
+
+def band(chords, up=0, flats=True, last=False):
+    cs = chords.split()
+    bass, chd = [], []
+    for k, c in enumerate(cs):
+        root, fifth, pcs = chord(c, up)
+        v = '+'.join(name(x, flats) for x in voicing(pcs))
+        if last:
+            return dict(Bass=f'{name(root, flats)}:8^', Chd=f'{v}:8^')
+        bass.append(f'{name(root if k == 0 or cs[0] != c else fifth, flats)}:2 r:2')
+        chd.append(f'r:2 {v}:2')
+    return dict(Bass=' '.join(bass), Chd=' '.join(chd))
+
+
+BARS, KEY, METER, SECTIONS = {}, {1: -1}, {1: (2, 4)}, {}
+TEMPO = {1: (72, 'Allegretto')}
+b = 1
+
+
+def add(label, rows, up=0, flats=True, dyn=None):
+    global b
+    SECTIONS[label] = (b, b + len(rows))
+    for k, (m, c) in enumerate(rows):
+        d = bar(m, c, up, flats)
+        if dyn and k == 0:
+            d['Mel'] = dyn + ' ' + d['Mel']
+        BARS[b] = d
+        b += 1
+
+
+def vamp(label, chords, up=0, flats=True):
+    global b
+    SECTIONS[label] = (b, b + len(chords))
+    for c in chords:
+        BARS[b] = band(c, up, flats)
+        b += 1
+
+
+vamp('in', ['F F', 'F F', 'C7 C7', 'C7 C7'])
+add('verse 1', VERSE, dyn='!mf')
+add('chorus 1', CHORUS, dyn='!f')
+vamp('link 1', ['F F', 'C7 C7'])
+add('verse 2', VERSE, dyn='!mf')
+add('chorus 2', CHORUS, dyn='!f')
+# the lift: C seven, then D seven, into G
+vamp('lift', ['C7 C7', 'D7 D7'])
+KEY[b] = 1
+add('verse 3', VERSE, up=2, flats=False, dyn='!f')
+add('chorus 3', CHORUS, up=2, flats=False)
+# the tag: the last line again, slowing, its last note held
+add('tag', CHORUS[6:], up=2, flats=False)
+TEMPO[b - 2] = (64, 'rit.')
+TEMPO[b - 1] = (54, '')
+BARS[b - 1]['Mel'] = 'A4:2 D5:2 G4:4^'
+BARS[b - 1]['Har'] = 'F#4:2 A4:2 D4:4^'
+BARS[b - 1].update(dict(Bass='D3:4 G2:4^', Chd='C4+D4+F#4:4 B3+D4+G4:4^'))
+# the stinger
+SECTIONS['stinger'] = (b, b + 1)
+TEMPO[b] = (72, 'a tempo')
+BARS[b] = dict(Mel='G4:2> r:2 r:4', Har='D4:2> r:2 r:4', Bass='G2:2> r:2 r:4', Chd='B3+D4+G4:2> r:2 r:4')
+b += 1
