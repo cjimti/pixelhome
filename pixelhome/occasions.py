@@ -43,7 +43,8 @@ OCCASIONS = [
     dict(id='hanukkah', date='12-05', label='Hanukkah', accent='#ffb33a', prefix='HN',
          desc='Eight nights of lights: the hanukkiah kindled on the porch, one more flame each night.'),
     dict(id='christmas', date='12-25', label='Christmas', accent='#e5484d', prefix='CH',
-         desc='Classic bulbs, snow and a few Christmas capers.', set='Christmas Variety'),
+         desc='Classic Christmas songs at full length, in Christmas colours from vintage bulbs to modern ice.',
+         set='Christmas Classics'),
     dict(id='other', label='Other', accent='#2ee6c8', prefix='OT',
          desc='Everything else: colour, nature and light for any night.'),
 ]

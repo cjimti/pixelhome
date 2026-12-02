@@ -1,0 +1,132 @@
+# Once in Royal David's City: our arrangement of Henry John Gauntlett's tune Irby (1849), to Cecil Frances Alexander's
+# words (1848), in shorthand for scripts/shorthand.py (pitches as they sound, durations in sixteenths):
+#
+#   uv run python scripts/shorthand.py homes/cjimti/sequences/christmas/royal_davids_city.notes \
+#       homes/cjimti/sequences/christmas/royal_davids_city.musicxml
+#
+# The tune note for note as in the score in the English Wikipedia article "Once in Royal David's City" (read
+# 2026-12-01), checked against the incipit of IRBY at hymnary.org: F major, 4/4, from a half-bar upbeat, 8.7.8.7.7.7,
+# the first two lines sung twice. Only the tune is taken: the harmony, the accompaniment and the descant on the last
+# verse are our own (no modern harmonisation or descant, Willcocks's included, is used).
+# The form, as at King's College on Christmas Eve: the first verse a solo, unaccompanied; then the usual five of
+# Alexander's six verses (1, 2, 4, 5 and 6: the third, "Christian children all must be", is the one hymnals leave out),
+# the organ coming in at the second and the orchestra growing verse by verse, our descant over the last, which slows
+# to its held chord. Parts: Mel (the tune), Des (the descant, last verse only), Har (alto and tenor, our harmony a half
+# bar at a time), Bass (the pedal line) and Chd (the chord held).
+TITLE = "Once in Royal David's City"
+SOURCE = "Irby (Henry John Gauntlett, 1849), arranged for pixelhome"
+COMPOSER = 'Henry John Gauntlett (tune); arrangement for pixelhome'
+LYRICIST = 'Cecil Frances Alexander (1848)'
+PARTS = [('P1', 'Melody', 'Mel.', ['Mel']), ('P2', 'Descant', 'Des.', ['Des']), ('P3', 'Harmony', 'Har.', ['Har']),
+         ('P4', 'Bass', 'Bass', ['Bass']), ('P5', 'Chords', 'Chd.', ['Chd'])]
+CLEFS = {'Chd': ('G', 2, 0), 'Har': ('G', 2, 0), 'Des': ('G', 2, 0)}
+
+FLAT = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B']
+STEP = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
+
+
+def midi(p):
+    return 12 * (int(p[-1]) + 1) + STEP[p[0]] + {'#': 1, 'b': -1, '': 0}[p[1:-1]]
+
+
+def name(m):
+    return FLAT[m % 12] + str(m // 12 - 1)
+
+
+# Irby in F, a bar at a time; each line's last bar ends on the next line's upbeat. Our chords a half bar each.
+VERSE = [
+    ('F4:6 F4:2 F4:2 E4:2 F4:2 G4:2', 'F C'),       # roy-al Da-vid's
+    ('G4:4 F4:4 F4:4 A4:4', 'C7 F'),                # ci-ty Stood a
+    ('C5:6 A4:2 A4:2 G4:2 F4:2 E4:2', 'F C7'),      # low-ly cat-tle
+    ('F4:8 C4:4 E4:4', 'F C'),                      # shed, Where a
+    ('F4:6 F4:2 F4:2 E4:2 F4:2 G4:2', 'Dm Am'),     # moth-er laid her
+    ('G4:4 F4:4 F4:4 A4:4', 'C F'),                 # ba-by In a
+    ('C5:6 A4:2 A4:2 G4:2 F4:2 E4:2', 'F C7'),      # man-ger for his
+    ('F4:8 D5:4 D5:4', 'F Bb'),                     # bed: Ma-ry
+    ('C5:6 F4:2 Bb4:4 Bb4:4', 'F Gm'),              # was that moth-er
+    ('A4:8 D5:4 D5:4', 'Dm Bb'),                    # mild, Je-sus
+    ('C5:6 A4:2 A4:2 G4:2 F4:2 E4:2', 'F C7'),      # Christ her lit-tle
+    ('F4:8 C4:4 E4:4', 'F C'),                      # child. Once (the next verse's upbeat)
+]
+# our descant for the last verse, over the tune (from its upbeat, which sits in the verse before)
+DESCANT_UP = 'C5:4 E5:4'
+DESCANT = ['F5:8 G5:4 E5:4', 'G5:4 E5:4 F5:4 C5:4', 'A5:6 F5:2 E5:4 G5:4', 'F5:8 E5:4 C5:4',
+           'D5:4 F5:4 E5:4 C5:4', 'E5:4 G5:4 F5:4 C5:4', 'F5:4 A5:4 G5:8', 'F5:8 F5:8',
+           'F5:6 E5:2 D5:4 G5:4', 'F5:4 A5:4 F5:8', 'A5:4 F5:4 G5:4 E5:4', 'F5:16^']
+
+QUAL = {'': (0, 4, 7), 'm': (0, 3, 7), '7': (0, 4, 7, 10)}
+ROOT = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'Bb': 10, 'B': 11}
+
+
+def chord(c):
+    r = c[:2] if c[1:2] == 'b' else c[:1]
+    return [(ROOT[r] + i) % 12 for i in QUAL[c[len(r):]]]
+
+
+def notes_of(tokens):
+    out, at = [], 0.0
+    for t in tokens.split():
+        p, d = t.split(':', 1)
+        out.append((at, float(d.rstrip('~.>^')), p))
+        at += float(d.rstrip('~.>^'))
+    return out
+
+
+def under(top, pcs, lo, gap=3):
+    c = [x for x in range(lo, top - gap + 1) if x % 12 in pcs]
+    return max(c) if c else None
+
+
+def bar(mel, chords, last=False):
+    """The tune, our harmony (an alto under the tune's note at each half bar and a tenor under that), the bass a root
+    a half bar (inversions where the line walks) and the chord held for the organ."""
+    cs = chords.split()
+    ns = notes_of(mel)
+    har, bass, chd = [], [], []
+    for k, c in enumerate(cs):
+        pcs = chord(c)
+        a, b_ = 8 * k, 8 * k + 8
+        at = [midi(p) for s, d, p in ns if s <= a < s + d] or [midi(p) for s, d, p in ns if a <= s < b_]
+        top = at[0]
+        alto = under(top, pcs, 57)
+        tenor = under(alto if alto else top - 3, pcs, 50)
+        dur = 16 if last else 8
+        har.append(('+'.join(name(x) for x in (tenor, alto) if x) or 'r') + f':{dur}' + ('^' if last else ''))
+        root = 41 + (pcs[0] - 5) % 12                  # F2 .. E3
+        bass.append(f'{name(root)}:{dur}' + ('^' if last else ''))
+        tones = sorted(53 + (p - 5) % 12 for p in pcs[:3])
+        chd.append('+'.join(name(x) for x in tones) + f':{dur}' + ('^' if last else ''))
+        if last:
+            break
+    return dict(Mel=mel, Har=' '.join(har), Bass=' '.join(bass), Chd=' '.join(chd))
+
+
+BARS, KEY, METER, SECTIONS = {}, {1: -1}, {1: (4, 4)}, {}
+TEMPO = {1: (72, 'Andante, the first verse a solo')}
+b = 1
+
+# the candle is lit: a bar of stillness, the solo's upbeat in its second half
+SECTIONS['in'] = (b, b + 1)
+BARS[b] = dict(Mel='r:8 !mp C4:4 E4:4')
+b += 1
+for v in range(5):
+    SECTIONS[f'verse {v + 1}'] = (b, b + 12)
+    for k, (m, c) in enumerate(VERSE):
+        last = v == 4 and k == 11
+        if last:
+            m = 'F4:16^'
+        d = bar(m, c, last)
+        if v == 0:                                       # the solo: the tune alone
+            d = dict(Mel=d['Mel'])
+        if k == 0 and v > 0:
+            d['Mel'] = ['', '!mf ', '!mf ', '!f ', '!ff '][v] + d['Mel']
+        if v == 4:
+            d['Des'] = DESCANT[k]
+        if v == 3 and k == 11:                           # the descant's upbeat into the last verse
+            d['Des'] = 'r:8 ' + DESCANT_UP
+        BARS[b] = d
+        b += 1
+    if v == 0:
+        TEMPO[b] = (76, 'the organ')
+TEMPO[b - 2] = (66, 'rit.')
+TEMPO[b - 1] = (58, '')

@@ -18,7 +18,7 @@ or anything else a step names, such as part of a sequence id).
 
 TIMEZONE = 'America/Los_Angeles'
 DAY = ('07:00', '16:30')
-FAMILY = ['thanksgiving', 'chef-charlie']   # the family sets, round again between the night's bigger sets
+FAMILY = ['thanksgiving', 'chef-charlie']   # November's family sets, round again between the night's bigger sets
 
 NIGHTS = [
     # the night before Halloween: loops only (the schedule started partway through it)
@@ -62,7 +62,7 @@ NIGHTS = [
                   dict(sets=FAMILY),
                   dict(sets=['elijah']),
                   dict(show='other/disco-party', at='21:09', until='25:00', note='Dance party')]),
-    dict(dates=('2026-11-25', '2026-12-03'), shows='17:30', day='daytime', late='thanksgiving',
+    dict(dates=('2026-11-25', '2026-11-30'), shows='17:30', day='daytime', late='thanksgiving',
          each_night=['gotterdammerung', 'das-rheingold', 'die-walkure', 'siegfried'],
          program=[dict(sets=FAMILY),
                   dict(sets=['{each}'], note='Early show'),
@@ -70,14 +70,34 @@ NIGHTS = [
                   dict(sets=['elijah']),
                   dict(sets=FAMILY),
                   dict(sets=['{each}'], note='Late show')]),
-    # Hanukkah, eight nights: Judas Maccabaeus is the early and late show, each time opened by that night's
-    # candle-lighting
-    dict(dates=('2026-12-04', '2026-12-11'), shows='17:30', day='daytime', late='hanukkah',
+    # The Christmas season from December 1, the Ring done: shows from 5 pm, Christmas Classics twice to open and
+    # twice to close, once in the middle, Messiah between. Hanukkah's loop keeps the house lit late until Christmas has
+    # loops of its own (#137).
+    dict(dates=('2026-12-01', '2026-12-03'), shows='17:00', day='daytime', late='hanukkah',
+         program=[dict(sets=['christmas']),
+                  dict(sets=['christmas']),
+                  dict(sets=['messiah'], note='Early show'),
+                  dict(sets=['christmas']),
+                  dict(sets=['messiah'], note='Late show'),
+                  dict(sets=['christmas']),
+                  dict(sets=['christmas'])]),
+    # Hanukkah, eight nights: Judas Maccabaeus opened by that night's candle-lighting in place of the first Messiah
+    dict(dates=('2026-12-04', '2026-12-11'), shows='17:00', day='daytime', late='hanukkah',
          each_night=['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'],
-         program=[dict(sets=FAMILY),
+         program=[dict(sets=['christmas']),
+                  dict(sets=['christmas']),
                   dict(sets=['judas-maccabaeus'], opener='hanukkah/the-{each}-night', note='Early show'),
-                  dict(sets=FAMILY),
-                  dict(sets=['elijah']),
-                  dict(sets=FAMILY),
-                  dict(sets=['judas-maccabaeus'], opener='hanukkah/the-{each}-night', note='Late show')]),
+                  dict(sets=['christmas']),
+                  dict(sets=['messiah'], note='Late show'),
+                  dict(sets=['christmas']),
+                  dict(sets=['christmas'])]),
+    # Christmas nights again after Hanukkah, through Christmas Day
+    dict(dates=('2026-12-12', '2026-12-25'), shows='17:00', day='daytime', late='hanukkah',
+         program=[dict(sets=['christmas']),
+                  dict(sets=['christmas']),
+                  dict(sets=['messiah'], note='Early show'),
+                  dict(sets=['christmas']),
+                  dict(sets=['messiah'], note='Late show'),
+                  dict(sets=['christmas']),
+                  dict(sets=['christmas'])]),
 ]

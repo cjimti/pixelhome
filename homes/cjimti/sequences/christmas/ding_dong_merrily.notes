@@ -1,0 +1,109 @@
+# Ding Dong Merrily on High: our arrangement of the dance tune Branle de l'Official (Thoinot Arbeau, Orchesographie,
+# Langres, 1589), as George Ratcliffe Woodward set it to his words in The Cambridge Carol-Book (1924), in shorthand for
+# scripts/shorthand.py (pitches as they sound, durations in sixteenths):
+#
+#   uv run python scripts/shorthand.py homes/cjimti/sequences/christmas/ding_dong_merrily.notes \
+#       homes/cjimti/sequences/christmas/ding_dong_merrily.musicxml
+#
+# The melody checked against the soprano line of the score in the English Wikipedia article "Ding Dong Merrily on High"
+# (read 2026-12-01; printed there in B flat in Charles Wood's harmony, which is not used here), played a minor third
+# lower, in G, so it sits in the middle register; the harmony and the bells are our own. 4/4. Each verse is the
+# four-bar strain twice ("Ding dong! merrily on high, in heav'n the bells are ringing" and its second line), then the
+# Gloria: five bars of the running melisma falling a step a bar, and "Hosanna in excelsis". The form: four bars in
+# (tubular bells ringing rounds, then the band), three verses, the third a step higher (in A) after a bar of rounds,
+# and "Hosanna in excelsis" again as a tag. Parts: Mel, Har (a third under the tune in the second and third verses),
+# Bass and Chd (the dance's oom-pah: a root and fifth on the beats, chords off them) and Bel (the bells' rounds).
+TITLE = 'Ding Dong Merrily on High'
+SOURCE = "Branle de l'Official (Arbeau, Orchesographie, 1589), with G. R. Woodward's words (1924), arranged for pixelhome"
+COMPOSER = 'Thoinot Arbeau (tune, 1589); arrangement for pixelhome'
+LYRICIST = 'George Ratcliffe Woodward (1924)'
+PARTS = [('P1', 'Melody', 'Mel.', ['Mel']), ('P2', 'Harmony', 'Har.', ['Har']),
+         ('P3', 'Bass', 'Bass', ['Bass']), ('P4', 'Chords', 'Chd.', ['Chd']), ('P5', 'Bells', 'Bel.', ['Bel'])]
+CLEFS = {'Chd': ('G', 2, 0), 'Bel': ('G', 2, 0)}
+
+SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+STEP = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
+
+
+def midi(p):
+    return 12 * (int(p[-1]) + 1) + STEP[p[0]] + {'#': 1, 'b': -1, '': 0}[p[1:-1]]
+
+
+def tr(tokens, up=0):
+    out = []
+    for t in tokens.split():
+        if t.startswith('!') or t.startswith('r:'):
+            out.append(t)
+            continue
+        p, d = t.split(':', 1)
+        out.append('+'.join(SHARP[(midi(q) + up) % 12] + str((midi(q) + up) // 12 - 1) for q in p.split('+')) + ':' + d)
+    return ' '.join(out)
+
+
+# the strain, sung twice: "Ding dong! merrily on high, / in heav'n the bells are ringing"
+STRAIN = ['G4:4 G4:4 A4:2 G4:2 F#4:2 E4:2', 'D4:12 D4:4', 'E4:4 G4:4 G4:4 F#4:4', 'G4:8 G4:8']
+STRAIN_H = ['B3:4 B3:4 C4:2 B3:2 D4:2 B3:2', 'A3:12 A3:4', 'C4:4 E4:4 D4:4 D4:4', 'B3:8 B3:8']
+STRAIN_C = [('G', 'Em'), ('D', 'D'), ('C', 'D'), ('G', 'G')]
+# "Glo-o-o-o-o-o-ria, Hosanna in excelsis": the melisma falls a step a bar
+GLORIA = ['D5:6 C5:2 B4:2 C5:2 D5:2 B4:2', 'C5:6 B4:2 A4:2 B4:2 C5:2 A4:2', 'B4:6 A4:2 G4:2 A4:2 B4:2 G4:2',
+          'A4:6 G4:2 F#4:2 G4:2 A4:2 F#4:2', 'G4:6 F#4:2 E4:2 F#4:2 G4:2 E4:2', 'F#4:6 E4:2 D4:4 D4:4',
+          'E4:4 G4:4 G4:4 F#4:4', 'G4:8 G4:8']
+GLORIA_H = ['B4:6 A4:2 G4:2 A4:2 B4:2 G4:2', 'A4:6 G4:2 F#4:2 G4:2 A4:2 F#4:2', 'G4:6 F#4:2 E4:2 F#4:2 G4:2 E4:2',
+            'F#4:6 E4:2 D4:2 E4:2 F#4:2 D4:2', 'E4:6 D4:2 C4:2 D4:2 E4:2 C4:2', 'D4:6 C4:2 A3:4 A3:4',
+            'C4:4 E4:4 D4:4 D4:4', 'B3:8 B3:8']
+GLORIA_C = [('G', 'Em'), ('Am', 'D'), ('G', 'Em'), ('D', 'D'), ('Em', 'C'), ('D', 'D7'), ('C', 'D'), ('G', 'G')]
+VERSE = STRAIN * 2 + GLORIA
+VERSE_H = STRAIN_H * 2 + GLORIA_H
+VERSE_C = STRAIN_C * 2 + GLORIA_C
+# root, fifth below or above, and the chord, for each harmony
+CH = {'G': ('G2', 'D3', 'G3+B3+D4'), 'Em': ('E2', 'B2', 'G3+B3+E4'), 'C': ('C3', 'G2', 'G3+C4+E4'),
+      'D': ('D3', 'A2', 'F#3+A3+D4'), 'D7': ('D3', 'A2', 'F#3+C4+D4'), 'Am': ('A2', 'E3', 'A3+C4+E4'),
+      'E7': ('E2', 'B2', 'G#3+B3+D4')}
+ROUNDS = 'G5:2 F#5:2 E5:2 D5:2 C5:2 B4:2 A4:2 G4:2'
+
+
+def band(pair, up=0):
+    """The oom-pah for a bar of two harmonies: bass on the beats (root, fifth), chords off them."""
+    bass = ' '.join(f'{CH[c][0]}:4 {CH[c][1]}:4' for c in pair)
+    chd = ' '.join(f'r:4 {CH[c][2]}:4' for c in pair)
+    return dict(Bass=tr(bass, up), Chd=tr(chd, up))
+
+
+BARS, KEY, METER, TEMPO, SECTIONS = {}, {1: 1}, {1: (4, 4)}, {1: (120, 'Allegro')}, {}
+b = 1
+# four bars in: rounds on the bells over a held G, then the band
+SECTIONS['intro'] = (1, 5)
+BARS[1] = dict(Bel=ROUNDS, Bass='G2:16')
+BARS[2] = dict(Bel=ROUNDS, Bass='G2:16')
+BARS[3] = dict(band(('G', 'G')), Bel='G4:8 D4:8')
+BARS[4] = dict(band(('D', 'D7')), Bel='G4:8 D4:8')
+b = 5
+
+
+def add(name, harmony, up=0, dyn='!mf'):
+    global b
+    SECTIONS[name] = (b, b + len(VERSE))
+    for k in range(len(VERSE)):
+        d = band(VERSE_C[k], up)
+        d['Mel'] = (dyn + ' ' if k == 0 else '') + tr(VERSE[k], up)
+        if harmony:
+            d['Har'] = (dyn + ' ' if k == 0 else '') + tr(VERSE_H[k], up)
+        BARS[b] = d
+        b += 1
+
+
+add('verse 1', False)
+add('verse 2', True)
+SECTIONS['lift'] = (b, b + 1)
+BARS[b] = dict(band(('E7', 'E7')), Bel=tr(ROUNDS, 2))
+b += 1
+KEY[b] = 3
+add('verse 3', True, up=2, dyn='!f')
+# the tag: "Hosanna in excelsis" again, slowing, the last chord held while the bells ring rounds
+SECTIONS['tag'] = (b, b + 2)
+BARS[b] = dict(band(('C', 'D'), 2), Mel=tr(GLORIA[6], 2), Har=tr(GLORIA_H[6], 2))
+BARS[b + 1] = dict(Mel=tr('G4:16^', 2), Har=tr('B3:16^', 2), Bass=tr('G2:16^', 2), Chd=tr('G3+B3+D4:16^', 2),
+                   Bel=tr(ROUNDS, 2))
+TEMPO[b] = [(0, 112, 'rit.'), (8, 104, '')]
+TEMPO[b + 1] = (84, '')
+b += 2

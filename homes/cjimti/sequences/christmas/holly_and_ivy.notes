@@ -1,0 +1,186 @@
+# The Holly and the Ivy: our arrangement of the English traditional tune Cecil Sharp collected at Chipping Campden
+# (English Folk-Carols, 1911), in shorthand for scripts/shorthand.py (pitches as they sound, durations in sixteenths):
+#
+#   uv run python scripts/shorthand.py homes/cjimti/sequences/christmas/holly_and_ivy.notes \
+#       homes/cjimti/sequences/christmas/holly_and_ivy.musicxml
+#
+# The tune note for note as in the score in the English Wikipedia article "The Holly and the Ivy" (read 2026-12-01):
+# G major, 3/4, from a crotchet upbeat, eight bars of verse and eight of refrain ("The rising of the sun"), the
+# refrain the verse again but for its second and fifth bars. The harmony is our own, a chord a beat.
+# The form: the refrain's last line ("The playing of the merry organ, Sweet singing in the choir") on the organ as an
+# introduction, from its upbeat; six verses (The holly and the ivy; The holly bears a blossom; The holly bears a
+# berry; The holly bears a prickle; The holly bears a bark; The holly and the ivy), each with the refrain; the sixth
+# a step higher, in A, after a bar of E seven; and the refrain's last line again as a tag, slowing, its last note held.
+# Parts: Mel, Har (a voice under the tune, the chord tone below each beat's note), Bass (roots, held while the chord
+# holds), Chd (the chord, held while it holds) and Arp (broken chords in quavers, for the harp).
+TITLE = 'The Holly and the Ivy'
+SOURCE = 'English traditional tune (Chipping Campden, collected by Cecil Sharp, 1911), arranged for pixelhome'
+COMPOSER = 'English traditional (tune); arrangement for pixelhome'
+LYRICIST = 'English traditional'
+PARTS = [('P1', 'Melody', 'Mel.', ['Mel']), ('P2', 'Harmony', 'Har.', ['Har']),
+         ('P3', 'Bass', 'Bass', ['Bass']), ('P4', 'Chords', 'Chd.', ['Chd']), ('P5', 'Harp', 'Arp.', ['Arp'])]
+CLEFS = {'Chd': ('G', 2, 0), 'Arp': ('G', 2, 0), 'Har': ('G', 2, 0)}
+
+NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+STEP = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
+
+
+def midi(p):
+    return 12 * (int(p[-1]) + 1) + STEP[p[0]] + {'#': 1, 'b': -1, '': 0}[p[1:-1]]
+
+
+def name(m):
+    return NAMES[m % 12] + str(m // 12 - 1)
+
+
+def tr(tokens, up=0):
+    out = []
+    for t in tokens.split():
+        if t.startswith('!') or t.startswith('r:'):
+            out.append(t)
+            continue
+        p, d = t.split(':', 1)
+        out.append('+'.join(name(midi(q) + up) for q in p.split('+')) + ':' + d)
+    return ' '.join(out)
+
+
+# the tune in G, a bar a row, with our chords a beat each; each verse's upbeat is the end of the bar before
+VERSE = [
+    ('G4:2 G4:2 G4:4 E5:4', 'G G C'),            # hol-ly and the i-
+    ('D5:4 B4:6 G4:2', 'G Em Em'),               # -vy, When
+    ('G4:2 G4:2 G4:4 E5:4', 'G G Am'),           # they are both full
+    ('D5:8 D5:2 C5:2', 'D D D7'),                # grown, Of
+    ('B4:2 A4:2 G4:4 B4:2 B4:2', 'G G Em'),      # all the trees that are
+    ('E4:2 E4:2 D4:4 G4:2 A4:2', 'C G D'),       # in the wood, The
+    ('B4:2 C5:2 B4:4 A4:4', 'G Em D7'),          # hol-ly bears the
+    ('G4:8 r:2 G4:2', 'G G G'),                  # crown. The
+]
+REFRAIN = [
+    ('G4:2 G4:2 G4:4 E5:4', 'G G C'),            # ri-sing of the
+    ('D5:4 B4:4 G4:2 G4:2', 'G Em Em'),          # sun, And the
+    ('G4:2 G4:2 G4:4 E5:4', 'G G Am'),           # run-ning of the
+    ('D5:8 D5:2 C5:2', 'D D D7'),                # deer, The play-
+    ('B4:2 A4:2 G4:4 B4:4', 'G G Em'),           # -ing of the mer-
+    ('E4:2 E4:2 D4:4 G4:2 A4:2', 'C G D'),       # -ry or-gan, Sweet sing-
+    ('B4:2 C5:2 B4:4 A4:4', 'G Em D7'),          # -ing in the
+    ('G4:8 G4:4', 'G G G'),                      # choir. The (the next verse's upbeat)
+]
+
+QUAL = {'': (0, 4, 7), 'm': (0, 3, 7), '7': (0, 4, 7, 10)}
+ROOT = {'C': 0, 'C#': 1, 'D': 2, 'D#': 3, 'E': 4, 'F': 5, 'F#': 6, 'G': 7, 'G#': 8, 'A': 9, 'A#': 10, 'B': 11}
+
+
+def chord(c, up=0):
+    """(bass midi, three chord tones between G3 and F#4) for a chord name, moved up `up` semitones."""
+    r = c[:2] if c[1:2] == '#' else c[:1]
+    pcs = [(ROOT[r] + i + up) % 12 for i in QUAL[c[len(r):]]]
+    bass = 40 + (pcs[0] - 4) % 12                     # E2 .. D#3
+    tones = sorted(55 + (p - 7) % 12 for p in pcs)
+    if len(tones) == 4:                               # a seventh: leave out the fifth
+        tones.remove(55 + (pcs[2] - 7) % 12)
+    return bass, tones
+
+
+def notes_of(tokens):
+    out, at = [], 0
+    for t in tokens.split():
+        if t.startswith('!'):
+            continue
+        p, d = t.split(':', 1)
+        d = int(d.rstrip('~.>^'))
+        out.append((at, d, None if p == 'r' else midi(p.split('+')[0])))
+        at += d
+    return out
+
+
+def merged(chords):
+    """Runs of the same chord: [(chord, beats)]."""
+    out = []
+    for c in chords.split():
+        if out and out[-1][0] == c:
+            out[-1][1] += 1
+        else:
+            out.append([c, 1])
+    return out
+
+
+def harmony(mel, chords, up):
+    ns = notes_of(mel)
+    toks = []
+    for beat, c in enumerate(chords.split()):
+        a = 4 * beat
+        cur = [m for s, d, m in ns if m is not None and s <= a < s + d]
+        top = cur[0] if cur else None
+        if top is None:
+            toks.append('r:4')
+            continue
+        _, tones = chord(c, up)
+        ok = [x + k for x in tones for k in (-12, 0, 12) if 53 <= x + k <= top + up - 3]
+        toks.append(name(max(ok)) + ':4' if ok else 'r:4')
+    return ' '.join(toks)
+
+
+def accompany(chords, up, hold=None):
+    bass, chd, arp = [], [], []
+    for c, n in merged(chords):
+        b, tones = chord(c, up)
+        bass.append(name(b) + ':%d' % (4 * n))
+        chd.append('+'.join(name(x) for x in tones) + ':%d' % (4 * n))
+    for i, c in enumerate(chords.split()):
+        b, tones = chord(c, up)
+        low = b + 12 if b + 12 < tones[0] else b
+        pair = (low, tones[1]) if i == 0 else ((tones[0], tones[2]) if i == 1 else (tones[1], tones[2]))
+        arp.extend(name(x) + ':2' for x in pair)
+    out = dict(Bass=' '.join(bass), Chd=' '.join(chd), Arp=' '.join(arp))
+    if hold:
+        out = {k: v + hold for k, v in out.items()}
+    return out
+
+
+BARS, KEY, METER, SECTIONS = {}, {1: 1}, {1: (3, 4)}, {}
+TEMPO = {1: (112, 'Crotchet = 112, flowing')}
+b = 1
+
+
+def add(label, rows, up, dyn=None):
+    global b
+    SECTIONS[label] = (b, b + len(rows))
+    for k, (m, c) in enumerate(rows):
+        d = accompany(c, up)
+        d['Mel'] = (dyn + ' ' if dyn and k == 0 else '') + tr(m, up)
+        d['Har'] = harmony(m, c, up)
+        BARS[b] = d
+        b += 1
+
+
+# in: the refrain's last line on the organ, from its upbeat ("The play-ing of the merry organ, sweet singing in the
+# choir"), the last bar ending on the first verse's upbeat
+SECTIONS['in'] = (b, b + 5)
+BARS[b] = dict(accompany('G G D7', 0), Mel='r:8 !mp D5:2 C5:2')
+b += 1
+for k, (m, c) in enumerate(REFRAIN[4:]):
+    BARS[b] = dict(accompany(c, 0), Mel=m, Har=harmony(m, c, 0))
+    b += 1
+DYN = ['!mp', '!mp', '!mf', '!mf', '!p']
+for v in range(5):
+    add('verse %d' % (v + 1), VERSE, 0, DYN[v])
+    rows = REFRAIN[:-1] + ([('G4:8 r:4', 'G G G')] if v == 4 else [REFRAIN[-1]])
+    add('refrain %d' % (v + 1), rows, 0)
+# the lift: a bar of E seven, to A, ending on the upbeat
+SECTIONS['lift'] = (b, b + 1)
+KEY[b] = 3
+BARS[b] = dict(accompany('E7 E7 E7', 0), Mel='r:8 !f A4:4')
+b += 1
+add('verse 6', VERSE, 2)
+add('refrain 6', REFRAIN[:-1] + [('G4:8 D5:2 C5:2', 'G G D7')], 2)
+# the tag: "The playing of the merry organ, Sweet singing in the choir" again, slowing; the last chord held
+add('tag', REFRAIN[4:7] + [('G4:12^', 'G G G')], 2)
+TEMPO[b - 3] = (104, 'rit.')
+TEMPO[b - 2] = (94, '')
+TEMPO[b - 1] = (80, '')
+last = BARS[b - 1]
+_, tones = chord('G', 2)
+last['Bass'] = name(chord('G', 2)[0]) + ':12^'
+last['Chd'] = '+'.join(name(x) for x in tones) + ':12^'
+last['Arp'] = name(chord('G', 2)[0] + 12) + ':2 ' + ' '.join(name(x) + ':2' for x in tones) + ' ' + name(tones[0] + 12) + ':4^'
+last['Har'] = name(tones[1]) + ':12^'

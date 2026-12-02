@@ -1,0 +1,154 @@
+# What Child Is This?: our arrangement of the Greensleeves tune with William Chatterton Dix's words (1865), in
+# shorthand for scripts/shorthand.py (pitches as they sound, durations in sixteenths):
+#
+#   uv run python scripts/shorthand.py homes/cjimti/sequences/christmas/what_child_is_this.notes \
+#       homes/cjimti/sequences/christmas/what_child_is_this.musicxml
+#
+# The melody checked against the 1870 printing in the English Wikipedia article "What Child Is This?" (Stainer and
+# Bramley, Christmas Carols New and Old, the scan and its MIDI on Wikimedia Commons, read 2026-12-01): E minor, 6/8,
+# from an eighth upbeat, the verse and the refrain "This, this is Christ the King" eight bars each. The harmony is
+# our own. The form: two bars of the harp alone, three verses each with the refrain, two bars of harp between the first
+# and second, and the third a step higher (F sharp minor) after a bar of C sharp 7, its last note held. Parts: Mel,
+# Har (our counter-voice, from the chords under each note), Bass (the roots, a dotted crotchet each) and Arp (a harp
+# rocking in eighths, low root, fifth and tenth).
+TITLE = 'What Child Is This?'
+SOURCE = 'tune of Greensleeves (traditional English), as printed with the carol in 1870, arranged for pixelhome'
+COMPOSER = 'traditional (Greensleeves); arrangement for pixelhome'
+LYRICIST = 'William Chatterton Dix (1865)'
+PARTS = [('P1', 'Melody', 'Mel.', ['Mel']), ('P2', 'Harmony', 'Har.', ['Har']),
+         ('P3', 'Bass', 'Bass', ['Bass']), ('P4', 'Harp', 'Arp.', ['Arp'])]
+CLEFS = {'Arp': ('G', 2, 0)}
+
+SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+STEP = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
+
+
+def midi(p):
+    return 12 * (int(p[-1]) + 1) + STEP[p[0]] + {'#': 1, 'b': -1, '': 0}[p[1:-1]]
+
+
+def name(n):
+    return SHARP[n % 12] + str(n // 12 - 1)
+
+
+def tr(tokens, up=0):
+    out = []
+    for t in tokens.split():
+        if t.startswith('!') or t.startswith('r:'):
+            out.append(t)
+            continue
+        p, d = t.split(':', 1)
+        out.append('+'.join(name(midi(q) + up) for q in p.split('+')) + ':' + d)
+    return ' '.join(out)
+
+
+# chords: (bass root, chord tones as pitch classes)
+CH = {'Em': ('E2', (4, 7, 11)), 'G': ('G2', (7, 11, 2)), 'D': ('D2', (2, 6, 9)), 'Bm': ('B1', (11, 2, 6)),
+      'C': ('C2', (0, 4, 7)), 'Am': ('A1', (9, 0, 4)), 'B': ('B1', (11, 3, 6)), 'B7': ('B1', (11, 3, 6, 9)),
+      'C#7': ('C#2', (1, 5, 8, 11))}
+
+# the verse and the refrain, eight bars each (melody, a chord a dotted crotchet); the eighth upbeat is added
+VERSE = [('G4:4 A4:2 B4:3 C5:1 B4:2', 'Em G'), ('A4:4 F#4:2 D4:3 E4:1 F#4:2', 'D Bm'),
+         ('G4:4 E4:2 E4:3 D#4:1 E4:2', 'C Am'), ('F#4:6 B3:4 E4:2', 'B B7'),
+         ('G4:4 A4:2 B4:3 C5:1 B4:2', 'Em G'), ('A4:4 F#4:2 D4:3 E4:1 F#4:2', 'D Bm'),
+         ('G4:3 F#4:1 E4:2 D#4:3 C#4:1 D#4:2', 'Em B7'), ('E4:6 E4:6', 'Em Em')]
+REFRAIN = [('D5:6 D5:3 C5:1 B4:2', 'G G'), ('A4:4 F#4:2 D4:3 E4:1 F#4:2', 'D Bm'),
+           ('G4:4 E4:2 E4:3 D#4:1 E4:2', 'C Am'), ('F#4:4 D#4:2 B3:6', 'B B7'),
+           ('D5:6 D5:3 C5:1 B4:2', 'G G'), ('A4:4 F#4:2 D4:3 E4:1 F#4:2', 'D Bm'),
+           ('G4:3 F#4:1 E4:2 D#4:3 C#4:1 D#4:2', 'Em B7'), ('E4:6 E4:6', 'Em Em')]
+
+
+def under(m, tones, low=55):
+    """Our counter-voice: the highest chord tone at least a minor third below the melody note, not below G3."""
+    for n in range(m - 3, low - 1, -1):
+        if n % 12 in tones:
+            return n
+    return m - 12
+
+
+def har_line(mel, chords):
+    out, pos = [], 0
+    for tok in mel.split():
+        p, d = tok.split(':', 1)
+        d16 = int(d.rstrip('^~.>'))
+        if p == 'r':
+            out.append(f'r:{d16}')
+        else:
+            c = chords[min(pos // 6, len(chords) - 1)]
+            out.append(name(under(midi(p), CH[c][1])) + f':{d16}')
+        pos += d16
+    return ' '.join(out)
+
+
+def bass_line(chords):
+    return ' '.join(f'{CH[c][0]}:6' for c in chords)
+
+
+def harp_line(chords):
+    out = []
+    for c in chords:
+        root = midi(CH[c][0]) + 12
+        tones = sorted({root + ((pc - root) % 12) for pc in CH[c][1]})
+        third = tones[1] + 12
+        out.append(f'{name(root)}:2 {name(tones[2])}:2 {name(third)}:2')
+    return ' '.join(out)
+
+
+def with_upbeat(mel, pitch):
+    """The verse's last bar gives its last eighth to the next verse's upbeat."""
+    toks = mel.split()
+    p, d = toks[-1].split(':')
+    toks[-1] = f'{p}:{int(d) - 2}'
+    return ' '.join(toks + [f'{pitch}:2'])
+
+
+BARS, KEY, METER, TEMPO, SECTIONS = {}, {1: 1}, {1: (6, 8)}, {1: (66, 'Dotted crotchet = 44, a lullaby')}, {}
+b = 1
+
+
+def harp_bars(name_, chords_per_bar, up=0, upbeat=None, dyn='!p'):
+    global b
+    SECTIONS[name_] = (b, b + len(chords_per_bar))
+    for k, spec in enumerate(chords_per_bar):
+        cs = spec.split()
+        lead = dyn + ' ' if k == 0 else ''
+        d = dict(Bass=lead + tr(bass_line(cs), up), Arp=lead + tr(harp_line(cs), up))
+        if upbeat and k == len(chords_per_bar) - 1:
+            d['Mel'] = f'{dyn} r:10 ' + tr(upbeat, up)
+        BARS[b] = d
+        b += 1
+
+
+def add(name_, rows, up=0, dyn=None, nxt=True, last=False):
+    global b
+    SECTIONS[name_] = (b, b + len(rows))
+    for k, (mel, spec) in enumerate(rows):
+        cs = spec.split()
+        lead = (dyn + ' ') if (dyn and k == 0) else ''
+        har = har_line(mel, cs)
+        if k == len(rows) - 1 and nxt:
+            mel, har = with_upbeat(mel, 'E4'), with_upbeat(har, 'B3')
+        d = dict(Mel=lead + tr(mel, up), Har=lead + tr(har, up),
+                 Bass=lead + tr(bass_line(cs), up), Arp=lead + tr(harp_line(cs), up))
+        if last and k == len(rows) - 1:
+            d = dict(Mel=tr('E4:12^', up), Har=tr('B3:12^', up), Bass=tr('E2+B2:12^', up),
+                     Arp=tr('E3:2 B3:2 G4:2 B4:2 E5:4^', up))
+        BARS[b] = d
+        b += 1
+
+
+harp_bars('intro', ['Em G', 'D B7'], upbeat='E4:2')
+add('verse 1', VERSE, dyn='!mp', nxt=False)
+add('refrain 1', REFRAIN, dyn='!mf', nxt=False)
+harp_bars('interlude', ['Em G', 'D B7'], upbeat='E4:2')
+add('verse 2', VERSE, dyn='!mp', nxt=False)
+add('refrain 2', REFRAIN, dyn='!mf', nxt=False)
+SECTIONS['lift'] = (b, b + 1)
+BARS[b] = dict(Bass='!mf C#2:12', Arp='!mf C#3:2 G#3:2 F4:2 G#4:2 B4:2 r:2', Mel='!mf r:10 F#4:2', Har='!mf r:10 C#4:2')
+b += 1
+KEY[b] = 3
+add('verse 3', VERSE, up=2, dyn='!f', nxt=False)
+add('refrain 3', REFRAIN, up=2, dyn='!f', nxt=False, last=True)
+TEMPO[b - 3] = (60, 'rit.')
+TEMPO[b - 2] = (52, '')
+TEMPO[b - 1] = (44, '')

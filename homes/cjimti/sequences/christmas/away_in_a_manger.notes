@@ -1,0 +1,134 @@
+# Away in a Manger: our arrangement of William J. Kirkpatrick's tune Cradle Song (Around the World with Christmas,
+# 1895), in shorthand for scripts/shorthand.py (pitches as they sound, durations in sixteenths):
+#
+#   uv run python scripts/shorthand.py homes/cjimti/sequences/christmas/away_in_a_manger.notes \
+#       homes/cjimti/sequences/christmas/away_in_a_manger.musicxml
+#
+# The tune as Kirkpatrick wrote it (checked against "Cradle Song" in the English Wikipedia article "Away in a Manger",
+# read 2026-12-01), in 3/4 from its upbeat. The form: two bars of the harp rocking, three verses (Away in a manger;
+# The cattle are lowing; Be near me, Lord Jesus), the third a step higher (F to G) after a bar of D7, and the last
+# line again as a tag, slowing. Parts: Mel (the tune), Har (a line under it, the chord tone below each note), Bass
+# (held roots) and Arp (a harp rocking in eighths, low to high and back).
+TITLE = 'Away in a Manger'
+SOURCE = 'tune Cradle Song (William J. Kirkpatrick, 1895), arranged for pixelhome'
+COMPOSER = 'William J. Kirkpatrick (tune Cradle Song); arrangement for pixelhome'
+LYRICIST = 'Anonymous (American, 1880s)'
+PARTS = [('P1', 'Melody', 'Mel.', ['Mel']), ('P2', 'Harmony', 'Har.', ['Har']),
+         ('P3', 'Bass', 'Bass', ['Bass']), ('P4', 'Harp', 'Arp.', ['Arp'])]
+CLEFS = {'Arp': ('G', 2, 0), 'Har': ('G', 2, 0)}
+
+SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+FLAT = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B']
+STEP = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
+
+
+def midi(p):
+    return 12 * (int(p[-1]) + 1) + STEP[p[0]] + {'#': 1, 'b': -1, '': 0}[p[1:-1]]
+
+
+def name(m, flats=True):
+    return (FLAT if flats else SHARP)[m % 12] + str(m // 12 - 1)
+
+
+def tr(tokens, up=0):
+    """Transpose a staff string up `up` semitones (flats in F, sharps in G)."""
+    out = []
+    for t in tokens.split():
+        if t.startswith('!') or t.startswith('r:'):
+            out.append(t)
+            continue
+        p, d = t.split(':', 1)
+        out.append('+'.join(name(midi(q) + up, flats=up == 0 and '#' not in q) for q in p.split('+')) + ':' + d)
+    return ' '.join(out)
+
+
+# Kirkpatrick's tune, a bar a line (the upbeat is the last beat of the bar before)
+TUNE = ['F4:4 F4:4 G4:2 A4:2', 'F4:4 F4:4 A4:2 Bb4:2', 'C5:4 C5:4 D5:4', 'Bb4:8 G4:2 A4:2',
+        'Bb4:4 Bb4:4 C5:4', 'A4:4 A4:4 F4:2 A4:2', 'G4:4 D4:4 F4:4', 'E4:8 C4:4',
+        'F4:4 F4:4 G4:2 A4:2', 'F4:4 F4:4 A4:2 Bb4:2', 'C5:4 C5:4 D5:4', 'Bb4:8 G4:2 A4:2',
+        'Bb4:4 Bb4:4 C5:4', 'A4:4 A4:4 F4:2 A4:2', 'G4:4 D4:4 E4:4', 'F4:8 C4:4']
+# our harmony, a chord a beat
+CHORDS = [['F', 'F', 'F'], ['F', 'Dm', 'Bb'], ['F', 'Am', 'Bb'], ['Bb', 'Bb', 'C7'],
+          ['Gm', 'Gm', 'C7'], ['F', 'F', 'Dm'], ['C', 'Gm', 'C7'], ['C', 'C', 'C7'],
+          ['F', 'F', 'F'], ['F', 'Dm', 'Bb'], ['F', 'Am', 'Dm'], ['Bb', 'Bb', 'C7'],
+          ['Gm', 'Gm', 'C7'], ['F', 'F', 'Dm'], ['Gm', 'Gm', 'C7'], ['F', 'F', 'F']]
+# each chord: its bass, and the harp's four notes (low, middle, high, top), rocked l m h m t m
+CH = {'F': ('F2', 'F3 C4 A4 F4'), 'Dm': ('D3', 'D3 A3 F4 D4'), 'Am': ('A2', 'A2 E3 C4 A3'),
+      'Bb': ('Bb2', 'Bb2 F3 D4 Bb3'), 'C7': ('C3', 'C3 G3 E4 Bb3'), 'Gm': ('G2', 'G2 D3 Bb3 G3'),
+      'C': ('C3', 'C3 G3 E4 C4'), 'D7': ('D3', 'D3 A3 F#4 C4')}
+
+
+def accompany(chords, up=0, held=False):
+    """Bass held through each run of one chord; the harp rocking in eighths."""
+    if held:
+        c = CH[chords[0]]
+        return dict(Bass=tr(f'{c[0]}:12', up), Arp=tr(' '.join(p + ':3' for p in c[1].split()), up))
+    bass, k = [], 0
+    while k < 3:
+        j = k
+        while j < 3 and chords[j] == chords[k]:
+            j += 1
+        bass.append(f'{CH[chords[k]][0]}:{4 * (j - k)}')
+        k = j
+    arp = []
+    for beat, ch in enumerate(chords):
+        l, mid, h, top = CH[ch][1].split()
+        arp += [(l, h, top)[beat], mid]
+    return dict(Bass=tr(' '.join(bass), up), Arp=tr(' '.join(p + ':2' for p in arp), up))
+
+
+def under(mel, chords, up=0):
+    """Har: the chord tone below each note of the tune, at least a minor third under it."""
+    toks, t = [], 0
+    for tok in mel.split():
+        if tok.startswith('!'):
+            continue
+        p, d = tok.split(':')
+        dd = int(d.rstrip('~.>^'))
+        if p == 'r':
+            toks.append(f'r:{dd}')
+        else:
+            m = midi(p) + up
+            ch = CH[chords[min(t // 4, 2)]]
+            pcs = {(midi(q) + up) % 12 for q in ch[1].split()}
+            h = max(k for k in range(m - 16, m - 2) if k % 12 in pcs)
+            toks.append(f'{name(h, flats=up == 0)}:{dd}')
+        t += dd
+    return ' '.join(toks)
+
+
+BARS, KEY, METER, TEMPO, SECTIONS = {}, {1: -1}, {1: (3, 4)}, {1: (66, 'Gently, rocking')}, {}
+b = 1
+
+
+def add(name_, rows, up=0, dyn='', last=None):
+    global b
+    SECTIONS[name_] = (b, b + len(rows))
+    for i, k in enumerate(rows):
+        d = accompany(CHORDS[k], up)
+        mel = TUNE[k] if not (last and i == len(rows) - 1) else last
+        d['Mel'] = (dyn + ' ' if dyn and i == 0 else '') + tr(mel, up)
+        d['Har'] = under(mel, CHORDS[k], up)
+        BARS[b] = d
+        b += 1
+
+
+BARS[b] = dict(accompany(['F', 'F', 'F']), Mel='r:12', Har='r:12')            # the harp alone
+b += 1
+BARS[b] = dict(accompany(['C7', 'C7', 'C7']), Mel='!p r:8 C4:4', Har='r:12')  # and the upbeat, "A-"
+SECTIONS['intro'] = (1, 3)
+b += 1
+add('verse 1', range(16))
+BARS[b - 1]['Mel'] = 'F4:8 !mp C4:4'
+add('verse 2', range(16), last='F4:12')
+SECTIONS['lift'] = (b, b + 1)
+BARS[b] = dict(accompany(['D7', 'D7', 'D7']), Mel='r:8 !mf D4:4', Har='r:12')      # the upbeat in G
+b += 1
+KEY[b] = 1
+add('verse 3', range(16), up=2, last='F4:8 G4:2 A4:2')
+add('tag', range(12, 16), up=2, dyn='!mp', last='F4:12^')
+TEMPO[b - 3] = (62, 'rit.')
+TEMPO[b - 2] = (56, '')
+TEMPO[b - 1] = (48, '')
+BARS[b - 1].update(accompany(['F'], up=2, held=True))
+BARS[b - 1]['Har'] = 'B3+D4:12^'

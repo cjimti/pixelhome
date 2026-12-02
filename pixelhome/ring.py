@@ -118,6 +118,38 @@ HITS = {'timpani': 'Percussion/Timpani/Timpani1_Hit*.wav', 'timpani roll': 'Perc
 BUSES = (('brass', 0.12, 0.28), ('low', 0.11, 0.2), ('strings', 0.09, 0.3), ('winds', 0.06, 0.3),
          ('harp', 0.07, 0.35), ('perc', 0.09, 0.25), ('fx', 0.2, 0.3))
 
+# A studio mix for each kind of bus (Orchestra(produced=True), and Orchestra.bus for a score's own buses): EQ that
+# clears the low-mid mud and gives each section its presence, gentle compression to hold a section together, sends to
+# three spaces (a short room for definition, a plate that brass and bells sit in, a hall for the tail), and stereo
+# width. The master gets a light glue compressor and a touch of air.
+SPACES = {'room': dict(seconds=0.7, predelay=0.006, bright=0.6, early=0.5, width=0.9),
+          'plate': dict(seconds=1.5, predelay=0.012, bright=0.85, early=0.1, width=1.1),
+          'hall': dict(seconds=2.3, predelay=0.028, bright=0.45, early=0.25, width=1.0)}
+PRESETS = {
+    'strings': dict(eq=[('hp', 70), ('peak', 320, -2.5, 1.0), ('peak', 2800, 1.0, 0.8), ('high', 9000, 1.5)],
+                    comp=(-26, 2.0, 25, 220, 2.0), sends={'room': 0.10, 'hall': 0.30}, width=1.3),
+    'low': dict(eq=[('hp', 32), ('peak', 260, -2.0, 1.0), ('peak', 900, 1.0, 1.0), ('lp', 9000)],
+                comp=(-24, 2.5, 20, 240, 2.0), sends={'room': 0.08, 'hall': 0.16}),
+    'brass': dict(eq=[('hp', 90), ('peak', 450, -2.5, 1.0), ('peak', 2400, 1.5, 0.9), ('high', 7000, -1.5)],
+                  comp=(-22, 3.0, 15, 180, 2.5), sends={'room': 0.10, 'plate': 0.12, 'hall': 0.16}),
+    'winds': dict(eq=[('hp', 140), ('peak', 600, -1.5, 1.0), ('peak', 3200, 1.2, 0.9)],
+                  comp=(-26, 2.0, 20, 180, 1.5), sends={'room': 0.12, 'hall': 0.22}),
+    'harp': dict(eq=[('hp', 90), ('peak', 350, -1.5, 1.0), ('high', 8000, 1.5)],
+                 comp=(-24, 2.0, 10, 160, 1.0), sends={'room': 0.08, 'hall': 0.28}, width=1.2),
+    'perc': dict(eq=[('hp', 110), ('high', 9000, -1.0)], comp=(-20, 3.0, 5, 120, 1.0),
+                 sends={'room': 0.14, 'plate': 0.10, 'hall': 0.12}),
+    'keys': dict(eq=[('hp', 60), ('peak', 300, -2.0, 1.0), ('peak', 2500, 1.0, 0.9), ('high', 9000, 1.0)],
+                 comp=(-24, 2.5, 15, 200, 1.5), sends={'room': 0.12, 'hall': 0.14}, width=1.2),
+    'bells': dict(eq=[('hp', 200), ('peak', 3500, -1.5, 1.0)], comp=(-20, 2.0, 10, 200, 0.5),
+                  sends={'plate': 0.22, 'hall': 0.30}),
+    'kit': dict(eq=[('hp', 180), ('peak', 5000, 1.0, 1.0)], comp=(-20, 2.5, 5, 100, 1.0),
+                sends={'room': 0.18, 'hall': 0.08}),
+    'organ': dict(eq=[('hp', 40), ('peak', 400, -2.0, 1.0), ('high', 8000, 1.0)], comp=(-26, 1.8, 30, 300, 1.0),
+                  sends={'hall': 0.35}),
+    'fx': dict(eq=[('hp', 40)], sends={'room': 0.10, 'hall': 0.15}),
+}
+MASTER = dict(eq=[('hp', 30), ('peak', 220, -1.0, 0.8), ('high', 10000, 1.0)], comp=(-14, 1.6, 30, 250, 1.0))
+
 
 class Orchestra:
     """Wagner's notes on the VSCO2 orchestra. play() sounds one note on a section (sustained notes longer than a
@@ -127,12 +159,20 @@ class Orchestra:
     F#3 up on horns (trombones, then trumpets an octave up as the orchestra grows) or, when it moves fast, on violas
     and cellos, and the bass on cellos and basses (tuba under its long notes); tremolos from tidy() go to the strings' tremolo.
     Pass role() to recolour any note.
-    level scales every bus, for the loudness target."""
+    level scales every bus, for the loudness target; produced=True mixes each section like a studio would (PRESETS)."""
 
-    def __init__(self, M, level=1.0):
+    def __init__(self, M, level=1.0, produced=False):
         self.M = M
+        self.produced = produced
+        if produced:
+            for name, kw in SPACES.items():
+                M.space(name, **kw)
+            M.master(**MASTER)
         for name, gain, rev in BUSES:
-            M.bus(name, gain=gain * level, reverb=rev)
+            if produced:
+                M.bus(name, gain=gain * level, reverb=0.0, **PRESETS[name])
+            else:
+                M.bus(name, gain=gain * level, reverb=rev)
         self.sus, self.short = {}, {}
         for name, (sus, short, _, _) in SECTIONS.items():
             if sus:
@@ -140,6 +180,14 @@ class Orchestra:
             if short:
                 self.short[name] = M.sampler(short, tune=0 if name in ('harp', 'glock') else -12)
         self.hits = {name: M.hits(p) for name, p in HITS.items()}
+
+    def bus(self, name, gain, kind, reverb=0.2):
+        """A score's own bus (a piano, bells, a kit): with produced=True mixed by the preset for its kind, otherwise a
+        plain bus with a send to the shared reverb."""
+        if self.produced:
+            self.M.bus(name, gain=gain, reverb=0.0, **PRESETS[kind])
+        else:
+            self.M.bus(name, gain=gain, reverb=reverb)
 
     def hold(self, bus, s, m, t0, t1, vel, pan=0.0, gain=1.0, step=2.5, rise=0.08, fall=0.6):
         """A note sustained from t0 to t1: overlapping windows of its sample."""

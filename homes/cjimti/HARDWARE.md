@@ -148,6 +148,27 @@ Fully fed, the house at full white would draw at most about 30 A (365 W) at 669 
 (voltage drop keeps the real draw below that): 13.5 A on port 1 (300) and 16.6 A on
 port 2 (369). Starving keeps port 1 under its limits; port 2 has been fully fed since 2026-11-29, so only a cap does. See [Planned](#planned-new-metal-rail-at-2-spacing) for what that means.
 
+### Port 2 fed from both ends
+
+2026-11-29, port 2 at 369 pixels (Porch Front 107, Porch Right 74, Right 188) with its far-end injection connected,
+brightness 80%. FPP test mode filled channels 901-2007 with white at each level over the night's playlist, which kept
+playing underneath. The port sensor meters only the controller end; the whole run is the per-pixel figure above times
+369.
+
+| channel level | port 2, controller end | whole run at 45 mA/pixel | controller end's share |
+|--------------:|-----------------------:|-------------------------:|-----------------------:|
+| 0 (dark)      | 0.01 A                 | 0.05 A                   |                        |
+| 10%           | 0.91 A                 | 1.9 A                    | ~48%                   |
+| 20%           | 1.49 A                 | 3.3 A                    | ~45%                   |
+| 40%           | 2.34 A                 | 6.6 A                    | ~35%                   |
+
+At low load the two ends split the run about evenly. As the load rises the controller end's share falls: a fixed
+resistive split would hold the same ratio, so the controller side (eFuse, F-Amp, port lead) sags more and its pixels
+draw less, and the injection end carries the rest. If the run draws its full share, the injection line already carries
+about 4.3 A at 40%, close to its 5 A fuse, so the fuse at risk is the injection end's, not the eFuse. Not measured above
+40% for that reason. The injection end's current isn't metered: a DC clamp on its red wire during the same fills
+gives both ends and the true total, and the numbers for #109's cap.
+
 The heaviest show moments on the first full night (2026-11-14, Das Rheingold's finale): port 1 3.8 A peak and 2.4 A
 average over Entry into Valhalla, port 2's controller end 3.0 A peak. No eFuse trips. The catalog does reach full
 white on every run (GD03 Dawn holds it for a second).

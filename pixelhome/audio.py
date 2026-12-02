@@ -12,6 +12,14 @@ Instruments:
   slide(), whoosh()         small numpy sound effects
 Each returns stereo (2, n) float arrays or writes into a bus with M.add(bus, signal, t).
 
+Mixing: every bus has a gain, a pan and a send to one shared reverb. A score can also mix like a studio, bus by bus:
+  M.space(name, seconds, predelay, ...)   a reverb return (a convolution with a synthetic stereo impulse response:
+                                          early reflections, then a tail whose highs die faster than its lows)
+  M.bus(name, ..., eq=[...], comp=(...), sends={space: amount}, width=w)   EQ, compression, sends to spaces, stereo width
+  M.master(eq=[...], comp=(...))          EQ and glue compression on the whole mix before the limiter
+EQ is a list of ('hp', hz), ('lp', hz), ('low', hz, db), ('high', hz, db) and ('peak', hz, db, q); comp is
+(threshold dB, ratio, attack ms, release ms, makeup dB). Scores that don't ask for these mix exactly as before.
+
 Pitch: most VSCO2 CE sets are labelled with C3 as middle C, so a note asked of them sounds an octave higher
 (`tune=-12` plays them as written); Harp, Upright piano and Solo Violin pizz are labelled at pitch. Shows play
 outdoors to the street, so nothing should sit piercingly high: `music` renders a score twice, and on the
@@ -340,10 +348,26 @@ class Mix:
         self.voices = []
         self.ducks = []
         self.faders = {}
+        self.spaces = {}
+        self.master_spec = None
 
-    def bus(self, name, gain=1.0, pan=0.0, reverb=0.15):
+    def bus(self, name, gain=1.0, pan=0.0, reverb=0.15, eq=None, comp=None, sends=None, width=None):
         _cue('bus', name, gain, pan, reverb)
-        self.buses[name] = dict(sig=np.zeros((2, self.n)), gain=gain, pan=pan, reverb=reverb)
+        if eq or comp or sends or width:
+            _cue('bus+', name, eq, comp, sends, width)
+        self.buses[name] = dict(sig=np.zeros((2, self.n)), gain=gain, pan=pan, reverb=reverb, eq=eq, comp=comp,
+                                sends=sends or {}, width=width)
+
+    def space(self, name, seconds=2.0, predelay=0.02, bright=0.5, early=0.3, width=1.0, seed=7):
+        """A reverb return: seconds is the decay (RT60), bright 0..1 how long the highs last against the lows, early how
+        loud the first reflections are against the tail, width the tail's stereo spread."""
+        _cue('space', name, seconds, predelay, bright, early, width, seed)
+        self.spaces[name] = dict(ir=_impulse(seconds, predelay, bright, early, width, seed))
+
+    def master(self, eq=None, comp=None):
+        """EQ and glue compression over the whole mix, before the limiter."""
+        _cue('master', eq, comp)
+        self.master_spec = dict(eq=eq, comp=comp)
 
     def duck(self, bus, keys, margin=3.0, floor=-10.0):
         """Keep a bus (sound effects) under the music: wherever it would rise above the key buses' level less margin dB,
@@ -420,14 +444,28 @@ class Mix:
             if bus in sigs:
                 key = sum(sigs[k] for k in keys if k in sigs)
                 sigs[bus] = sigs[bus] * self._duck_gain(sigs[bus], key, margin, floor)
+        returns = {name: np.zeros((2, self.n)) for name in self.spaces}
         for k, b in self.buses.items():
             s = sigs[k]
+            if b.get('eq') or b.get('comp'):
+                s = _chain(b.get('eq'), b.get('comp'))(s.astype(np.float32), SR).astype(float)
+            if b.get('width'):
+                mid, side = 0.5 * (s[0] + s[1]), 0.5 * (s[0] - s[1]) * b['width']
+                s = np.vstack([mid + side, mid - side])
             dry += s
             send += s * b['reverb']
+            for name, amount in b.get('sends', {}).items():
+                returns[name] += s * amount
         verb = pb.Pedalboard([pb.HighpassFilter(250), pb.Reverb(room_size=0.82, damping=0.45, wet_level=1.0,
                                                                dry_level=0.0, width=1.0)])
         wet = verb(send.astype(np.float32), SR)
         out = dry + wet
+        for name, sig in returns.items():
+            if np.abs(sig).max() > 0:
+                conv = pb.Pedalboard([pb.HighpassFilter(180), pb.Convolution(self.spaces[name]['ir'], 1.0, SR)])
+                out = out + conv(sig.astype(np.float32), SR).astype(float)[:, :self.n]
+        if self.master_spec:
+            out = _chain(self.master_spec['eq'], self.master_spec['comp'])(out.astype(np.float32), SR).astype(float)
         N = int(self.seconds * SR)
         master = pb.Pedalboard([pb.HighpassFilter(30), pb.Compressor(threshold_db=-18, ratio=2.0, attack_ms=10,
                                                                      release_ms=180),
@@ -451,6 +489,57 @@ class Mix:
         audio = self.render() if audio is None else audio
         write_mp3(path, audio)
         return audio
+
+
+def _chain(eq, comp):
+    """A pedalboard of EQ bands then a compressor, from the shorthand described in the module docstring."""
+    import pedalboard as pb
+    fx = []
+    for band in eq or ():
+        kind = band[0]
+        if kind == 'hp':
+            fx.append(pb.HighpassFilter(band[1]))
+        elif kind == 'lp':
+            fx.append(pb.LowpassFilter(band[1]))
+        elif kind == 'low':
+            fx.append(pb.LowShelfFilter(band[1], band[2]))
+        elif kind == 'high':
+            fx.append(pb.HighShelfFilter(band[1], band[2]))
+        elif kind == 'peak':
+            fx.append(pb.PeakFilter(band[1], band[2], band[3] if len(band) > 3 else 0.9))
+    if comp:
+        th, ratio, att, rel, makeup = comp
+        fx += [pb.Compressor(threshold_db=th, ratio=ratio, attack_ms=att, release_ms=rel), pb.Gain(makeup)]
+    return pb.Pedalboard(fx)
+
+
+def _impulse(seconds, predelay, bright, early, width, seed):
+    """A synthetic stereo room: a few early reflections, then decaying noise whose high band dies faster than its low
+    band (bright 1 keeps them equal), normalised to unit energy. float32 (2, n) at SR."""
+    rng = np.random.default_rng(seed)
+    n = int((predelay + seconds * 1.1) * SR)
+    t = np.arange(n) / SR
+    ir = np.zeros((2, n))
+    for c in range(2):
+        noise = rng.normal(0, 1, n)
+        spec = np.fft.rfft(noise)
+        f = np.fft.rfftfreq(n, 1 / SR)
+        lo = np.fft.irfft(spec * (f < 2500), n)
+        hi = np.fft.irfft(spec * (f >= 2500), n)
+        tail_t = np.clip(t - predelay, 0, None)
+        env_lo = np.exp(-6.9 * tail_t / seconds)
+        env_hi = np.exp(-6.9 * tail_t / max(0.15, seconds * (0.35 + 0.65 * bright)))
+        onset = np.clip((t - predelay) / 0.012, 0, 1)
+        ir[c] = (lo * env_lo + 0.8 * hi * env_hi) * onset
+        for k in range(8):                                  # early reflections, different on each side
+            d = predelay * 0.4 + rng.uniform(0.004, 0.045)
+            i = int(d * SR)
+            if i < n:
+                ir[c, i] += early * rng.uniform(0.4, 1.0) * rng.choice([-1, 1]) * np.sqrt(n / SR) * 3
+    mid, side = 0.5 * (ir[0] + ir[1]), 0.5 * (ir[0] - ir[1]) * width
+    ir = np.vstack([mid + side, mid - side])
+    ir /= np.sqrt((ir ** 2).sum() / 2) + 1e-9
+    return ir.astype(np.float32)
 
 
 def write_mp3(path, audio):

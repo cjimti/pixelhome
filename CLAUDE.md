@@ -41,6 +41,10 @@ they need local tools CI doesn't have.
 `Flicker`, `colormap`, `catmull_closed`, `looped(draw, seconds, floor=(level, color))` for seamless
 loops, `candle_bed`.
 
+Texture (`pixelhome/sparkle.py`): `Glitter` (random pixels flashing, tinsel and snow), `Twinkle` (slow swells, old
+bulbs and stars), `comet`, `ring`, `Firework`, `rank`/`dissolve`, `marquee` (theatre chase) and `flame`, all hashed per
+pixel and time so renders stay deterministic. A lit run should have texture, not a flat wash of one colour.
+
 ## Rules that matter
 
 - Intensities are perceptual; colours/frames are PWM. `light()` converts. Don't apply gamma twice.
@@ -87,6 +91,12 @@ public-domain vocal scores with `scripts/noteheads.py` and `scripts/staff_lines.
 run --group score`), `scripts/shorthand.py` (a notes file to MusicXML, every bar checked) and `scripts/clash.py`
 (misreads), then cut with `scripts/score_excerpt.py --tempo`; `homes/cjimti/sequences/elijah/README.md` has the
 method and every scene's cut.
+Christmas Classics (`homes/cjimti/sequences/christmas/`) plays public-domain Christmas songs at full length (not the
+40-90 s of other shows) with no spoken intros, in our own arrangements written in `<name>.notes` beside each sequence;
+its README has the method and the public-domain traps. Its scores mix like a studio: `Orchestra(M, produced=True)`
+(EQ, compression and room/plate/hall sends per section, `PRESETS` in `pixelhome/ring.py`; `o.bus(name, gain, kind)` for
+a score's own buses; `M.space`, `M.bus(eq=, comp=, sends=)` and `M.master` in `pixelhome/audio.py`). Other sets mix as
+before until they opt in.
 `homes/cjimti/sequences/halloween/bone_yard.py` is the reference. One-time setup: `scripts/audio-setup.sh`.
 For now the build leaves a sequence off the site until its MP3 exists (the module stays; `preview`, `list` and
 `music` still see it).

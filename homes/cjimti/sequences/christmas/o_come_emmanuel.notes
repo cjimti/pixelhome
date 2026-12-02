@@ -1,0 +1,126 @@
+# O Come, O Come, Emmanuel: our arrangement of the tune Veni Emmanuel as Thomas Helmore printed it (The Hymnal Noted,
+# part II, 1856), in shorthand for scripts/shorthand.py (pitches as they sound, durations in sixteenths):
+#
+#   uv run python scripts/shorthand.py homes/cjimti/sequences/christmas/o_come_emmanuel.notes \
+#       homes/cjimti/sequences/christmas/o_come_emmanuel.musicxml
+#
+# The tune note for note as in the score in the English Wikipedia article "O Come, O Come, Emmanuel" (read
+# 2026-12-01), in free rhythm as Helmore set it: E (Aeolian), every syllable a minim, the slurred groups a minim a
+# note, the ends of the second, third and fourth lines and of the refrain held for a dotted semibreve, a breath after
+# the first line, and a minim's rest after each "Rejoice!". With no bar lines in the chant, a bar here is a line of the
+# hymn (its time signature its length in crotchets), so a verse is six bars: four lines, "Rejoice! Rejoice!" and
+# "Emmanuel shall come to thee, O Israel". The harmony is our own, a chord to each note, held while it holds.
+# The form: a drone alone; four verses (O come, O come, Emmanuel; O come, thou Rod of Jesse; O come, thou Dayspring;
+# O come, thou Key of David), the last slowing at its end to a held E major chord.
+# Parts: Mel, Har (a voice under the tune, the chord tone below each note), Bass (roots, held while the chord holds),
+# Chd (the chord, held while it holds) and Drn (an open fifth on E held under each line, for the drone).
+TITLE = 'O Come, O Come, Emmanuel'
+SOURCE = 'tune Veni Emmanuel (The Hymnal Noted, part II, 1856, ed. Thomas Helmore), arranged for pixelhome'
+COMPOSER = 'Veni Emmanuel, adapted by Thomas Helmore (1856); arrangement for pixelhome'
+LYRICIST = 'Latin, translated by John Mason Neale (1851), revised'
+PARTS = [('P1', 'Melody', 'Mel.', ['Mel']), ('P2', 'Harmony', 'Har.', ['Har']),
+         ('P3', 'Bass', 'Bass', ['Bass']), ('P4', 'Chords', 'Chd.', ['Chd']), ('P5', 'Drone', 'Drn.', ['Drn'])]
+CLEFS = {'Chd': ('G', 2, 0), 'Har': ('G', 2, 0), 'Drn': ('F', 4, 0)}
+
+NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+STEP = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
+
+
+def midi(p):
+    return 12 * (int(p[-1]) + 1) + STEP[p[0]] + {'#': 1, 'b': -1, '': 0}[p[1:-1]]
+
+
+def name(m):
+    return NAMES[m % 12] + str(m // 12 - 1)
+
+
+# the tune, a line a row: (pitch, length in minims, our chord) for each note; 'r' is a rest
+LINES = [
+    # O come, O come, Em-ma-nu-el (a breath after it)
+    [('E4', 1, 'Em'), ('G4', 1, 'Em'), ('B4', 1, 'G'), ('B4', 1, 'G'), ('B4', 1, 'Em'), ('A4', 1, 'Am'),
+     ('C5', 1, 'Am'), ('B4', 1, 'Em'), ('A4', 1, 'D'), ('G4', 1, 'G'), ('r', 0.5, None)],
+    # And ran-som cap-tive Is-ra-el
+    [('A4', 1, 'D'), ('B4', 1, 'G'), ('G4', 1, 'Em'), ('E4', 1, 'C'), ('G4', 1, 'C'), ('A4', 1, 'D'),
+     ('F#4', 1, 'Bm'), ('E4', 1, 'Em'), ('D4', 1, 'D'), ('E4', 3, 'Em')],
+    # That mourns in lone-ly ex-ile here
+    [('A4', 1, 'Am'), ('A4', 1, 'Am'), ('E4', 1, 'C'), ('E4', 1, 'C'), ('F#4', 1, 'D'), ('G4', 2, 'Em'),
+     ('F#4', 1, 'Bm'), ('E4', 1, 'Em'), ('D4', 3, 'D')],
+    # Un-til the Son of God ap-pear
+    [('G4', 1, 'G'), ('A4', 1, 'D'), ('B4', 1, 'Em'), ('B4', 1, 'G'), ('B4', 1, 'Em'), ('A4', 1, 'Am'),
+     ('C5', 1, 'Am'), ('B4', 1, 'Em'), ('A4', 1, 'D'), ('G4', 3, 'G')],
+    # Re-joice! Re-joice!
+    [('D5', 1, 'G'), ('D5', 2, 'G'), ('r', 1, None), ('B4', 1, 'Em'), ('B4', 2, 'Em'), ('r', 1, None)],
+    # Em-ma-nu-el Shall come to thee, O Is-ra-el
+    [('B4', 1, 'Em'), ('A4', 1, 'Am'), ('C5', 1, 'Am'), ('B4', 1, 'Em'), ('A4', 1, 'D'), ('G4', 1, 'G'),
+     ('A4', 1, 'D'), ('B4', 1, 'G'), ('G4', 1, 'Em'), ('E4', 1, 'C'), ('G4', 1, 'C'), ('A4', 1, 'D'),
+     ('F#4', 1, 'Bm'), ('E4', 1, 'Em'), ('D4', 1, 'D'), ('E4', 3, 'Em')],
+]
+
+QUAL = {'': (0, 4, 7), 'm': (0, 3, 7)}
+ROOT = {'C': 0, 'D': 2, 'E': 4, 'F#': 6, 'G': 7, 'A': 9, 'B': 11}
+
+
+def chord(c):
+    """(bass midi, three chord tones between G3 and F#4) for a chord name."""
+    r = c[:2] if c[1:2] == '#' else c[:1]
+    pcs = [(ROOT[r] + i) % 12 for i in QUAL[c[len(r):]]]
+    bass = 40 + (pcs[0] - 4) % 12                     # E2 .. D#3
+    return bass, sorted(55 + (p - 7) % 12 for p in pcs)
+
+
+def line(row, dyn='', last=False):
+    """The six staves of one line: the tune, a voice under it, the roots and chords held while each chord holds."""
+    mel, har, bass, chd = [], [], [], []
+    runs = []
+    for k, (p, n, c) in enumerate(row):
+        d = int(8 * n)
+        if last and k == len(row) - 1:
+            d = 32
+        if p == 'r':
+            mel.append('r:%d' % d)
+            har.append('r:%d' % d)
+            runs.append([None, d])
+            continue
+        m = midi(p)
+        mel.append(('%s ' % dyn if dyn and k == 0 else '') + '%s:%d' % (p, d))
+        _, tones = chord(c)
+        ok = [x + o for x in tones for o in (-12, 0, 12) if 52 <= x + o <= m - 3]
+        har.append(name(max(ok)) + ':%d' % d)
+        if runs and runs[-1][0] == c:
+            runs[-1][1] += d
+        else:
+            runs.append([c, d])
+    for c, d in runs:
+        if c is None:
+            bass.append('r:%d' % d)
+            chd.append('r:%d' % d)
+            continue
+        if last and c == runs[-1][0] and (c, d) == tuple(runs[-1]):
+            b, tones = 40, [56, 59, 64]                # the last chord E major: E2, G#3 B3 E4
+        else:
+            b, tones = chord(c)
+        bass.append(name(b) + ':%d' % d)
+        chd.append('+'.join(name(x) for x in tones) + ':%d' % d)
+    total = sum(int(8 * n) for p, n, c in row) + (32 - int(8 * row[-1][1]) if last else 0)
+    return dict(Mel=' '.join(mel), Har=' '.join(har), Bass=' '.join(bass), Chd=' '.join(chd),
+                Drn='E3+B3:%d' % total), total
+
+
+BARS, KEY, METER, SECTIONS = {}, {1: 1}, {}, {}
+TEMPO = {1: (152, 'Minim = 76, freely, as a chant')}
+b = 1
+# in: the drone alone, six minims
+SECTIONS['in'] = (b, b + 1)
+BARS[b] = dict(Drn='E3+B3:48')
+METER[b] = (12, 4)
+b += 1
+DYN = ['!mp', '!mp', '!mf', '!f']
+for v in range(4):
+    SECTIONS['verse %d' % (v + 1)] = (b, b + 6)
+    for k, row in enumerate(LINES):
+        last = v == 3 and k == 5
+        d, total = line(row, DYN[v] if k == 0 else '', last)
+        BARS[b] = d
+        METER[b] = (total // 4, 4)
+        b += 1
+TEMPO[b - 1] = [(0, 152, ''), (8 * 9, 140, 'rit.'), (8 * 12, 120, ''), (8 * 14, 100, ''), (8 * 15, 84, '')]
