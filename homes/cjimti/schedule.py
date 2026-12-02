@@ -18,7 +18,7 @@ or anything else a step names, such as part of a sequence id).
 
 TIMEZONE = 'America/Los_Angeles'
 DAY = ('07:00', '16:30')
-FAMILY = ['thanksgiving', 'chef-charlie']   # the family sets, round again between the night's bigger sets
+FAMILY = ['thanksgiving', 'chef-charlie']   # November's family sets, round again between the night's bigger sets
 
 NIGHTS = [
     # the night before Halloween: loops only (the schedule started partway through it)
@@ -62,7 +62,7 @@ NIGHTS = [
                   dict(sets=FAMILY),
                   dict(sets=['elijah']),
                   dict(show='other/disco-party', at='21:09', until='25:00', note='Dance party')]),
-    dict(dates=('2026-11-25', '2026-12-03'), shows='17:30', day='daytime', late='thanksgiving',
+    dict(dates=('2026-11-25', '2026-11-30'), shows='17:30', day='daytime', late='thanksgiving',
          each_night=['gotterdammerung', 'das-rheingold', 'die-walkure', 'siegfried'],
          program=[dict(sets=FAMILY),
                   dict(sets=['{each}'], note='Early show'),
@@ -70,14 +70,23 @@ NIGHTS = [
                   dict(sets=['elijah']),
                   dict(sets=FAMILY),
                   dict(sets=['{each}'], note='Late show')]),
+    # Christmas from December 1: Christmas Classics replaces the Thanksgiving sets, twice a night, around the Ring's
+    # early and late shows and Elijah. Hanukkah's loop keeps the house lit late until Christmas has loops of its own
+    # (#137).
+    dict(dates=('2026-12-01', '2026-12-03'), shows='17:30', day='daytime', late='hanukkah',
+         each_night=['die-walkure', 'siegfried', 'gotterdammerung'],
+         program=[dict(sets=['christmas']),
+                  dict(sets=['{each}'], note='Early show'),
+                  dict(sets=['elijah']),
+                  dict(sets=['christmas']),
+                  dict(sets=['{each}'], note='Late show')]),
     # Hanukkah, eight nights: Judas Maccabaeus is the early and late show, each time opened by that night's
-    # candle-lighting
+    # candle-lighting, with Christmas Classics around them
     dict(dates=('2026-12-04', '2026-12-11'), shows='17:30', day='daytime', late='hanukkah',
          each_night=['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'],
-         program=[dict(sets=FAMILY),
+         program=[dict(sets=['christmas']),
                   dict(sets=['judas-maccabaeus'], opener='hanukkah/the-{each}-night', note='Early show'),
-                  dict(sets=FAMILY),
                   dict(sets=['elijah']),
-                  dict(sets=FAMILY),
+                  dict(sets=['christmas']),
                   dict(sets=['judas-maccabaeus'], opener='hanukkah/the-{each}-night', note='Late show')]),
 ]
