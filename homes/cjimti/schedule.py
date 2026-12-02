@@ -70,29 +70,28 @@ NIGHTS = [
                   dict(sets=['elijah']),
                   dict(sets=FAMILY),
                   dict(sets=['{each}'], note='Late show')]),
-    # The Christmas season from December 1, the Ring done: Christmas Classics leads and comes round again after
-    # Elijah, with Messiah as the early and late show. Hanukkah's loop keeps the house lit late until Christmas has
-    # loops of its own (#137).
+    # The Christmas season from December 1, the Ring done: Christmas Classics three times a night, Messiah between.
+    # Hanukkah's loop keeps the house lit late until Christmas has loops of its own (#137).
     dict(dates=('2026-12-01', '2026-12-03'), shows='17:30', day='daytime', late='hanukkah',
          program=[dict(sets=['christmas']),
                   dict(sets=['messiah'], note='Early show'),
-                  dict(sets=['elijah']),
                   dict(sets=['christmas']),
-                  dict(sets=['messiah'], note='Late show')]),
-    # Hanukkah, eight nights: Judas Maccabaeus is the early and late show, each time opened by that night's
-    # candle-lighting, with Christmas Classics around them
+                  dict(sets=['messiah'], note='Late show'),
+                  dict(sets=['christmas'])]),
+    # Hanukkah, eight nights: Judas Maccabaeus opened by that night's candle-lighting, then Messiah, between the
+    # Christmas sets
     dict(dates=('2026-12-04', '2026-12-11'), shows='17:30', day='daytime', late='hanukkah',
          each_night=['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'],
          program=[dict(sets=['christmas']),
                   dict(sets=['judas-maccabaeus'], opener='hanukkah/the-{each}-night', note='Early show'),
-                  dict(sets=['elijah']),
                   dict(sets=['christmas']),
-                  dict(sets=['judas-maccabaeus'], opener='hanukkah/the-{each}-night', note='Late show')]),
+                  dict(sets=['messiah'], note='Late show'),
+                  dict(sets=['christmas'])]),
     # Christmas nights again after Hanukkah, through Christmas Day
     dict(dates=('2026-12-12', '2026-12-25'), shows='17:30', day='daytime', late='hanukkah',
          program=[dict(sets=['christmas']),
                   dict(sets=['messiah'], note='Early show'),
-                  dict(sets=['elijah']),
                   dict(sets=['christmas']),
-                  dict(sets=['messiah'], note='Late show')]),
+                  dict(sets=['messiah'], note='Late show'),
+                  dict(sets=['christmas'])]),
 ]
