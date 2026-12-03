@@ -1,0 +1,22 @@
+{
+  "name": "Living room trees",
+  "description": "Three Christmas trees in the living room on WLED, each string starting at the bottom and spiralling up.",
+  "units": "inches",
+  "axes": "x across the room as the camera sees it, y up from the floor, +z toward the camera",
+  "estimated": "Sizes and places are estimates from a photo, until the trees are measured or scanned (#170).",
+  "controller": {
+    "name": "wled-bf3648",
+    "hardware": "Gledopto ESP32, WLED",
+    "host": "192.168.86.72",
+    "protocol": "DDP",
+    "port": 4048
+  },
+  "trees": [
+    {"name": "Large", "pixels": 200, "gpio": 16, "centre": [22, -18], "bottom": 8, "top": 90, "width": 44,
+     "turns": 9, "start": 0, "spin": 1},
+    {"name": "Medium", "pixels": 120, "gpio": 4, "centre": [-26, -6], "bottom": 10, "top": 78, "width": 30,
+     "turns": 7, "start": 0, "spin": 1},
+    {"name": "Small", "pixels": 100, "gpio": 2, "centre": [4, 20], "bottom": 8, "top": 62, "width": 42,
+     "turns": 5, "start": 0, "spin": 1}
+  ]
+}
