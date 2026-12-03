@@ -17,6 +17,10 @@
   uv run --group audio python -m pixelhome intro [--occasion O] match [...]
                                                 read each matching sequence's VOICEOVER line in its occasion's voice,
                                                 to homes/<home>/intros/ (MP3 + loudness JSON for the FSEQ)
+  python -m pixelhome trees model [--home H]    a picture of the living room trees' model (build/trees/model.png)
+  python -m pixelhome trees PATTERN [--level L] [--seconds S] [--loop]
+                                                stream a test pattern to the trees' WLED over DDP, live
+                                                (trees, sweep, chase, off; level is a PWM multiplier, at most 0.5)
 
 `match` is a substring of a sequence id, code or title (case-insensitive).
 """
@@ -52,6 +56,14 @@ def main():
     i = sub.add_parser('intro')
     i.add_argument('--occasion', help='only load this playlist folder, or every playlist of this occasion')
     i.add_argument('match', nargs='+')
+    t = sub.add_parser('trees')
+    t.add_argument('what', help='model, or a test pattern: trees, sweep, chase, off')
+    t.add_argument('--home', default='cjimti')
+    t.add_argument('--level', type=float, default=0.2,
+                   help='PWM multiplier for the live stream (default 0.2; WLED applies none of its own brightness)')
+    t.add_argument('--seconds', type=float, help="the pattern's length (each has its own default)")
+    t.add_argument('--loop', action='store_true', help='repeat until Ctrl-C')
+    t.add_argument('--host', help="the trees' controller (default: trees.json's)")
     a = ap.parse_args()
     if a.cmd == 'list':
         for h in catalog.homes():
@@ -74,11 +86,41 @@ def main():
             if not a.match:
                 ap.error('music needs a match (or --stale)')
             music(a.match, a.occasion, a.video)
+    elif a.cmd == 'trees':
+        return trees_cmd(ap, a)
     elif a.cmd == 'restring':
         from .restring import restring
         restring(a.home, a.run, a.count)
     else:
         preview(a.match, a.out, a.occasion, a.video)
+
+
+LEVEL_MAX = 0.5   # WLED's current limiter is off and its brightness doesn't apply to live data
+
+
+def trees_cmd(ap, a):
+    from .trees import Trees, PATTERNS, still, model_frame
+    T = Trees(os.path.join(catalog.HOMES, a.home))
+    if a.what == 'model':
+        out = os.path.join(catalog.ROOT, 'build', 'trees')
+        os.makedirs(out, exist_ok=True)
+        path = os.path.join(out, 'model.png')
+        still(T, model_frame(T), path, 'each string dim at the bottom, bright at the tip')
+        for name, idx in T.seg.items():
+            print(f'{name:7} {len(idx):4} pixels  nodes {idx[0]}..{idx[-1]}')
+        print(f'{T.N} pixels, {T.channels} channels -> {path}')
+        return
+    if a.what not in PATTERNS:
+        ap.error(f"trees: {a.what!r} is not model or a pattern ({', '.join(PATTERNS)})")
+    if not 0 < a.level <= LEVEL_MAX:
+        ap.error(f'trees: --level must be above 0 and at most {LEVEL_MAX}')
+    from .ddp import play
+    kw = {'seconds': a.seconds} if a.seconds else {}
+    frames = PATTERNS[a.what](T, **kw)
+    host = a.host or T.controller['host']
+    print(f'{a.what}: {len(frames) * 0.025:.0f}s to {host} at level {a.level}' + (' (looping, Ctrl-C stops)' if a.loop else ''))
+    sent = play(frames, host, a.level, T.controller.get('port', 4048), loop=a.loop)
+    print(f'sent {sent} frames')
 
 
 if __name__ == '__main__':

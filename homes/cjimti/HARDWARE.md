@@ -178,6 +178,21 @@ sun on a mild day (2026-11-21, about 21 °C / 70 °F outside, Daytime Loops play
 53.6 °C. Nearly all of that is the sun. The PocketBeagle 2 Industrial is rated to a 105 °C junction; shade or vent
 the box if the SoC passes about 80 °C.
 
+## Living room trees
+
+Three Christmas trees indoors on their own controller, not yet part of the show (epic #173). Their layout is
+[trees.json](trees.json) (`pixelhome/trees.py` reads it).
+
+- **Controller**: Gledopto ESP32 running WLED 16.0.1, `wled-bf3648` at 192.168.86.72 (DHCP), on the same Wi-Fi as
+  fpp2. Three WS281x RGB outputs in this order: Large 200 pixels (GPIO 16), Medium 120 (GPIO 4), Small 100 (GPIO 2).
+- **Strings**: each starts at the bottom of its tree and spirals up to the tip.
+- **WLED settings**: brightness 38/255 for its own effects, current limiter off. Realtime input on (E1.31 universe 1
+  and DDP), no gamma on live data, live data not scaled by WLED's brightness, 2.5 s timeout back to its own effects.
+- **Driving them from a script**: `uv run python -m pixelhome trees PATTERN` streams a test pattern (`trees`, `sweep`,
+  `chase`, `off`) over DDP from this machine; `--level` (a PWM multiplier, default 0.2, at most 0.5) is the only
+  brightness, since WLED doesn't scale live data and its limiter is off. `trees model` draws the model to
+  `build/trees/model.png`.
+
 ## Planned: new metal rail at 2" spacing
 
 The same rooflines at 2" instead of 3" is 1.5x the pixels: about 760 (Right came out at 188, not 180). It goes up a run at a time; Porch Front is
