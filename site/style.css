@@ -311,8 +311,8 @@ body.page { height: auto; overflow: visible; }
 .net .fix .num { fill: var(--accent); font-family: "JetBrains Mono", monospace; }
 .net .fixsub { font-size: 22px; fill: var(--muted); }
 .legend { margin: 16px 0 0; display: grid; gap: 8px 20px; }
-.legend div { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; }
-.legend dt { font-weight: 600; min-width: 6.5em; display: flex; align-items: center; gap: 8px; }
+.legend div { display: flex; align-items: flex-start; gap: 4px 10px; font-size: 13px; }
+.legend dt { font-weight: 600; flex: none; min-width: 6.5em; display: flex; align-items: center; gap: 8px; }
 .legend dd { margin: 0; color: var(--muted); }
 .sw { width: 18px; height: 4px; border-radius: 2px; display: inline-block; }
 .sw.p1 { background: #ff6a1f; }
