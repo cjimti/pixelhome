@@ -20,8 +20,8 @@ function model() {
             text: 'A PocketBeagle 2 on a K8-PB with 8 pixel ports, each behind its own eFuse that trips at about 5.2 A. Power comes in on the two big screw terminals at the bottom (5–18 V, no reverse-polarity protection). Ports 1 and 2 run the house; 3–8 are wired out but unused.' },
     psu1: { group: 'comp', name: 'PSU1 · LRS-350-12', chips: ['12 V', '29 A', '348 W'], sw: '#b9bcc0',
             text: 'Feeds the K8-PB and the fuse block over 10 AWG, so both far-end injection lines come from here. Gets its AC from PSU2 over a jumper.' },
-    psu2: { group: 'comp', name: 'PSU2 · LRS-350-12', chips: ['12 V', '29 A', 'for the expansion'], sw: '#b9bcc0',
-            text: 'Here for the expansion: the roofline is going onto a new metal rail with a pixel every 2 inches instead of 3, about 760 pixels instead of 501 when every run is done (five of the six are; Side is the last). Its AC is already wired (the cord lands here and is jumped across to PSU1) and its V− is tied to PSU1’s, so when the new rail goes up its outputs can feed more injection with no new wiring in the box. Its DC outputs are unused until then.' },
+    psu2: { group: 'comp', name: 'PSU2 · LRS-350-12', chips: ['12 V', '29 A', 'spare'], sw: '#b9bcc0',
+            text: 'A spare for more injection, fitted for the roofline’s move from a pixel every 3 inches to one every 2 (501 pixels to 759), which so far hasn’t needed it. Its AC is already wired (the cord lands here and is jumped across to PSU1) and its V− is tied to PSU1’s, so its outputs can feed more injection with no new wiring in the box. Its DC outputs are unused.' },
     fuse: { group: 'comp', name: 'Faststorm fuse block', chips: ['6-way', '2 × 5 A', '10 AWG feed'], sw: '#d2a15a',
             text: 'A 6-way blade block, 85 × 88. PSU1’s 10 AWG +V lands on the positive nut at the bottom and −V on the negative nut at the top, which feeds the two negative bus bars. Two 5 A fuses sit in the left slots of the first two rows, one per far-end injection line, each leaving from its row’s left screw; the injection negatives come off the left bus bar. The other four slots are empty. Used without its cover.' },
     box:  { group: 'comp', name: 'QILIPSU IP66 enclosure', chips: ['IP66', 'UL 94 V-0', 'PC/ABS'], sw: '#c9ccd0',
@@ -38,16 +38,16 @@ function model() {
             text: 'Mains in through the right-hand gland to PSU2’s L, N and ground terminals.' },
     ac_jump: { group: 'wire', name: 'AC jumper', chips: ['16 AWG', 'PSU2 → PSU1'], wire: ['#e8e6e0', '#2f8f3a'], g: 4,
             text: 'The same 3-conductor cord, carrying L, N and ground from PSU2 across to PSU1.' },
-    inj1: { group: 'wire', name: 'Injection, port 1', chips: ['18 AWG', '5 A fuse'], wire: ['var(--red)', 'var(--blk)'], g: 4,
-            text: 'From fuse 1 and the left negative bus bar out to the far end of port 1, the back end of Side. Disconnected until a fault in the line is fixed; port 1 runs from the controller end alone until then.' },
+    inj1: { group: 'wire', name: 'Injection, port 1', chips: ['16 AWG', '5 A fuse'], wire: ['var(--red)', 'var(--blk)'], g: 4,
+            text: 'From fuse 1 and the left negative bus bar out to the far end of port 1, the back end of Side.' },
     inj2: { group: 'wire', name: 'Injection, port 2', chips: ['18 AWG', '5 A fuse'], wire: ['var(--red)', 'var(--blk)'], g: 4,
             text: 'From fuse 2 and the left negative bus bar out to the far end of port 2, the free end of Right.' },
   };
   const GLAND_POS = ['top row (nearer the lid), 1st from the left', 'top row, 2nd from the left', 'top row, 3rd from the left', 'top row, 4th from the left',
     'bottom row (nearer the ground), 1st from the left', 'bottom row, 2nd from the left', 'bottom row, 3rd from the left', 'bottom row, 4th from the left'];
   const PORTS = [
-    { chips: ['house', '351 px', 'ch 1–1053'], text: 'Porch Left, then Left, then Side, ending at the back corner. Its far-end injection from fuse 1 is disconnected until a fault in that line is fixed.' },
-    { chips: ['house', '369 px', 'ch 1054–2160'], text: 'Porch Front, then Porch Right, then Right. Far-end injection from fuse 2 at the free end of Right.' },
+    { chips: ['house', '390 px', 'ch 1–1170'], text: 'Porch Left, then Left, then Side, ending at the back corner. Far-end injection from fuse 1 at the back end of Side.' },
+    { chips: ['house', '369 px', 'ch 1171–2277'], text: 'Porch Front, then Porch Right, then Right. Far-end injection from fuse 2 at the free end of Right.' },
   ];
   for (let i = 0; i < 8; i++) {
     const p = PORTS[i] || { chips: ['spare'], text: 'Wired out to its gland, not connected to any pixels yet.' };
@@ -61,7 +61,7 @@ function model() {
       <li>PSU1 feeds the K8-PB and the fuse block over 10 AWG.</li>
       <li>Two 5 A fuses feed the far-end injection lines.</li>
       <li>The K8-PB sends data and power out on 8 port cables.</li>
-      <li>PSU2 waits for the expansion.</li>
+      <li>PSU2 is a spare for more injection.</li>
     </ol>
     <p class="bx-foot">Click a part in the model or the list for its details.</p>`;
 

@@ -26,16 +26,16 @@ file is the controller, power, wiring and what it measures. Keep it current when
 
 ## Pixels and ports
 
-720 12 V WS2811 pixels in six runs: five at 2" spacing on the new rail, Side still at 3" (see
-[Planned](#planned-new-metal-rail-at-2-spacing)). The controller sits centrally, at the back-left corner of the porch;
+759 12 V WS2811 pixels in six runs, all at 2" spacing on the metal rail (see
+[The move to 2" spacing](#the-move-to-2-spacing)). The controller sits centrally, at the back-left corner of the porch;
 two ports carry the house, ports 3-8 are unused.
 
 | port | runs, in data order                              | pixels | channels | power injection                                |
 |-----:|--------------------------------------------------|-------:|----------|------------------------------------------------|
-| 1    | Porch Left (121), Left (149), Side (81)          | 351    | 1-1053   | far end (back end of Side), 5 A fuse; see Open |
-| 2    | Porch Front (107), Porch Right (74), Right (188) | 369    | 1054-2160 | far end (free end of Right), 5 A fuse; on since 2026-11-29 |
+| 1    | Porch Left (121), Left (149), Side (120)         | 390    | 1-1170   | far end (back end of Side), 5 A fuse; on since 2026-12-13 |
+| 2    | Porch Front (107), Porch Right (74), Right (188) | 369    | 1171-2277 | far end (free end of Right), 5 A fuse; on since 2026-11-29 |
 
-Each port is fed from both ends when its injection is on: the controller end through the port's eFuse, the far end
+Each port is fed from both ends: the controller end through the port's eFuse, the far end
 through its own 5 A fuse.
 
 Each port starts with a Falcon F-Amp between the controller and its first run, added with the K8-PB. It amplifies
@@ -61,7 +61,8 @@ the row nearer the ground, left to right.
   the negative nut. The two injection lines use 5 A fuses in the left slots of the first two rows and leave from those
   rows' left screws. Their negatives come off the left bus bar. The other four slots are empty.
 - **Wire**: 10 AWG for PSU1's V+/V- to the K8-PB, PSU1's V+/V- to the fuse block, and the V- jumper between PSU1
-  and PSU2. The AC cord and its jumper are 16 AWG. The port cables and the injection lines are 18 AWG; see
+  and PSU2. The AC cord and its jumper are 16 AWG. The port cables and port 2's injection line are 18 AWG, and
+  port 1's injection line is 16 AWG (a new direct run, 2026-12-13); see
   [Wire and connectors](#wire-and-connectors).
 - **Voltage**: the supply reads 12.1-12.2 V (multimeter and FPP's VIN sensor).
 
@@ -72,8 +73,8 @@ What the runs are made of, so repairs and extensions match.
 | use | product |
 |---|---|
 | port cables (V+, data, ground) and most runs so far | NAOEVO 18 AWG 3-conductor, stranded tinned copper, PVC jacket |
-| power runs, including both injection lines | CONEPY 18 AWG 2-conductor (18/2), stranded tinned copper, PVC jacket |
-| long leads from here on (first: the right-side lights' 25-30 ft lead) | 16 AWG |
+| power runs, including port 2's injection line | CONEPY 18 AWG 2-conductor (18/2), stranded tinned copper, PVC jacket |
+| long leads from here on (port 1's injection line; the right-side lights' 25-30 ft lead) | 16 AWG |
 | 3-pin plugs (V+, data, ground) | [Nilight 3-pin](https://www.amazon.com/dp/B0B615GJJ4) waterproof pigtails: PA66 housing, rubber seals, pre-crimped 16 AWG tinned copper leads, 10 A, -10 to +80 °C, rain-proof but not for submersion |
 | 2-pin plugs (power) | [BFXM 2-pin](https://www.amazon.com/dp/B0DCJS59LF) waterproof pigtails: IP65, H62 brass terminals, 16 AWG leads, -40 to +105 °C |
 | splices | haisstronica solder-seal connectors, 18-16 AWG (green) |
@@ -166,21 +167,33 @@ The share column assumes the whole run draws its full 45 mA a pixel, which it do
 end. The injection end's current isn't metered. The estimate below puts it at 1.3-2.4 A at the 40% fill; a DC clamp on
 its red wire during the same fills would settle it (#109).
 
+### Port 1 fed from both ends
+
+2026-12-13, port 1 at 390 pixels (Porch Left 121, Left 149, Side 120), the day its far-end injection was connected (on a new 16 AWG line),
+brightness 80%, white on the whole port at each level in FPP test mode. With Side alone at 40%, connecting the injection
+took the controller end from 0.84 A to 0.46 A and the pixels got visibly brighter.
+
+| channel level          | 0 | 10% | 20% | 30% | 40% | 50% | 60% | 70% | 80% |
+|------------------------|--:|----:|----:|----:|----:|----:|----:|----:|----:|
+| port 1, controller end | 0.02 A | 0.97 A | 1.57 A | 2.01 A | 2.40 A | 2.70 A | 2.94 A | 3.17 A | 3.42 A |
+
+No eFuse tripped, and 40% read the same again afterwards, so the injection fuse held too.
+
 ### Full-white estimates
 
 A voltage-drop model of a port (a lead, an even resistance per pixel, pixels that draw less as their voltage falls, and
-an injection line of its own resistance), fitted on 2026-12-12 to both tables above, matches the readings to about
-0.15 A. The ranges cover every set of resistances that fits. Nothing here has been measured at full white, and the
+an injection line of its own resistance), fitted to the single-ended and both-ends tables above, matches the readings
+to about 0.15 A. The ranges cover every set of resistances that fits. Nothing here has been measured at full white, and the
 injection end is inferred from the controller end.
 
 | full white on every pixel of the port | controller end | injection end | total | 45 mA x pixels |
 |---------------------------------------|---------------:|--------------:|------:|---------------:|
-| port 1 (351), controller end only (today) | 4.0-4.9 A | -         | 4.0-4.9 A | 15.9 A |
-| port 1 (351), both ends                   | 3.4-4.4 A | 1.9-4.1 A | 5.6-8.5 A | 15.9 A |
+| port 1 (390), controller end only         | 4.0-4.9 A | -         | 4.0-4.9 A | 17.7 A |
+| port 1 (390), both ends (today)           | 3.5-4.1 A | 1.7-4.8 A | 5.4-8.8 A | 17.7 A |
 | port 2 (369), both ends (today)           | 3.4-4.4 A | 2.0-4.2 A | 5.6-8.6 A | 16.7 A |
 
-So the house as wired draws about 10-14 A (115-165 W) at full white, and 11-17 A with port 1's injection on: within one
-LRS-350-12, and each end under its 5.2 A eFuse or 5 A fuse. Thicker wire or shorter leads would raise the current.
+So the house draws about 11-17 A (130-210 W) at full white: within one LRS-350-12, and each end under its 5.2 A eFuse or
+5 A fuse. Thicker wire or shorter leads would raise the current.
 
 The heaviest show moments on the first full night (2026-11-14, Das Rheingold's finale): port 1 3.8 A peak and 2.4 A
 average over Entry into Valhalla, port 2's controller end 3.0 A peak. No eFuse trips. The catalog does reach full
@@ -206,28 +219,26 @@ Three Christmas trees indoors on their own controller, not yet part of the show 
   brightness, since WLED doesn't scale live data and its limiter is off. `trees model` draws the model to
   `build/trees/model.png`.
 
-## Planned: new metal rail at 2" spacing
+## The move to 2" spacing
 
-The same rooflines at 2" instead of 3" is 1.5x the pixels: about 760 (Right came out at 188, not 180, and Left at 149, not 147). It goes up a run at a time; Porch Front is
-done (107, 2026-11-21), and so are Porch Right (74, 2026-11-22), Porch Left (121, 2026-11-28), Right (188, 2026-11-29) and Left (149, 2026-12-12). Only Side is left.
+The rooflines went from 3" to 2" spacing on a new metal rail, a run at a time, from 2026-11-21 to 2026-12-13: 501 pixels
+became 759, about 1.5x.
 
-| run         | at 3" | at 2"      |
-|-------------|------:|-----------:|
-| Porch Left  |    82 | 121 (done) |
-| Left        |    98 | 149 (done) |
-| Side        |    81 |        122 |
-| Porch Front |    71 | 107 (done) |
-| Porch Right |    49 |  74 (done) |
-| Right       |   120 | 188 (done) |
+| run         | at 3" | at 2" | done       |
+|-------------|------:|------:|------------|
+| Porch Front |    71 |   107 | 2026-11-21 |
+| Porch Right |    49 |    74 | 2026-11-22 |
+| Porch Left  |    82 |   121 | 2026-11-28 |
+| Right       |   120 |   188 | 2026-11-29 |
+| Left        |    98 |   149 | 2026-12-12 |
+| Side        |    81 |   120 | 2026-12-13 |
 
-With Side at 2", port 1 is 392 pixels. Fed from both ends at full white the model puts it at 3.5-4.5 A at the controller
-end and 2.0-4.3 A at the injection end, and the whole house at 11-17 A (see
-[Full-white estimates](#full-white-estimates)): the same two ports and one supply, under the fuses. Voltage drop is what
-keeps it there, at the cost of dimmer, warmer pixels in the middle of a run at full white. Earlier versions of this file
-multiplied 45 mA by every pixel (about 8 A an end) and called for a cap before injection; check the injection end with a
-clamp before deciding whether one is needed (#109). If the middle of a run looks starved, ports 3-8 are wired and unused,
-each with its own eFuse, and PSU2 is there for injection. Data is
-well inside the 800-pixel port rating.
+It runs on the same two ports and one supply. By the [full-white estimates](#full-white-estimates) that stays under the
+fuses. Voltage drop is what keeps it there, at the cost of dimmer, warmer pixels far
+from a feed at full white. Earlier versions of this file multiplied 45 mA by every pixel (about 8 A an end) and called
+for a cap before injection; check the injection end with a clamp before deciding whether one is needed (#109). If part
+of a run looks starved, ports 3-8 are wired and unused, each with its own eFuse, and PSU2 is there for injection. Data
+is well inside the 800-pixel port rating.
 
 ## Re-stringing a run
 
@@ -241,7 +252,7 @@ sized by `G.N`), so those MP3s are re-rendered. In order:
 2. `uv run --group audio python -m pixelhome music --stale`: re-renders the soundtracks whose score cues changed
    (`--check` only lists them). `homes/cjimti/audio/cues.json` keeps the cues each MP3 was made from.
 3. The counts in [README.md](README.md) (shape, segment table, path indices, corners, free end), this file (pixels,
-   port table, Planned, power numbers) and `site/about/hardware/` (`index.html`, `box.js`): use the table `restring`
+   port table, the run table, power numbers) and `site/about/hardware/` (`index.html`, `box.js`): use the table `restring`
    printed.
 4. `make verify`, then `python3 scripts/fpp_sync.py --apply`: every FSEQ goes onto the player at the new channel
    count.
@@ -252,19 +263,15 @@ sized by `G.N`), so those MP3s are re-rendered. In order:
 
 ## Open
 
-- **Far-end injection, port 1** (port 2's works since 2026-11-29, on the new 2" Right): connecting either port's far-end injection (PSU1, through the fuse block) makes
-  the far half of that port go dark, with either polarity. Both are unplugged; the house runs from the controller end
-  only. On 2026-11-21 over Götterdämmerung that peaked at 2.9 A on port 1 and 3.4 A on port 2 (averages 1.0 A and
-  1.2 A), well under the eFuses, and the far ends looked fine. The same result in both polarities means the two
-  injection conductors are at the same potential, which shorts the run's V+ to ground at the far end: the + landing on
-  a negative bus-bar screw instead of its fuse's output screw, or a blown 5 A fuse with the conductors touching. It's
-  the same on both lines, so look at what they share (how they leave the fuse block). Checks:
+- **The injection ends' current** (#109): both far-end injections work (port 2's since 2026-11-29, port 1's since
+  2026-12-13), but only the controller ends are metered. A DC clamp on an injection line's red wire during a bright
+  scene gives the rest: under about 4 A, no cap is needed.
+- **Connecting an injection line**: in November, connecting either line made the far half of its port go dark, with
+  either polarity. Port 1's was the line itself: a new direct 16 AWG run replaced it on 2026-12-13 and works. If it
+  happens again, unplug it and check:
   1. Injection unplugged at the run: its far-end plug should read about 12.1 V, red to black.
   2. If not: the fuse's output screw should read 12 V to the negative nut, red should leave from that screw and black
      from the bus bar, and the 5 A fuse should have continuity.
   3. PSU1 off, line unplugged at both ends: the two conductors should be open to each other.
-  4. Port lit, both sides unplugged: across each pair about to be joined (line red to the run's V+ pin, line black to
-     its ground pin) should read under about 1 V.
-  Then connect it while watching the port's current (`GET /api/fppd/ports`, `ma`): it should drop as the far end takes
-  a share. A jump of amps is a short; unplug at once.
-  Once it works, clamp the injection end during a bright scene (see [Full-white estimates](#full-white-estimates), #109).
+  Connect it with the run lit in steady white (FPP test mode) while watching the port's current (`GET
+  /api/fppd/ports`, `ma`): it should drop as the far end takes a share. A jump of amps is a short: unplug at once.
