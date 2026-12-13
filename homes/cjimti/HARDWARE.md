@@ -26,14 +26,14 @@ file is the controller, power, wiring and what it measures. Keep it current when
 
 ## Pixels and ports
 
-669 12 V WS2811 pixels in six runs: Porch Left, Porch Front, Porch Right and Right at 2" spacing on the new rail, the others still at 3" (see
+720 12 V WS2811 pixels in six runs: five at 2" spacing on the new rail, Side still at 3" (see
 [Planned](#planned-new-metal-rail-at-2-spacing)). The controller sits centrally, at the back-left corner of the porch;
 two ports carry the house, ports 3-8 are unused.
 
 | port | runs, in data order                              | pixels | channels | power injection                                |
 |-----:|--------------------------------------------------|-------:|----------|------------------------------------------------|
-| 1    | Porch Left (121), Left (98), Side (81)           | 300    | 1-900    | far end (back end of Side), 5 A fuse; see Open |
-| 2    | Porch Front (107), Porch Right (74), Right (188) | 369    | 901-2007 | far end (free end of Right), 5 A fuse; on since 2026-11-29 |
+| 1    | Porch Left (121), Left (149), Side (81)          | 351    | 1-1053   | far end (back end of Side), 5 A fuse; see Open |
+| 2    | Porch Front (107), Porch Right (74), Right (188) | 369    | 1054-2160 | far end (free end of Right), 5 A fuse; on since 2026-11-29 |
 
 Each port is fed from both ends when its injection is on: the controller end through the port's eFuse, the far end
 through its own 5 A fuse.
@@ -144,14 +144,14 @@ with no drop to speak of, draw in a straight line.
 So a pixel draws about **45 mA at full white** with the 80% brightness (15 mA a channel), linear in the channel value,
 plus 0.13 mA idle. Low loads follow that exactly: the night loops measured 0.18 A (Candlelight), 0.22 A (Food Coma)
 and 0.57 A (Amber Waves), and Daylight 0.24 A, each within 0.01 A of `0.07 A + 15 mA x the sum of channel values`.
-Fully fed, the house at full white would draw at most about 30 A (365 W) at 669 pixels, if every pixel got a full 12 V
-(voltage drop keeps the real draw below that): 13.5 A on port 1 (300) and 16.6 A on
-port 2 (369). Starving keeps port 1 under its limits; port 2 has been fully fed since 2026-11-29, so only a cap does. See [Planned](#planned-new-metal-rail-at-2-spacing) for what that means.
+That rule holds for low loads and short runs only. On a whole run the voltage sags and the pixels draw far less: 261
+pixels at 80% drew 3.55 A, not the 9.5 A the rule gives. [Full-white estimates](#full-white-estimates) has the figures
+to plan around.
 
 ### Port 2 fed from both ends
 
 2026-11-29, port 2 at 369 pixels (Porch Front 107, Porch Right 74, Right 188) with its far-end injection connected,
-brightness 80%. FPP test mode filled channels 901-2007 with white at each level over the night's playlist, which kept
+brightness 80%. FPP test mode filled channels 901-2007 (port 2's then) with white at each level over the night's playlist, which kept
 playing underneath. The port sensor meters only the controller end; the whole run is the per-pixel figure above times
 369.
 
@@ -162,12 +162,25 @@ playing underneath. The port sensor meters only the controller end; the whole ru
 | 20%           | 1.49 A                 | 3.3 A                    | ~45%                   |
 | 40%           | 2.34 A                 | 6.6 A                    | ~35%                   |
 
-At low load the two ends split the run about evenly. As the load rises the controller end's share falls: a fixed
-resistive split would hold the same ratio, so the controller side (eFuse, F-Amp, port lead) sags more and its pixels
-draw less, and the injection end carries the rest. If the run draws its full share, the injection line already carries
-about 4.3 A at 40%, close to its 5 A fuse, so the fuse at risk is the injection end's, not the eFuse. Not measured above
-40% for that reason. The injection end's current isn't metered: a DC clamp on its red wire during the same fills
-gives both ends and the true total, and the numbers for #109's cap.
+The share column assumes the whole run draws its full 45 mA a pixel, which it doesn't, so it understates the controller
+end. The injection end's current isn't metered. The estimate below puts it at 1.3-2.4 A at the 40% fill; a DC clamp on
+its red wire during the same fills would settle it (#109).
+
+### Full-white estimates
+
+A voltage-drop model of a port (a lead, an even resistance per pixel, pixels that draw less as their voltage falls, and
+an injection line of its own resistance), fitted on 2026-12-12 to both tables above, matches the readings to about
+0.15 A. The ranges cover every set of resistances that fits. Nothing here has been measured at full white, and the
+injection end is inferred from the controller end.
+
+| full white on every pixel of the port | controller end | injection end | total | 45 mA x pixels |
+|---------------------------------------|---------------:|--------------:|------:|---------------:|
+| port 1 (351), controller end only (today) | 4.0-4.9 A | -         | 4.0-4.9 A | 15.9 A |
+| port 1 (351), both ends                   | 3.4-4.4 A | 1.9-4.1 A | 5.6-8.5 A | 15.9 A |
+| port 2 (369), both ends (today)           | 3.4-4.4 A | 2.0-4.2 A | 5.6-8.6 A | 16.7 A |
+
+So the house as wired draws about 10-14 A (115-165 W) at full white, and 11-17 A with port 1's injection on: within one
+LRS-350-12, and each end under its 5.2 A eFuse or 5 A fuse. Thicker wire or shorter leads would raise the current.
 
 The heaviest show moments on the first full night (2026-11-14, Das Rheingold's finale): port 1 3.8 A peak and 2.4 A
 average over Entry into Valhalla, port 2's controller end 3.0 A peak. No eFuse trips. The catalog does reach full
@@ -195,35 +208,25 @@ Three Christmas trees indoors on their own controller, not yet part of the show 
 
 ## Planned: new metal rail at 2" spacing
 
-The same rooflines at 2" instead of 3" is 1.5x the pixels: about 760 (Right came out at 188, not 180). It goes up a run at a time; Porch Front is
-done (107, 2026-11-21), and so are Porch Right (74, 2026-11-22), Porch Left (121, 2026-11-28) and Right (188, 2026-11-29).
+The same rooflines at 2" instead of 3" is 1.5x the pixels: about 760 (Right came out at 188, not 180, and Left at 149, not 147). It goes up a run at a time; Porch Front is
+done (107, 2026-11-21), and so are Porch Right (74, 2026-11-22), Porch Left (121, 2026-11-28), Right (188, 2026-11-29) and Left (149, 2026-12-12). Only Side is left.
 
 | run         | at 3" | at 2"      |
 |-------------|------:|-----------:|
 | Porch Left  |    82 | 121 (done) |
-| Left        |    98 |        147 |
+| Left        |    98 | 149 (done) |
 | Side        |    81 |        122 |
 | Porch Front |    71 | 107 (done) |
 | Porch Right |    49 |  74 (done) |
 | Right       |   120 | 188 (done) |
 
-At the measured 45 mA a pixel at full white (see [Measured](#measured)), fully fed from both ends, each end carrying
-about half:
-
-| port | pixels | full white | each end | at 80% channel, each end |
-|-----:|-------:|-----------:|---------:|-------------------------:|
-| 1 today (300)           | 300 | ~13.5 A | ~6.8 A | ~5.4 A |
-| 2 today (369)           | 369 | ~16.6 A | ~8.3 A | ~6.6 A |
-| 1 at 2" on two ports    | 392 | ~17.7 A | ~8.9 A | ~7.2 A |
-| 2 at 2" on two ports    | 369 | ~16.6 A | ~8.3 A | ~6.6 A |
-
-The ends are a 5.2 A eFuse and a 5 A fuse, so **once injection works, full white is already over both on today's
-ports**; the starving is what hides it now (and the catalog does reach full white: GD03 Dawn holds it a second). At
-2" the whole house at full white is at most about 34 A (410 W), less with voltage drop: more than one LRS-350-12 (29 A), within the two. Before
-injection goes back in, cap the draw: FPP brightness (60% puts port 1, at 300 pixels, at about 5.1 A an end, and port 2, at 369 since Right went to 2", at
-6.2 A; 55% brings port 1 to 4.6 A, and port 2 needs 45% for 4.7 A), or a cap on each
-port's frame draw in the build. For 2", spread the runs over more ports (3-8 are wired and unused, each with its own
-eFuse; PSU2 is there for injection): one run a port, e.g. Right's 188 at about 8.5 A, is about 4.2 A an end. Data is
+With Side at 2", port 1 is 392 pixels. Fed from both ends at full white the model puts it at 3.5-4.5 A at the controller
+end and 2.0-4.3 A at the injection end, and the whole house at 11-17 A (see
+[Full-white estimates](#full-white-estimates)): the same two ports and one supply, under the fuses. Voltage drop is what
+keeps it there, at the cost of dimmer, warmer pixels in the middle of a run at full white. Earlier versions of this file
+multiplied 45 mA by every pixel (about 8 A an end) and called for a cap before injection; check the injection end with a
+clamp before deciding whether one is needed (#109). If the middle of a run looks starved, ports 3-8 are wired and unused,
+each with its own eFuse, and PSU2 is there for injection. Data is
 well inside the 800-pixel port rating.
 
 ## Re-stringing a run
@@ -264,5 +267,4 @@ sized by `G.N`), so those MP3s are re-rendered. In order:
      its ground pin) should read under about 1 V.
   Then connect it while watching the port's current (`GET /api/fppd/ports`, `ma`): it should drop as the far end takes
   a share. A jump of amps is a short; unplug at once.
-  Once it works, a fully fed port at full white is over its fuses (see Planned): cap the draw before leaving it
-  connected. Port 2 is now fully fed with 369 pixels, about 8.3 A an end at full white: cap it (#109).
+  Once it works, clamp the injection end during a bright scene (see [Full-white estimates](#full-white-estimates), #109).
