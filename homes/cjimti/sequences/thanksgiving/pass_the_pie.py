@@ -40,13 +40,13 @@ def at(bar, beat=0.0):
     return bar * BAR + beat * BEAT
 
 
-P0, P1 = 1320.0, 1652.0                     # the pie on the Porch Front
+P0, P1 = 1299.0, 1638.0                     # the pie on the Porch Front
 MID = (P0 + P1) / 2
 W = (P1 - P0) / 8
 CENTRES = P0 + W * (np.arange(8) + 0.5)
-SEATS = [600.0, 800.0, 1050.0, 1220.0, MID, 1790.0, 2100.0, 2380.0]   # seat index 4 is the pie
+SEATS = [530.0, 776.0, 1042.0, 1204.0, MID, 1732.0, 1976.0, 2341.0]   # seat index 4 is the pie
 SEAT_X = [-2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
-SEAT_D = [190.0, 400.0] + SEATS + [2640.0, 2900.0]                    # past the ends: the Side corner, off Right
+SEAT_D = [153.0, 322.0] + SEATS + [2640.0, 2900.0]                    # past the ends: the Side corner, off Right
 HOME = {0: 0, 1: 1, 2: 2, 3: 3, 5: 5, 6: 6, 7: 7}                    # slice k ends at seat k; slice 4 is the last
 
 PLATES = [at(0, 1 + k * 0.5) for k in range(7)]                       # places pop up round the table
@@ -70,15 +70,15 @@ BITES = ([(at(17, 1) + 0.25 * j, s) for j, s in enumerate(ORDER)] +
 NBITES = 5
 T_GULP, T_LAST = at(21, 2), at(23)
 # the two hands for the last slice: (time, path distance), a step per beat, freezing while the other moves
-LH = [(T_LAST, 1220), (at(24), 1220), (at(24, 0.25), 1250), (at(24, 1.25), 1280), (at(24, 2.25), 1310),
-      (at(24, 3.25), 1340), (at(25, 2), 1340), (at(25, 2.5), 1300), (at(26), 1300), (at(27), 1300),
-      (at(27, 0.25), 1325), (at(27, 1), 1325), (at(27, 1.25), 1350), (at(27, 2), 1350), (at(27, 2.25), 1375),
-      (at(27, 3), 1375), (at(27, 3.25), 1400), (at(28), 1400), (at(28, 3.5), 1435), (at(29, 3.6), 1435),
-      (at(30), 1478), (at(30, 0.3), 1478), (at(30, 1.5), 1300)]
-RH = [(T_LAST, 1790), (at(25), 1790), (at(25, 0.2), 1770), (at(25, 1.5), 1770), (at(25, 1.7), 1790), (at(26), 1790), (at(26, 0.25), 1755), (at(26, 1.25), 1720), (at(26, 2.25), 1685),
-      (at(26, 3.25), 1650), (at(27), 1650), (at(27, 0.75), 1625), (at(27, 1.5), 1625), (at(27, 1.75), 1600),
-      (at(27, 2.5), 1600), (at(27, 2.75), 1575), (at(27, 3.5), 1575), (at(27, 3.75), 1560), (at(28), 1560),
-      (at(28, 3.5), 1537), (at(29, 3.6), 1537), (at(30), 1494), (at(30, 0.3), 1494), (at(30, 1.5), 1680)]
+LH = [(T_LAST, 1204), (at(24), 1204), (at(24, 0.25), 1233), (at(24, 1.25), 1262), (at(24, 2.25), 1292),
+      (at(24, 3.25), 1322), (at(25, 2), 1322), (at(25, 2.5), 1282), (at(26), 1282), (at(27), 1282),
+      (at(27, 0.25), 1307), (at(27, 1), 1307), (at(27, 1.25), 1332), (at(27, 2), 1332), (at(27, 2.25), 1357),
+      (at(27, 3), 1357), (at(27, 3.25), 1382), (at(28), 1382), (at(28, 3.5), 1417), (at(29, 3.6), 1417),
+      (at(30), 1460), (at(30, 0.3), 1460), (at(30, 1.5), 1282)]
+RH = [(T_LAST, 1732), (at(25), 1732), (at(25, 0.2), 1712), (at(25, 1.5), 1712), (at(25, 1.7), 1732), (at(26), 1732), (at(26, 0.25), 1707), (at(26, 1.25), 1682), (at(26, 2.25), 1657),
+      (at(26, 3.25), 1632), (at(27), 1632), (at(27, 0.75), 1607), (at(27, 1.5), 1607), (at(27, 1.75), 1582),
+      (at(27, 2.5), 1582), (at(27, 2.75), 1557), (at(27, 3.5), 1557), (at(27, 3.75), 1542), (at(28), 1542),
+      (at(28, 3.5), 1519), (at(29, 3.6), 1519), (at(30), 1476), (at(30, 0.3), 1476), (at(30, 1.5), 1658)]
 LH_FREEZE = at(25)                          # the left hand freezes when the right one twitches
 T_STILL = at(29)                            # nose to nose: a beat of stillness
 T_DOG, T_GRAB, T_BONK = at(29, 2), at(30) - 0.04, at(30) + 0.06
@@ -295,7 +295,7 @@ def render(G, seed=SEED):
                 for x in (lx, rx):                           # fingers
                     buf += light(CREAM, 0.5 * np.exp(-((d - x - (14 if x == lx else -14)) / 5) ** 2))
                 if T_LAST + 0.5 <= t < T_STILL:              # the family leans in: stripes crawl toward the porch
-                    conv = np.where(d < 1100, 892 - d, d - 2036)
+                    conv = np.where(d < MID, 890 - d, d - 1893)
                     ph = (t - T_LAST) * (1.0 if t < at(27) else 2.0) + (at(27) - T_LAST) * (0.0 if t < at(27) else -1.0)
                     stripes = (0.5 + 0.5 * np.cos(2 * np.pi * (conv / 110 + ph))) ** 3 * (conv > 0)
                     lean = smoothstep(T_LAST + 0.5, T_LAST + 2, t) * (0.25 + 0.3 * smoothstep(T_LAST, T_STILL, t))
@@ -548,7 +548,7 @@ def score(M, G):
         M.add('fx', slide(0.0, ln, f0, f0 * (1.5 if dd > 0 else 0.67), ln + 0.05, 0.5), ts, 0.8, p)
         M.add('pluck', (vpizz if dd > 0 else cpizz).play(n('F4') + 2 * shift, 105), ts + ln, 0.8, p)
         if abs(shift) == 2:                   # the end slices fly off and bounce back
-            far = 2640 if shift > 0 else 400
+            far = 2640 if shift > 0 else 322
             M.add('perc', slap.play(100), ts + ln, 0.6, pan_at(far))
             M.add('mallet', xylo.play(n('C6') if shift > 0 else n('F5'), 100), ts + ln, 0.7, pan_at(far))
     for m in ('Bb3', 'D4', 'F4', 'Bb4'):     # STOP
@@ -593,8 +593,8 @@ def score(M, G):
             p = pan_at(xb)
             M.add('pluck', inst.play(m, 90), ta, 0.8, p)
             M.add('melody', (bsn if who == 'L' else clst).play(m + (0 if who == 'L' else 12), 85), ta, 0.6, p)
-    M.add('perc', wood.play(115, pitch=5), LH_FREEZE, 0.8, pan_at(1340))          # caught!
-    M.add('fx', slide(0.0, 0.15, 900, 1300, 0.2, 0.4), LH_FREEZE, 0.5, pan_at(1340))
+    M.add('perc', wood.play(115, pitch=5), LH_FREEZE, 0.8, pan_at(1322))          # caught!
+    M.add('fx', slide(0.0, 0.15, 900, 1300, 0.2, 0.4), LH_FREEZE, 0.5, pan_at(1322))
     r = troll.play(80, dur=T_STILL - at(28))
     M.add('drums', r * np.linspace(0.1, 1, r.shape[1]) ** 2, at(28), 0.5, pie)
 

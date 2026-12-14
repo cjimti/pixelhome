@@ -60,14 +60,14 @@ def render(G, seed=24):
         return keys(t, [(19.5, 0), (20, 0.6), (26, 3), (34, 10), (42, 18), (50, 12), (56, 3), (61, 0.4), (63, 0)])
     drops = []
     t = 20.0
-    first = [(20.0, -60.0, -390.0, 1.0), (22.6, -420.0, -147.0, 0.9), (24.3, 380.0, -191.0, 0.9)]
+    first = [(20.0, -60.0, -390.0, 1.0), (22.6, -477.7, -147.0, 0.9), (24.3, 453.9, -303.0, 0.9)]
     drops += first
     t = 25.0
     while t < 63:
         r = max(rate(t), 0.05)
         t += rng.exponential(1 / r)
         if rate(t) > 0:
-            drops.append((t, rng.uniform(-700, 760), rng.uniform(-760, -40), rng.uniform(0.55, 1.0)))
+            drops.append((t, rng.uniform(-800, 900), rng.uniform(-670, -40), rng.uniform(0.55, 1.0)))
     drops = np.array(drops)
     flashes = [(11.5, -300.0), (16.8, 350.0), (18.2, 330.0)]
 
@@ -117,7 +117,7 @@ def render(G, seed=24):
         if sun > 0:
             sweep = (t - 56) * 160 - 700
             # the edge of the clearing travels from the Right wing's end toward the Side
-            beam = smoothstep(0, 1, np.clip((sweep - (640 - x)) / 400 + 0.5, 0, 1))
+            beam = smoothstep(0, 1, np.clip((sweep - (790 - x)) / 400 + 0.5, 0, 1))
             col += light(SUN, 0.16 * sun * beam * (1 - shadow))
             glint = smoothstep(1.1, 1.6, sparkle(t)) * wsat[:, 0] * beam
             col += light(SHEEN, 0.4 * sun * glint)

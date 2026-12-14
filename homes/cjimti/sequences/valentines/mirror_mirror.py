@@ -97,7 +97,7 @@ def render(G, seed=24):
              (20.8, 'wave', (3.3, 1)), (23.6, 'wave', (4.6, -1)),   # improvises first, the left follows
              (28.8, 'sweep', (1.6, True))]
     T_REACH, T_TOUCH = 34.0, 41.0
-    heart_c = np.array([-3.0, -569.0])                   # cusp of the hearts on the porch front
+    heart_c = np.array([-3.0, -550.0])                   # cusp of the hearts on the porch front
 
     def play(script, t):
         I = np.zeros(G.N)

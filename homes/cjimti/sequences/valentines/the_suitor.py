@@ -39,16 +39,16 @@ def render(G, seed=26):
     fl = Flicker(rng, G.N, 0.2, 0.8)
 
     # --- his path before the crash: footsteps, hesitations, a peek round the corner
-    S = [(3.5, -25.0)] + steps(4.0, -10, 470, 30, 0.4)[1:]
-    S += [(11.0, 470), (11.4, 452), (11.9, 452), (12.4, 488)]
-    S += steps(12.7, 488, 872, 32, 0.33)[1:]
-    S += [(17.0, 872), (17.35, 904), (17.75, 878), (18.3, 878), (18.6, 906), (18.9, 884), (19.4, 884)]
-    S += steps(19.6, 884, 1290, 40, 0.3)[1:]
-    S += [(24.6, 1290), (25.2, 1300)]                         # offers the rose (24.6 - 26)
-    S += [(26.4, 1300), (27.8, 1620), (28.4, 1620), (30.2, 1960), (30.5, 1960)]
+    S = [(3.5, -25.0)] + steps(4.0, -10, 375, 24, 0.4)[1:]
+    S += [(11.0, 375), (11.4, 357), (11.9, 357), (12.4, 393)]
+    S += steps(12.7, 393, 868, 40, 0.33)[1:]
+    S += [(17.0, 868), (17.35, 900), (17.75, 874), (18.3, 874), (18.6, 902), (18.9, 880), (19.4, 880)]
+    S += steps(19.6, 880, 1270, 40, 0.3)[1:]
+    S += [(24.6, 1270), (25.2, 1280)]                         # offers the rose (24.6 - 26)
+    S += [(26.4, 1280), (27.8, 1606), (28.4, 1606), (30.2, 1843), (30.5, 1843)]
     # she: waits, slides coyly away, round the corner and down the Right wing, stops dead
-    B = [(0, c), (25.6, c), (27.0, 1645), (28.0, 1645), (29.6, 1980), (30.0, 1990), (31.0, 2250)]
-    BL = 2250.0
+    B = [(0, c), (25.6, c), (27.0, 1631), (28.0, 1631), (29.6, 1856), (30.0, 1862), (31.0, 2171)]
+    BL = 2171.0
     t_run, t_crash = 30.5, 31.6
     # after the crash: launched backwards, drag brings him to a stop
     v0, drag = -1500.0, 1.3
@@ -56,7 +56,7 @@ def render(G, seed=26):
     x_stop = x_crash + v0 / drag
     t_joy, t_dash = 42.0, 45.0
     meet = BL - 15
-    rose_drop = 2410.0
+    rose_drop = 2331.0
 
     for f in range(F):
         t = f * DT
@@ -69,7 +69,7 @@ def render(G, seed=26):
         if t < t_run:
             ps = keys(t, S)
         elif t < t_crash:
-            ps = lerp(1960, x_crash, ((t - t_run) / (t_crash - t_run)) ** 1.6)
+            ps = lerp(1843, x_crash, ((t - t_run) / (t_crash - t_run)) ** 1.6)
             nerves = 0.3
         elif t < t_dash:
             s = t - t_crash

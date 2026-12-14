@@ -35,17 +35,17 @@ def render(G, seed=23):
     out = np.zeros((nframes(D), n, 3))
     x = G.pd[G.path]
     L = G.length
-    PAN, TOASTER, ALARM_AT = 1485.0, 1850.0, 1659.0
+    PAN, TOASTER, ALARM_AT = 1468.0, 1771.0, 1645.0
     fl = Flicker(rng, n, 0.5, 2.0)
 
     def blob(p, s, c, I):
         return light(c, I * np.exp(-((x - p) / s) ** 2))
 
-    kA = [(3, L + 30), (8.5, 1450), (27.8, 1450), (31.5, 860), (32.5, 860), (36, 1462), (40.5, 1462),
-          (41.6, 1830), (47, 1830), (48, 1500), (49, 1500), (51, 690), (51.6, 690), (53.4, 1470), (54, 1470)]
-    kB = [(3.6, L + 30), (9.6, 1850), (11.5, 1850), (14, 1528), (28.2, 1528), (32.2, 885), (33, 885),
-          (36.4, 1515), (40.7, 1515), (41.8, 1872), (47, 1872), (48.2, 1530), (54, 1530)]
-    tray = [(54, PAN), (56.5, 1311), (59.5, 893), (62, 491), (64.5, 45)]
+    kA = [(3, L + 30), (8.5, 1433), (27.8, 1433), (31.5, 849), (32.5, 849), (36, 1445), (40.5, 1445),
+          (41.6, 1751), (47, 1751), (48, 1483), (49, 1483), (51, 641), (51.6, 641), (53.4, 1453), (54, 1453)]
+    kB = [(3.6, L + 30), (9.6, 1771), (11.5, 1771), (14, 1511), (28.2, 1511), (32.2, 874), (33, 874),
+          (36.4, 1498), (40.7, 1498), (41.8, 1793), (47, 1793), (48.2, 1513), (54, 1513)]
+    tray = [(54, PAN), (56.5, 1291), (59.5, 890), (62, 396), (64.5, 45)]
     flips = [19.0, 23.5]
     puffs = []
     for _ in range(70):
@@ -67,7 +67,7 @@ def render(G, seed=23):
         dawn = keys(t, [(0, 0), (3, 0.05), (66, 0.08), (72, 0)])
         buf += light(keys(t, [(0, hexc('#6050c0')), (66, hexc('#ff9a70'))]), dawn * np.ones(n))
         kitch = keys(t, [(0, 0), (2, 0.09), (54, 0.09), (58, 0)])
-        buf += light(KITCHEN, kitch * smoothstep(200, 120, np.abs(x - 1485)))
+        buf += light(KITCHEN, kitch * smoothstep(200, 120, np.abs(x - PAN)))
 
         # stove and pan
         h = keys(t, [(10, 0), (13, 0.42), (28, 0.42), (29, 0.3), (36, 0.1), (37, 0)])
@@ -88,10 +88,10 @@ def render(G, seed=23):
                         s *= 1.2
             elif t < 31:                                       # the third flip: off it goes
                 u = t - 28
-                p = PAN - 633 * (1 - np.exp(-u / 0.9)) / (1 - np.exp(-3 / 0.9))
+                p = PAN - 627 * (1 - np.exp(-u / 0.9)) / (1 - np.exp(-3 / 0.9))
                 I, s = 0.65, 10 + 4 * np.sin(2 * np.pi * 4 * u)
             else:
-                p, I, s = 852, 0.45, 15
+                p, I, s = 841, 0.45, 15
             buf += blob(p, s, BATTER, I)
         elif 32.5 <= t < 36:
             buf += blob(kid_pos(kA, t) + 6, 14, BATTER, 0.45)
@@ -137,7 +137,7 @@ def render(G, seed=23):
         if 48 < t < 48.5:                                      # toast to the tray
             buf += blob(keys(t, [(48, TOASTER), (48.5, PAN + 16)]), 5, TOAST(0.95), 0.6)
         if 49 < t < 53.4:                                      # a flower from the garden
-            pf = kid_pos(kA, t) - 6 if t > 51.6 else 690
+            pf = kid_pos(kA, t) - 6 if t > 51.6 else 641
             buf += blob(pf, 5, FLOWER, 0.7 * smoothstep(49, 51.5, t))
 
         # kids
@@ -154,7 +154,7 @@ def render(G, seed=23):
         # Mum wakes up, laughing
         if t > 63.5:
             mI = keys(t, [(63.5, 0), (66, 0.5), (70, 0.52), (72, 0)])
-            buf += light(MUM, mI * np.exp(-((x - 160) / 320) ** 2) * (1 + 0.3 * heartbeat(t, 68, 1.0)))
+            buf += light(MUM, mI * np.exp(-((x - 129) / 320) ** 2) * (1 + 0.3 * heartbeat(t, 68, 1.0)))
             for ti in (66.4, 66.9, 67.4, 67.9):
                 u = t - ti
                 if u > 0:

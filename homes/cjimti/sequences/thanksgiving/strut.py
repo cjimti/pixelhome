@@ -38,10 +38,10 @@ WHITE = hexc('#fff4e0')
 R_A, R_B, R_C, R_TIP = hexc('#50a000'), hexc('#00d080'), hexc('#a8a000'), hexc('#f0ffd0')   # the rival's tail
 EMERALD = hexc('#00ff60')
 NFEATHER = 17
-SEG_LO = np.array([0, 492, 894, 1311, 1660, 2033])
-SEG_HI = np.array([491, 893, 1310, 1659, 2032, 2513])
-MID = 1486.0                                    # the middle of the Porch Front
-LEFT_C, RIGHT_C = 692.0, 2272.0                 # the middles of the two wings
+SEG_LO = np.array([0, 396, 890, 1291, 1646, 1891])
+SEG_HI = np.array([395, 889, 1290, 1645, 1890, 2513])
+MID = 1468.0                                    # the middle of the Porch Front
+LEFT_C, RIGHT_C = 643.0, 2202.0                 # the middles of the two wings
 END = 2512.0
 
 
@@ -52,7 +52,7 @@ def b(k):
 T_POP = b(4)
 # moves: (start beat, end beat, from, to, steps)
 MOVES = [(16, 32, MID, LEFT_C, 16), (64, 72, LEFT_C, MID, 16)]
-R_MOVES = [(64, 72, RIGHT_C, 1716.0, 16)]       # the rival walks in to face him at the porch
+R_MOVES = [(64, 72, RIGHT_C, MID + 230.0, 16)]  # the rival walks in to face him at the porch
 T_RIVAL_IN, T_RIVAL_AT = b(38), b(41)
 # gobbles before and after the duel: (beat, who, size)
 GOBBLES = [(6, 'T', 0.8), (34, 'T', 1.0), (43, 'R', 1.0), (102, 'T', 1.2), (106, 'T', 1.2), (110, 'T', 1.3),
@@ -60,11 +60,11 @@ GOBBLES = [(6, 'T', 0.8), (34, 'T', 1.0), (43, 'R', 1.0), (102, 'T', 1.2), (106,
 # the duel: each gobble flings a bolt at the other; both fire at once at the end and the bolts collide
 DUEL = [(44, 'T'), (46, 'R'), (48, 'T'), (50, 'R'), (52, 'T'), (53.5, 'R'), (55, 'T'), (56, 'R'), (57, 'T'),
         (58, 'R'), (59, 'T'), (59.5, 'R'), (60, 'T'), (60.5, 'R'), (61, 'T'), (61.5, 'R'), (62, 'T'), (62, 'R')]
-BOLT = 1580.0                                   # bolt speed, units/s: a wing to the other in a second
+BOLT = RIGHT_C - LEFT_C                         # bolt speed, units/s: a wing to the other in a second
 T_CLASH = b(62) + (RIGHT_C - LEFT_C) / 2 / BOLT
 # the face-off: (beat, who pushes, where the front line between the two tails ends up)
-PUSH = [(72, 'T', 1700), (76, 'R', 1600), (80, 'T', 1850), (84, 'R', 1730), (88, 'T', 2000), (90, 'R', 1920),
-        (92, 'T', 2100), (93, 'R', 2060), (94, 'T', 2180), (95, 'R', 2160), (100, 'T', 3300)]
+PUSH = [(72, 'T', 1682), (76, 'R', 1582), (80, 'T', 1832), (84, 'R', 1712), (88, 'T', 1982), (90, 'R', 1902),
+        (92, 'T', 2082), (93, 'R', 2042), (94, 'T', 2162), (95, 'R', 2142), (100, 'T', 3300)]
 B0 = MID + 50
 T_HOLD, T_MEGA = b(96), b(100)
 T_BELL = b(118)
@@ -363,7 +363,7 @@ def render(G, seed=SEED):
                     ring = np.exp(-((END - pdp - 1500 * ud) / 50) ** 2)
                     buf += light(SILVER, 0.7 * ring * np.exp(-ud / 1.2))
             ding = sum(np.exp(-(u - k * 0.16) / 0.07) * (u >= k * 0.16) for k in range(13))
-            near = np.clip((pdp - 2040) / 300, 0, 1) * (pdp > 2034)
+            near = np.clip((pdp - 1897) / 300, 0, 1) * (pdp > 1891)
             buf += light(SILVER, np.clip(ding, 0, 1.0) * near * (0.7 + 0.3 * quiver(t)))
 
         # fleeing: dust behind him, and a burst of feathers flying to both ends of the house

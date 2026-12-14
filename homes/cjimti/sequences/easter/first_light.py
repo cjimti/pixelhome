@@ -50,11 +50,12 @@ def render(G, seed=24):
     in_pf = np.zeros(n, bool); in_pf[pf] = True
     in_ps = np.zeros(n, bool); in_ps[porch_sides] = True
     wings = np.concatenate([G.seg['Left'], G.seg['Right']])
-    seam = np.exp(-((x - (-194)) / 10) ** 2) + np.exp(-((x - 150) / 10) ** 2)
+    seam = np.exp(-((x - x[pf].min()) / 10) ** 2) + np.exp(-((x - x[pf].max()) / 10) ** 2)
     chirps = []
     for _ in range(26):
         k = G.pi[wings[rng.integers(len(wings))]]
-        k = int(np.clip(k, 84, 497)) if k < 300 else int(np.clip(k, 384, 497))
+        wing = 'Left' if k <= G.last('Left') else 'Right'
+        k = int(np.clip(k, G.first(wing) + 3, G.last(wing) - 3))
         t0 = rng.uniform(49, 63)
         chirps += [(G.path[k], t0), (G.path[k], t0 + 0.16), (G.path[k + rng.choice([-2, 2])], t0 + 0.34)]
 
@@ -78,9 +79,9 @@ def render(G, seed=24):
         pour = keys(t, [(9, 0), (12.5, 1), (24, 1), (36, 0.0)])
         inner = np.where(in_pf, opening * 0.7, 0.0)
         # light runs forward from the porch along its sides toward the street, and spills onto the wings
-        front = keys(t, [(11.5, -569.0), (16.0, -150.0)])
-        run = in_ps * smoothstep(front + 30, front - 30, z) * (0.35 + 0.35 * smoothstep(-180, -569, z))
-        dist_corner = np.minimum(np.abs(x + 196), np.abs(x - 152))
+        front = keys(t, [(11.5, -550.0), (16.0, -150.0)])
+        run = in_ps * smoothstep(front + 30, front - 30, z) * (0.35 + 0.35 * smoothstep(-180, -550, z))
+        dist_corner = np.minimum(np.abs(x + 200), np.abs(x - 156))
         spill = np.isin(np.arange(n), wings) * smoothstep(15.0, 18.5, t) * np.exp(-dist_corner / 120)
         inner = inner + run + 0.35 * spill
         sky += light(INNER, pour * inner)

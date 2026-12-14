@@ -54,6 +54,26 @@ def _path_point(G):
     return at
 
 
+def _places(G):
+    """Where the flight goes, shared by render() and _colony(): points (x, Y0, z) round the house."""
+    def seg(name, k):
+        v = G.pos[G.seg[name], k]
+        return float(v.min()), float(v.max()), float(v.mean())
+    sx, (back, front, _) = seg('Side', 0)[2], seg('Side', 2)
+    lw, rw = seg('Left', 0), seg('Right', 0)
+    x0, x1 = float(G.pos[:, 0].min()), float(G.pos[:, 0].max())
+    v3 = lambda x, z: np.array([x, Y0, z])
+    return dict(attic=v3(sx, back),                        # path index 0, the free back end of Side
+                inside=v3(sx, back - 123),
+                corner=v3(sx, front),                      # front-left corner, Side -> Left
+                left_c=v3(lw[2], seg('Left', 2)[2] - 172),       # left wing loop centre
+                right_c=v3(rw[2], seg('Right', 2)[2] - 165),     # right wing loop centre
+                house_c=v3(0.5 * (x0 + x1), -380.0), big_r=0.5 * (x1 - x0) + 145,
+                x0=x0, x1=x1, porch_back=seg('Porch Front', 2)[0] - 6,
+                wall=(seg('Porch Left', 0)[2] + 2, seg('Porch Right', 0)[2] - 2),       # the porch's side walls
+                mouth=(seg('Porch Left', 2)[1] - 100, seg('Porch Right', 2)[1] - 55))   # where they leave them
+
+
 def _moth_plan(G):
     """(time, path index) of each moth that flutters up."""
     def at(name, k, span):                  # k pixels of span into a run, kept in place when it is re-strung
@@ -72,15 +92,12 @@ def render(G, seed=11):
     pxz = P[:, [0, 2]]
     along = _path_point(G)
 
-    attic = np.array([-596.0, Y0, -637.0])             # path index 0, the free back end of Side
-    inside = np.array([-596.0, Y0, -760.0])
-    corner = np.array([-596.0, Y0, -147.0])            # front-left corner, Side -> Left
-    left_c = np.array([-400.0, Y0, -320.0])            # left wing loop centre
-    right_c = np.array([400.0, Y0, -350.0])            # right wing loop centre
-    house_c = np.array([16.0, Y0, -380.0])
+    A = _places(G)
+    attic, inside, corner = A['attic'], A['inside'], A['corner']
+    left_c, right_c, house_c = A['left_c'], A['right_c'], A['house_c']
 
     # sky colours across x (left .. right), PWM
-    xs = np.clip((P[:, 0] + 600) / 1230, 0, 1)
+    xs = (P[:, 0] - A['x0']) / (A['x1'] - A['x0'])
     dusk = colormap([(0, hexc('#6000a0')), (0.45, hexc('#d01040')), (1, hexc('#ff6000'))])(xs)
     dawn = colormap([(0, hexc('#ff9030')), (0.5, hexc('#ff3060')), (1, hexc('#7020b0'))])(xs)
 
@@ -138,7 +155,7 @@ def render(G, seed=11):
         # reaches Porch Front and forks, half each way, down Porch Left / Porch Right into two
         # counter-rotating rings around the wings
         a_ang = ring_ph + 0.9 * t
-        big = house_c + np.stack([760 * np.cos(a_ang), 0 * a_ang, 360 * np.sin(a_ang)], -1)
+        big = house_c + np.stack([A['big_r'] * np.cos(a_ang), 0 * a_ang, 360 * np.sin(a_ang)], -1)
         cen = np.where(group[:, None] > 0.5, right_c, left_c)
         sgn = np.where(group > 0.5, -1.0, 1.0)                       # mirror the spin
         a2 = ring_ph + sgn * 1.25 * t
@@ -146,11 +163,12 @@ def render(G, seed=11):
         joined = age > 6.5
         mill = big.copy()
         if t >= 23.0:
-            xs_side = np.where(group > 0.5, 150.0, -194.0)
+            xs_side = np.where(group > 0.5, A['wall'][1], A['wall'][0])
+            zs_out = np.where(group > 0.5, A['mouth'][1], A['mouth'][0])
             wps = np.stack([np.stack([np.full(B, 16.0), np.full(B, -60.0)], -1),
-                            np.stack([np.full(B, 16.0), np.full(B, -575.0)], -1),
-                            np.stack([xs_side, np.full(B, -575.0)], -1),
-                            np.stack([xs_side + np.where(group > 0.5, 2, -2), np.full(B, -250.0)], -1)])
+                            np.stack([np.full(B, 16.0), np.full(B, A['porch_back'])], -1),
+                            np.stack([xs_side, np.full(B, A['porch_back'])], -1),
+                            np.stack([xs_side + np.where(group > 0.5, 2, -2), zs_out], -1)])
             for i in np.flatnonzero(alive & joined & (fork_wp < 4)):
                 w_ = wps[fork_wp[i], i]
                 if np.linalg.norm(pos[i, [0, 2]] - w_) < (55 if fork_wp[i] else 110):
@@ -219,7 +237,7 @@ def render(G, seed=11):
             p = p + v * DT
             pos[idx], vel[idx] = p, v
             # into the attic
-            gone = going[idx] & (p[:, 2] < -690) & (np.abs(p[:, 0] + 596) < 90)
+            gone = going[idx] & (p[:, 2] < inside[2] + 70) & (np.abs(p[:, 0] - inside[0]) < 90)
             if idx[gone].size:
                 home[idx[gone]] = True
                 alive[idx[gone]] = False
@@ -245,7 +263,7 @@ def render(G, seed=11):
                 q = attic + np.array([0, 0, sd * 1.5])
             vel[STRAG] = (q - pos[STRAG]) / DT
             pos[STRAG] = q
-            if q[2] < -700:
+            if q[2] < attic[2] - 63:
                 alive[STRAG], home[STRAG] = False, True
                 ping(attic, t + 0.9, 0.45, 0.3)                 # one last chirp from inside
 
@@ -383,12 +401,9 @@ def _colony(G, seed=11):
     P = G.pos
     pxz = P[:, [0, 2]]
     along = _path_point(G)
-    attic = np.array([-596.0, Y0, -637.0])
-    inside = np.array([-596.0, Y0, -760.0])
-    corner = np.array([-596.0, Y0, -147.0])
-    left_c = np.array([-400.0, Y0, -320.0])
-    right_c = np.array([400.0, Y0, -350.0])
-    house_c = np.array([16.0, Y0, -380.0])
+    A = _places(G)
+    attic, inside, corner = A['attic'], A['inside'], A['corner']
+    left_c, right_c, house_c = A['left_c'], A['right_c'], A['house_c']
 
     pos = np.tile(inside, (B, 1)) + rng.normal(0, 8, (B, 3))
     vel = np.zeros((B, 3))
@@ -442,17 +457,18 @@ def _colony(G, seed=11):
         past = s_route > G.pd[G.path][G.last('Left')]
         route_goal[past] = out_pt
         a_ang = ring_ph + 0.9 * t
-        big = house_c + np.stack([760 * np.cos(a_ang), 0 * a_ang, 360 * np.sin(a_ang)], -1)
+        big = house_c + np.stack([A['big_r'] * np.cos(a_ang), 0 * a_ang, 360 * np.sin(a_ang)], -1)
         cen = np.where(group[:, None] > 0.5, right_c, left_c)
         sgn = np.where(group > 0.5, -1.0, 1.0)
         joined = age > 6.5
         mill = big.copy()
         if t >= 23.0:
-            xs_side = np.where(group > 0.5, 150.0, -194.0)
+            xs_side = np.where(group > 0.5, A['wall'][1], A['wall'][0])
+            zs_out = np.where(group > 0.5, A['mouth'][1], A['mouth'][0])
             wps = np.stack([np.stack([np.full(B, 16.0), np.full(B, -60.0)], -1),
-                            np.stack([np.full(B, 16.0), np.full(B, -575.0)], -1),
-                            np.stack([xs_side, np.full(B, -575.0)], -1),
-                            np.stack([xs_side + np.where(group > 0.5, 2, -2), np.full(B, -250.0)], -1)])
+                            np.stack([np.full(B, 16.0), np.full(B, A['porch_back'])], -1),
+                            np.stack([xs_side, np.full(B, A['porch_back'])], -1),
+                            np.stack([xs_side + np.where(group > 0.5, 2, -2), zs_out], -1)])
             for i in np.flatnonzero(alive & joined & (fork_wp < 4)):
                 w_ = wps[fork_wp[i], i]
                 if np.linalg.norm(pos[i, [0, 2]] - w_) < (55 if fork_wp[i] else 110):
@@ -516,7 +532,7 @@ def _colony(G, seed=11):
             v[newb] = np.array([0, 0, 240.0])
             p = p + v * DT
             pos[idx], vel[idx] = p, v
-            gone = going[idx] & (p[:, 2] < -690) & (np.abs(p[:, 0] + 596) < 90)
+            gone = going[idx] & (p[:, 2] < inside[2] + 70) & (np.abs(p[:, 0] - inside[0]) < 90)
             if idx[gone].size:
                 home[idx[gone]] = True
                 alive[idx[gone]] = False
@@ -542,7 +558,7 @@ def _colony(G, seed=11):
                 q = attic + np.array([0, 0, sd * 1.5])
             vel[STRAG] = (q - pos[STRAG]) / DT
             pos[STRAG] = q
-            if q[2] < -700:
+            if q[2] < attic[2] - 63:
                 alive[STRAG], home[STRAG] = False, True
                 homed[STRAG] = t
                 ping(attic, t + 0.9, 0.45, 0.3, 0, 'last')
@@ -639,13 +655,14 @@ def score(M, G):
                             ('perc', 0.5, 0.2)):
         M.bus(name, gain=gain, reverb=rev)
 
-    x0, x1 = -596.0, 629.0
+    A = _places(G)
+    x0, x1, x_attic = A['x0'], A['x1'], float(A['attic'][0])
 
     def pan_x(x):                           # left/right across the facade, as seen from the street
         return float(0.85 * np.clip(2 * (x - x0) / (x1 - x0) - 1, -1, 1))
 
     def near(z):                            # louder toward the street
-        return float(0.55 + 0.45 * np.clip((z + 640) / 500, 0, 1))
+        return float(0.55 + 0.45 * np.clip((z + 550) / 400, 0, 1))
 
     def chord_at(t):
         name = [c for tc, c in HARMONY if tc <= t + 1e-6][-1]
@@ -732,7 +749,7 @@ def score(M, G):
     pent = [0, 3, 5, 7, 10]                  # E minor pentatonic
     for i, tr in enumerate(np.sort(E['rel'])):
         m = n('E3') + pent[i % 5] + 12 * ((i // 5) % 3)
-        M.add('harp', harp.play(m, 60 + min(50, i)), float(tr), 0.8, pan_x(-596) + 0.1 * (i % 2))
+        M.add('harp', harp.play(m, 60 + min(50, i)), float(tr), 0.8, pan_x(x_attic) + 0.1 * (i % 2))
 
     # ---- the wings: every bat's wingbeat where it is, a leathery flutter
     cr = 400
@@ -750,7 +767,7 @@ def score(M, G):
         sp = np.interp(tc_, tf[1:], np.linalg.norm(np.diff(E['pos'][:, i], axis=0), axis=1) / DT)
         ph = 2 * np.pi * E['flap_f'][i] * tc_ + E['flap_p'][i]
         beat = ((1 + np.cos(ph)) / 2) ** 6 * al * E['size'][i] ** 2 * (0.6 + 0.4 * np.clip(sp / 300, 0, 1.5))
-        beat *= 0.55 + 0.45 * np.clip((z + 640) / 500, 0, 1)
+        beat *= 0.55 + 0.45 * np.clip((z + 550) / 400, 0, 1)
         a_ = (0.85 * np.clip(2 * (x - x0) / (x1 - x0) - 1, -1, 1) + 1) * np.pi / 4
         envL += beat * np.cos(a_)
         envR += beat * np.sin(a_)
@@ -854,14 +871,14 @@ def score(M, G):
     roll_sig = roll.play(90, dur=2.6)
     roll_sig = roll_sig * np.linspace(0, 1, roll_sig.shape[1]) ** 2
     M.add('perc', roll_sig, 57.6, 1.0, -0.3)                  # the chorus swells into the call home
-    M.add('perc', gong.play(80), 60.0, 0.5, pan_x(-596))
+    M.add('perc', gong.play(80), 60.0, 0.5, pan_x(x_attic))
 
     # ---- 64-70: the colony goes in, one falling harp note per bat through the attic
     epent = [0, 2, 4, 7, 9]                  # E major pentatonic
     homed = np.sort(E['homed'][np.isfinite(E['homed'])])[:-1]   # the last one in is the straggler
     for i, th in enumerate(homed):
         m = n('E6') - (12 * (i // 5) + [0, 3, 5, 8, 10][i % 5]) % 36
-        M.add('harp', harp.play(m, 70), float(th), 0.55, pan_x(-596))
+        M.add('harp', harp.play(m, 70), float(th), 0.55, pan_x(x_attic))
 
     # ---- 72-77.3: the straggler panics and races home: tremolo dissonance, a pizzicato run that
     # follows it along the roof (a note every 60 units of path, so it accelerates with the bat),
@@ -893,9 +910,9 @@ def score(M, G):
             M.add('bass', cbpizz.play(n('E1'), 120), t, 1.0, pan_x(x))
             M.add('perc', bdrum.play(110), t, 0.8, pan_x(x))
     t_end = float(t_at(0))
-    M.add('perc', whoosh(t_in - t_end + 0.3, 2500, 300, 0.5, seed=5), t_end - 0.15, 0.8, pan_x(-596))
-    M.add('perc', lowpass(bdrum.play(118)[:, :int(0.8 * SR)], 900), t_in, 1.6, pan_x(-596))
-    M.add('perc', gong.play(60), t_in, 0.35, pan_x(-596))
+    M.add('perc', whoosh(t_in - t_end + 0.3, 2500, 300, 0.5, seed=5), t_end - 0.15, 0.8, pan_x(x_attic))
+    M.add('perc', lowpass(bdrum.play(118)[:, :int(0.8 * SR)], 900), t_in, 1.6, pan_x(x_attic))
+    M.add('perc', gong.play(60), t_in, 0.35, pan_x(x_attic))
 
     # ---- 78.2: after the last chirp, a slow E major add9 on the harp
     for j, m in enumerate(('E3', 'B3', 'G#4', 'F#5', 'B5')):

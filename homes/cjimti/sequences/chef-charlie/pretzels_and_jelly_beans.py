@@ -103,7 +103,7 @@ def bird_p(S, t):
         return S.at('Right', 0.4) + (mid + 80 - S.at('Right', 0.4)) * u + 140 * np.sin(2 * np.pi * 1.5 * (t - M['zip']))
     if t < M['sort']:
         u = (t - M['beans']) / (M['sort'] - M['beans'])
-        return 1500 + 1000 * np.sin(2 * np.pi * u)
+        return S.at('Left', 0.0) + (S.L - S.at('Left', 0.0)) * (0.5 + 0.5 * np.sin(2 * np.pi * u))
     if t < M['finale']:
         return mid + 80 + 40 * abs(np.sin(np.pi * (t - M['sort']) * 152 / 60))
     return mid + 90 + 60 * np.sin(2 * np.pi * 0.6 * (t - M['finale']))

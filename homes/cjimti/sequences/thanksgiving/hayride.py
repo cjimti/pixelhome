@@ -37,13 +37,12 @@ FIREFLY = hexc('#c8ff30')
 D = 90.0
 SEED = 14
 BEAT, BAR = 0.5, 2.0                      # 120 bpm, 4/4: the hoedown's grid; every event below sits on it
-PUMPKINS = [2440, 2300, 2160, 1940, 1760, 1180, 1010, 830, 690, 560]        # along the route (pd)
-CORN_AT = [2480, 2370, 2230, 2090, 1990, 1850, 1700, 1250, 1100, 950, 760, 620, 420, 260, 110]
-PATCH = [1530, 1575, 1620, 1700, 1780, 1860, 1930, 1995]                   # the pumpkin patch, revealed at the stop
+PUMPKINS = [2419, 2237, 2054, 1830, 1712, 1165, 1002, 812, 641, 481]        # along the route (pd)
+PATCH = [1514, 1560, 1606, 1672, 1725, 1777, 1824, 1866]                   # the pumpkin patch, revealed at the stop
 POP0 = 1.0                                # dusk pumpkins pop in on eighths from here
 T_COUGH = (8.0, 8.5, 9.0)
 T_GO1, T_STOP, T_REV, T_GO2, T_GONE, T_GO3, T_HOME = 10.0, 24.0, 36.0, 40.0, 56.0, 60.0, 86.0
-X_START, X_PATCH = 2490.0, 1360.0
+X_START, X_PATCH = 2484.0, 1340.0
 HOPS = [28.0 + k for k in range(8)]       # one pumpkin into the wagon every other beat
 HOP_T = 0.6
 BUMPS = [(13.0, 1.0), (16.5, 1.0), (20.0, 1.0), (43.0, 1.0), (46.5, 1.0), (49.0, 1.0), (52.0, 2.0),
@@ -109,6 +108,8 @@ def render(G, seed=SEED):
     pdp = G.pd[G.path]
     rng = np.random.default_rng(seed)
     flick = Flicker(rng, n, 0.6, 2.5)
+    run = G.seg_of[G.path]
+    side, pf, to_left = run == 'Side', run == 'Porch Front', pdp < G.pd[G.seg['Porch Front']].min()
     slow = Flicker(rng, n, 0.1, 0.5)
     hay_grain = 0.75 + 0.25 * np.sin(pdp * 0.9) * np.sin(pdp * 0.23)
     span = (pdp - pdp.min()) / (pdp.max() - pdp.min())
@@ -118,7 +119,7 @@ def render(G, seed=SEED):
     puff_x = np.array([tractor(t)[0] - 6 * tractor(t)[1] for t in pt])
     specks = {tb: (rng.uniform(0, 1, 18), rng.choice([-1, 1], 18) * rng.uniform(90, 420, 18)) for tb, _ in BUMPS}
     lt = lantern_times()
-    fly_x = rng.uniform(500, 2480, 40)
+    fly_x = rng.uniform(408, 2471, 40)
     fly_f = rng.uniform(0.4, 0.9, 40)
     fly_p = rng.uniform(0, 1, 40)
     pop_t = POP0 + 0.5 * np.arange(len(PUMPKINS))
@@ -145,7 +146,7 @@ def render(G, seed=SEED):
         tilt = 1 + keys(t, [(0, 0.6), (14, 0.0)]) * (1 - span)
         buf += light(sky, lvl * tilt * (1 + 0.1 * slow(t)))
         # a harvest-amber glow off the field along the front runs, once the pumpkins are lit
-        field = ((pdp > 492) & (pdp < 1310) | (pdp > 1660)) * smoothstep(2, 7, t) * keys(t, [(0, 1), (87, 1), (90, 0)])
+        field = (~side & ~pf) * smoothstep(2, 7, t) * keys(t, [(0, 1), (87, 1), (90, 0)])
         buf += light(PUMPKIN, 0.16 * field * (1 + 0.15 * slow(t)))
 
         # ---- the field: pumpkins and corn ----
@@ -169,7 +170,7 @@ def render(G, seed=SEED):
             lw = (kb % 2 == 0)
             sl = (kb // 2 + (step if lw else 1)) * lam / 2
             sr = -(kb // 2 + (step if not lw else 0)) * lam / 2
-            sway = np.where(pdp < 1300, sl, sr)
+            sway = np.where(to_left, sl, sr)
         else:
             sway = 12 * np.cos(np.pi * (kb + step)) + 3 * rev * np.sin(2 * np.pi * 9 * t)
         rows = np.clip(2.5 * np.cos(2 * np.pi * (pdp + sway) / lam), 0, 1)
@@ -179,21 +180,21 @@ def render(G, seed=SEED):
             gust = np.exp(-((pdp - (x + dr * (60 + 550 * u))) / 170) ** 2) * np.exp(-u / 1.5)
         grow = smoothstep(2.0, 6.0, t)
         patch_on = smoothstep(T_STOP - 0.5, T_STOP, t) * (1 - smoothstep(T_GO2 + 2, T_GO2 + 6, t))
-        cornfield = np.where((pdp > 1310) & (pdp < 1660), 1 - patch_on, np.where(pdp < 492, 0.55, 1.0)) * grow * fade
+        cornfield = np.where(pf, 1 - patch_on, np.where(side, 0.55, 1.0)) * grow * fade
         side_beat = 1.0
         if dance:
-            side_beat = np.where((pdp < 1300) == (kb % 2 == 0), 1.0 + 1.2 * np.exp(-ph * BEAT / 0.15), 0.8)
+            side_beat = np.where(to_left == (kb % 2 == 0), 1.0 + 1.2 * np.exp(-ph * BEAT / 0.15), 0.8)
         lvl_c = (0.4 + 0.25 * beat_acc + 0.25 * rev) * side_beat + 0.75 * gust
         buf += light(CORN, cornfield * rows * lvl_c)
         buf += light(VINE, 0.3 * cornfield * (1 - rows))
         buf += light(HAY, 0.45 * gust * cornfield)
         if dance:                               # keep the wings warm while the porch has the stage
-            wings = ((pdp < 892) | (pdp > 2036)) * smoothstep(T_STOP, T_STOP + 1, t)
+            wings = (side | (run == 'Left') | (run == 'Right')) * smoothstep(T_STOP, T_STOP + 1, t)
             buf += light(GOLD, 0.14 * wings)
 
         # the patch: a vine bed and eight pumpkins that pop up at the stop and hop into the wagon
         if t >= T_STOP:
-            patch = ((pdp > 1500) & (pdp < 2030)) * smoothstep(T_STOP, T_STOP + 0.6, t) * (1 - smoothstep(42, 46, t))
+            patch = ((pdp > 1484) & (run != 'Right')) * smoothstep(T_STOP, T_STOP + 0.6, t) * (1 - smoothstep(42, 46, t))
             buf += light(VINE, 0.2 * patch)
         loaded = 0
         for k, (c, tp, th) in enumerate(zip(PATCH, patch_t, HOPS)):

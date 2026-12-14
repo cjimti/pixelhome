@@ -37,7 +37,7 @@ def render(G, seed=27):
     k = rng.uniform(0.004, 0.012, 4)
     ph = rng.uniform(0, 6.3, 4)
     rough = sum(np.sin(x * k[i] + z * k[i] * 0.6 + ph[i]) for i in range(4)) / 4
-    horizon = 0.13 * smoothstep(700, -650, x) + 0.012 * rough
+    horizon = 0.13 * smoothstep(850, -750, x) + 0.012 * rough
     # mist: drifting density in plan
     mk = rng.uniform(0.004, 0.011, (5, 2)) * rng.choice([-1, 1], (5, 2))
     mph = rng.uniform(0, 6.3, 5)
@@ -71,7 +71,7 @@ def render(G, seed=27):
         # stars fade as the sky brightens
         fr += light(STAR, fade * stars * smoothstep(-0.05, -0.18, el) * np.clip(0.7 + 0.3 * twinkle(t), 0, 1))
         # twilight glow low in the east before sunrise
-        glow = smoothstep(-0.2, 0.0, el) * smoothstep(0.12, 0.0, el) * smoothstep(-300, 650, x)
+        glow = smoothstep(-0.2, 0.0, el) * smoothstep(0.12, 0.0, el) * smoothstep(-330, 800, x)
         fr += light(ROSE, 0.35 * glow * fade)
 
         # direct sun: colour from transmission through the air, gated by the eastern ridge

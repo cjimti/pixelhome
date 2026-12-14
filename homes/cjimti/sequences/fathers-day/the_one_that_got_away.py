@@ -71,7 +71,7 @@ def render(G, seed=23):
         events.append((tt, None, -90, 10))           # thrashing at the hook
     fall = [(snap, x[r0] + 80), (40.9, shore - 40)]
     events.append((40.9, shore - 40, -420, 18))
-    swim = [(41.2, shore - 40), (44.0, shore - 360), (52.0, 640), (56.5, -60)]
+    swim = [(41.2, shore - 40), (44.0, shore - 360), (52.0, 579), (56.5, -60)]
     jump = 50.2
     plip = 68.2
     events.append((plip, land + 40, -110, 6))

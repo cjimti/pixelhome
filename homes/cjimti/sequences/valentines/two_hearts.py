@@ -37,6 +37,7 @@ def render(G, seed=22):
     order = np.argsort(G.path)                      # node -> path position
     left, right = G.seg['Left'], G.seg['Right']
     cl, cr = G.pd[left].mean(), G.pd[right].mean()
+    hl, hr = (0.5 * float(np.ptp(G.pd[s])) for s in (left, right))          # half the length of each wing
     wing = np.zeros(G.N)
     wing[G.pi[left]] = 1 - G.span_u(left) ** 2
     wing[G.pi[right]] = 1 - G.span_u(right) ** 2
@@ -49,7 +50,7 @@ def render(G, seed=22):
     # right heart; when two cross they annihilate in a spark. Each heart "listens" to where the spark
     # landed: if it was on the far side of the midpoint, that heart was early, so it eases off.
     start = (3.0, 7.5)
-    mid = 0.5 * ((cl + 200) + (cr - 238))
+    mid = 0.5 * ((cl + hl) + (cr - hr))
     p = np.array([0.0, 0.62])
     ph = np.zeros((F, 2))
     beats = [[], []]
@@ -64,14 +65,14 @@ def render(G, seed=22):
         dp = np.array([f1 * (1 - kp * err), f2 * (1 + kp * err)])
         err *= np.exp(-DT / tau)
         new = p + dp * DT
-        for i, pos0 in ((0, cl + 200), (1, cr - 238)):
+        for i, pos0 in ((0, cl + hl), (1, cr - hr)):
             if np.floor(new[i]) > np.floor(p[i]) and t > start[i]:
                 beats[i].append(t)
                 (R if i == 0 else Lp).append(pos0)
         p = new
         ph[f] = p
-        R = [x + V * DT for x in R if x + V * DT < cr - 220]
-        Lp = [x - V * DT for x in Lp if x - V * DT > cl + 180]
+        R = [x + V * DT for x in R if x + V * DT < cr - hr + 18]
+        Lp = [x - V * DT for x in Lp if x - V * DT > cl + hl - 20]
         R.sort(reverse=True)
         Lp.sort()
         while R and Lp and R[0] >= Lp[0]:
@@ -102,11 +103,11 @@ def render(G, seed=22):
         for tb in beats[0]:
             sb = t - tb
             if 0 < sb < 3:
-                out_l = np.maximum(out_l, np.exp(-sb / 1.5) * np.exp(-((pdp - (cl - 200 - V * sb)) / 28) ** 2) * (pdp < cl - 150))
+                out_l = np.maximum(out_l, np.exp(-sb / 1.5) * np.exp(-((pdp - (cl - hl - V * sb)) / 28) ** 2) * (pdp < cl - hl + 50))
         for tb in beats[1]:
             sb = t - tb
             if 0 < sb < 3:
-                out_r = np.maximum(out_r, np.exp(-sb / 1.5) * np.exp(-((pdp - (cr + 238 + V * sb)) / 28) ** 2) * (pdp > cr + 190))
+                out_r = np.maximum(out_r, np.exp(-sb / 1.5) * np.exp(-((pdp - (cr + hr + V * sb)) / 28) ** 2) * (pdp > cr + hr - 48))
         buf += light(ROSE, 0.45 * out_l * master) + light(colR, 0.45 * out_r * master)
         # pulses toward each other (simulated: they annihilate where they meet)
         toward = np.zeros(G.N)
@@ -136,7 +137,7 @@ def render(G, seed=22):
             dist = np.abs(pdp - c)
             porch = np.exp(-(dist / 330) ** 2)
             buf += light(WINE, sync * master * (0.18 + 0.55 * ej) * porch)
-            side = (pdp < 490) * (1 - pdp / 490) * 0 + (pdp < 490) * np.clip(pdp / 490, 0, 1)
+            side = (pdp < cl - hl) * np.clip(pdp / (cl - hl), 0, 1)
             buf += light(WINE, 0.25 * sync * master * ej * side)
         out[f][G.path] = buf
     return out

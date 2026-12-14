@@ -41,33 +41,34 @@ def at(bar, beat=0.0):
 
 
 # the plays: set (lines form and breathe), hut hut on beats 3 and 4, snap; s is the line of scrimmage
-PLAYS = [dict(set=at(4), snap=at(5), s=700.0, end=at(8)),
-         dict(set=at(11), snap=at(12), s=820.0, end=at(14)),
-         dict(set=at(21), snap=at(22), s=900.0, end=at(25))]
+PLAYS = [dict(set=at(4), snap=at(5), s=653.0, end=at(8)),
+         dict(set=at(11), snap=at(12), s=800.0, end=at(14)),
+         dict(set=at(21), snap=at(22), s=896.0, end=at(25))]
 POMS = [at(0, k) for k in range(8)]                          # pom-poms on the beat, Left and Right in turn
 T_FIELD = at(2)                                              # the teams take the field
-QB1 = [(at(4), 660), (at(5), 660), (at(5.3), 600), (at(5.5), 600), (at(6), 620), (at(8), 620)]
-BALL1 = [(at(5.5), 600), (11.6, 892), (12.6, 1311), (13.4, 1660), (14.1, 2033), (14.6, 2300), (15.1, 2600)]
-REC1 = [(at(4), 2150), (at(5), 2150), (13.8, 2400), (14.5, 2480), (15.0, 2470), (at(8.5), 2470)]
+QB1 = [(at(4), 613), (at(5), 613), (at(5.3), 553), (at(5.5), 553), (at(6), 573), (at(8), 573)]
+BALL1 = [(at(5.5), 553), (11.6, 890), (12.6, 1291), (13.4, 1646), (14.1, 1891), (14.6, 2237), (15.1, 2600)]
+REC1 = [(at(4), 2041), (at(5), 2041), (13.8, 2367), (14.5, 2471), (15.0, 2458), (at(8.5), 2458)]
 GROANS = (at(7.75), at(8.25), at(8.75))
 CHANTS = (at(9), at(17), at(37))                             # "let's go!" (clap clap), two bars each
-RUN2 = [(at(11), 780), (at(12), 780), (24.6, 870), (25.2, 1010), (25.5, 960), (26.1, 1130), (26.4, 1090),
-        (27.0, 1240), (27.4, 1210), (at(14), 1300), (at(15), 1300)]
+PILE, LOOSE = 1281.0, 1586.0                                 # the pile-up at the porch corner; where the ball is recovered
+RUN2 = [(at(11), 760), (at(12), 760), (24.6, 862), (25.2, 1002), (25.5, 954), (26.1, 1117), (26.4, 1079),
+        (27.0, 1223), (27.4, 1194), (at(14), PILE), (at(15), PILE)]
 JUKES = (25.2, 26.1, 27.0)
 T_PILE, T_FUMBLE, T_RECOVER = at(14), at(15), at(17)
-HOPS = [(at(15), 1300), (30.5, 1430), (31.0, 1530), (31.5, 1470), (32.0, 1370), (32.5, 1440), (33.0, 1560),
-        (33.5, 1630), (at(17), 1600)]
+HOPS = [(at(15), PILE), (30.5, 1412), (31.0, 1514), (31.5, 1452), (32.0, 1350), (32.5, 1422), (33.0, 1544),
+        (33.5, 1616), (at(17), LOOSE)]
 T_WARN = at(19)                                              # two-minute warning: the clock appears
 TICKS = [at(22) + k * BEAT for k in range(20)]               # a clock segment out every beat from the snap
 T_THROW = at(27)                                             # the clock hits zero: the Hail Mary
-QB3 = [(at(21), 860), (at(22), 860), (44.8, 760), (45.6, 800), (46.6, 620), (47.2, 660), (48.2, 470), (49.0, 510),
-       (50.2, 300), (51.0, 340), (52.0, 150), (52.6, 180), (53.4, 80), (at(27), 80), (at(28), 80)]
+QB3 = [(at(21), 856), (at(22), 856), (44.8, 727), (45.6, 776), (46.6, 555), (47.2, 604), (48.2, 378), (49.0, 420),
+       (50.2, 241), (51.0, 274), (52.0, 121), (52.6, 145), (53.4, 64), (at(27), 64), (at(28), 64)]
 SPINS = (45.6, 47.2, 49.0, 51.0, 52.6)                      # where he spins out of a sack
-BALL3 = [(at(27), 80), (55.2, 700), (56.2, 1000), (57.4, 1311), (58.0, 1430), (59.6, 1560), (60.2, 1660),
-         (61.2, 2033), (61.8, 2300), (62.2, 2395), (62.7, 2365), (63.4, 2425), (at(32), 2445)]
+BALL3 = [(at(27), 64), (55.2, 653), (56.2, 992), (57.4, 1291), (58.0, 1412), (59.6, 1544), (60.2, 1646),
+         (61.2, 1891), (61.8, 2237), (62.2, 2360), (62.7, 2321), (63.4, 2399), (at(32), 2425)]
 T_HANG, T_DROP, T_TIP, TD = 58.0, 60.0, 62.2, at(32)
 TD_HITS = (at(32, 1), at(32, 2), at(32, 3))
-ROCKETS = [(TD + 0.25 * k, 2420, tgt) for k, tgt in enumerate((1800, 1250, 750, 250))]
+ROCKETS = [(TD + 0.25 * k, 2393, tgt) for k, tgt in enumerate((1738, 1233, 714, 201))]
 WAVES = ((at(33), -1), (at(35), 1))                          # stadium waves: to the back of the Side, and back
 WAVE_SPEED = 720.0
 CANNONS = [at(37 + k) for k in range(4)]
@@ -91,7 +92,7 @@ def track(pts, F, sigma=0.1):
 
 def height(x):
     """How high the ball is: the porch sides climb, the Porch Front is the top of the sky."""
-    return float(np.clip(np.interp(x, [892, 1311, 1660, 2033], [0, 1, 1, 0]), 0, 1))
+    return float(np.clip(np.interp(x, [890, 1291, 1646, 1891], [0, 1, 1, 0]), 0, 1))
 
 
 def field_split(F, qb1, ball1, run2, ball2, qb3, ball3):
@@ -99,8 +100,8 @@ def field_split(F, qb1, ball1, run2, ball2, qb3, ball3):
     of scrimmage between plays, past the end zone after the touchdown."""
     t = np.arange(F) * DT
     x = np.full(F, np.nan)
-    pts = [(PLAYS[0]['set'] - 1, 700), (BALL1[-1][0] + 0.3, None), (BALL1[-1][0] + 1.2, 700), (PLAYS[1]['snap'], 820),
-           (T_RECOVER, None), (T_WARN, 1600), (PLAYS[2]['set'] - 0.5, 900), (PLAYS[2]['snap'], 900)]
+    pts = [(PLAYS[0]['set'] - 1, PLAYS[0]['s']), (BALL1[-1][0] + 0.3, None), (BALL1[-1][0] + 1.2, PLAYS[0]['s']), (PLAYS[1]['snap'], PLAYS[1]['s']),
+           (T_RECOVER, None), (T_WARN, LOOSE), (PLAYS[2]['set'] - 0.5, PLAYS[2]['s']), (PLAYS[2]['snap'], PLAYS[2]['s'])]
     base = np.interp(t, [p[0] for p in pts if p[1] is not None], [p[1] for p in pts if p[1] is not None])
     x[t >= PLAYS[0]['set'] - 1] = base[t >= PLAYS[0]['set'] - 1]
     for tr, t0, t1 in ((qb1, PLAYS[0]['snap'], BALL1[0][0]), (ball1, BALL1[0][0], BALL1[-1][0]),
@@ -109,7 +110,7 @@ def field_split(F, qb1, ball1, run2, ball2, qb3, ball3):
         m = (t >= t0) & (t < t1) & ~np.isnan(tr)
         x[m] = tr[m]
     x[(t >= BALL1[-1][0]) & (t < BALL1[-1][0] + 1.2)] = np.nan
-    x[(t >= T_RECOVER) & (t < T_WARN)] = 1600
+    x[(t >= T_RECOVER) & (t < T_WARN)] = LOOSE
     x[t >= TD] = 2600
     ok = ~np.isnan(x)                                              # ease the jumps between carriers
     k = 6
@@ -119,7 +120,7 @@ def field_split(F, qb1, ball1, run2, ball2, qb3, ball3):
     sm = np.convolve(np.pad(xs, k, mode='edge'), w, 'valid') / np.maximum(np.convolve(np.pad(ok * 1.0, k, mode='edge'), w, 'valid'), 1e-6)
     sm[~ok] = np.nan
     gap = (t >= BALL1[-1][0]) & (t < BALL1[-1][0] + 1.2)          # after the overthrow: back to the line
-    sm[gap] = np.interp(t[gap], [BALL1[-1][0], BALL1[-1][0] + 1.2], [2600, 700])
+    sm[gap] = np.interp(t[gap], [BALL1[-1][0], BALL1[-1][0] + 1.2], [2600, PLAYS[0]['s']])
     return sm
 
 
@@ -151,11 +152,11 @@ def render(G, seed=SEED):
               (T_HANG, 0.05), (T_DROP, 0.4), (TD, 1.0), (75, 0.8), (88, 0.9), (90, 0.2)]
     ball1, ball3 = track(BALL1, F, 0.12), track(BALL3, F, 0.1)
     qb1, rec1, run2, qb3 = track(QB1, F), track(REC1, F), track(RUN2, F, 0.08), track(QB3, F, 0.08)
-    ball2 = track([(T_FUMBLE - 0.01, 1300)] + HOPS, F, 0.06)
+    ball2 = track([(T_FUMBLE - 0.01, PILE)] + HOPS, F, 0.06)
     split = field_split(F, qb1, ball1, run2, ball2, qb3, ball3)
     rock = bursts(rng, [(t + 1.2, tgt, -1) for t, _, tgt in ROCKETS], 30, (150, 700))
-    cann = bursts(rng, [(t, p, -1) for t in CANNONS for p in (892, 2036)], 30, (200, 1100))
-    fins = bursts(rng, [(t, float(rng.uniform(150, 2450)), int(rng.integers(0, 5))) for t in FINALE], 26, (150, 650))
+    cann = bursts(rng, [(t, p, -1) for t in CANNONS for p in (890, 1893)], 30, (200, 1100))
+    fins = bursts(rng, [(t, float(rng.uniform(121, 2432)), int(rng.integers(0, 5))) for t in FINALE], 26, (150, 650))
 
     def dot(x, col, lvl=0.9, w=10.0):
         if np.isnan(x):
@@ -248,14 +249,14 @@ def render(G, seed=SEED):
         for k, tp in enumerate(POMS):
             a = t - tp
             if 0 <= a < 0.6:
-                c = 690 if k % 2 == 0 else 2270
+                c = 643 if k % 2 == 0 else 2202
                 buf += light(AWAY if k % 2 == 0 else HOME, np.exp(-a / 0.2) *
                              np.exp(-((np.abs(d - c) - 600 * a) / 70) ** 2) * (left | right))
                 buf += light(GOLD, 0.8 * np.exp(-a / 0.1) * np.exp(-((d - c) / 60) ** 2))
         if T_FIELD <= t < PLAYS[0]['set'] + 0.5:
             for k in range(6):
-                x_home = np.interp(t, [T_FIELD + 0.12 * k, PLAYS[0]['set'] - 0.3 + 0.05 * k], [2620, 700 - 26 - 34 * k])
-                x_away = np.interp(t, [T_FIELD + 0.4 + 0.12 * k, PLAYS[0]['set'] - 0.2], [1486, 700 + 26 + 34 * k])
+                x_home = np.interp(t, [T_FIELD + 0.12 * k, PLAYS[0]['set'] - 0.3 + 0.05 * k], [2620, PLAYS[0]['s'] - 26 - 34 * k])
+                x_away = np.interp(t, [T_FIELD + 0.4 + 0.12 * k, PLAYS[0]['set'] - 0.2], [1468, PLAYS[0]['s'] + 26 + 34 * k])
                 if t >= T_FIELD + 0.12 * k:
                     buf += dot(x_home, HOME, 0.9, 11) + dot(x_home + 30, HOME, 0.35, 16)
                 if t >= T_FIELD + 0.4 + 0.12 * k:
@@ -271,7 +272,7 @@ def render(G, seed=SEED):
         if PLAYS[0]['set'] <= t < at(9):
             buf += dot(qb1[f], GOLD, 1.0, 9)
             buf += dot(rec1[f], GOLD, 0.95, 10)
-            for k, (p0, p1) in enumerate(((2100, 2390), (2260, 2450))):
+            for k, (p0, p1) in enumerate(((1976, 2354), (2184, 2432))):
                 x = np.interp(t, [PLAYS[0]['snap'], 14.3 + 0.3 * k, at(9)], [p0, p1, p1 + 10])
                 buf += dot(x, AWAY, 0.9, 10)
             if BALL1[0][0] <= t <= BALL1[-1][0]:
@@ -279,9 +280,9 @@ def render(G, seed=SEED):
         for k, tg in enumerate(GROANS):                            # awww: the house sags, three times
             a = t - tg
             if 0 <= a < 1.0:
-                droop = np.exp(-((d - (2512 - 900 * a)) / 260) ** 2) + 0.4 * (d > 1300)
-                buf *= 1 - 0.5 * np.sin(np.pi * a) * (d > 1300)[:, None]
-                buf += light(AWAY, 0.65 * (1 - 0.2 * k) * np.sin(np.pi * a) * droop * (d > 1300))
+                droop = np.exp(-((d - (2512 - 900 * a)) / 260) ** 2) + 0.4 * (d > 1281)
+                buf *= 1 - 0.5 * np.sin(np.pi * a) * (d > 1281)[:, None]
+                buf += light(AWAY, 0.65 * (1 - 0.2 * k) * np.sin(np.pi * a) * droop * (d > 1281))
 
         # ---- the chants ----
         for j, tc in enumerate(CHANTS):
@@ -294,7 +295,7 @@ def render(G, seed=SEED):
             for k in range(3):                                     # tacklers lunge where he was a moment ago
                 lag = 0.3 + 0.12 * k
                 x = run2[max(0, f - nframes(lag))] + 28 + 14 * k
-                x = np.interp(t, [PLAYS[1]['snap'], PLAYS[1]['snap'] + 1.5], [1500 + 90 * k, x]) if not np.isnan(x) else x
+                x = np.interp(t, [PLAYS[1]['snap'], PLAYS[1]['snap'] + 1.5], [1484 + 90 * k, x]) if not np.isnan(x) else x
                 buf += dot(x, AWAY, 0.95, 11)
             for tj in JUKES:                                       # each juke flashes
                 a = t - tj
@@ -304,8 +305,8 @@ def render(G, seed=SEED):
             a = t - T_PILE
             w = 25 + 25 * smoothstep(0, 0.8, a)
             j = rng.normal(0, 6)
-            heap = np.exp(-((d - 1300 - j) / w) ** 2)
-            stripe = (np.sin((d - 1300) / 6 + 25 * t) > 0)[:, None]
+            heap = np.exp(-((d - PILE - j) / w) ** 2)
+            stripe = (np.sin((d - PILE) / 6 + 25 * t) > 0)[:, None]
             buf += np.where(stripe, light(HOME, 0.9 * heap), light(AWAY, 0.9 * heap))
             buf += light(WHITE, 0.5 * np.exp(-a / 0.15) * heap)
         if T_FUMBLE <= t < T_RECOVER + 0.6:
@@ -322,9 +323,9 @@ def render(G, seed=SEED):
                     buf += dot(xa + 22 + 10 * k, AWAY, 0.85, 10) + dot(xa - 22 - 10 * k, HOME, 0.85, 10)
         if T_RECOVER <= t < T_RECOVER + 1.6:                      # recovered: amber rolls out over the house
             a = t - T_RECOVER
-            ring = np.exp(-((np.abs(d - 1600) - 1700 * a) / 90) ** 2)
+            ring = np.exp(-((np.abs(d - LOOSE) - 1700 * a) / 90) ** 2)
             buf += light(HOME, 0.95 * ring * np.exp(-a / 0.9)) + light(GOLD, 0.9 * np.exp(-a / 0.15) *
-                                                                      np.exp(-((d - 1600) / 40) ** 2))
+                                                                      np.exp(-((d - LOOSE) / 40) ** 2))
 
         # ---- two-minute warning and play three: the clock, the scramble, the Hail Mary ----
         if T_WARN <= t < T_THROW + 1.0:
@@ -347,29 +348,29 @@ def render(G, seed=SEED):
             buf += dot(qb3[f], GOLD, 1.0, 11)
             for k, lag in enumerate((0.45, 0.75)):                 # two rushers, always a moment behind
                 x = qb3[max(0, f - nframes(lag))]
-                x = np.interp(t, [PLAYS[2]['snap'], PLAYS[2]['snap'] + 1.0], [960 + 40 * k, x + 30 + 20 * k])
+                x = np.interp(t, [PLAYS[2]['snap'], PLAYS[2]['snap'] + 1.0], [954 + 40 * k, x + 30 + 20 * k])
                 buf += dot(x, AWAY, 0.95, 11)
             for ts in SPINS:                                       # spins out of the sack: a ring
                 a = t - ts
                 if 0 <= a < 0.4:
                     buf += light(WHITE, 0.9 * np.exp(-a / 0.12) * np.exp(-((np.abs(d - qb3[f]) - 150 * a) / 10) ** 2))
         if PLAYS[2]['snap'] <= t < TD + 0.5:                      # the receivers jostle in the end zone
-            for k, (base, col) in enumerate(((2420, GOLD), (2380, AWAY), (2470, AWAY))):
-                x = np.interp(t, [PLAYS[2]['snap'], 58], [2150 + 60 * k, base]) + 25 * np.sin(2 * np.pi * (0.8 + 0.3 * k)
+            for k, (base, col) in enumerate(((2393, GOLD), (2341, AWAY), (2458, AWAY))):
+                x = np.interp(t, [PLAYS[2]['snap'], 58], [2041 + 78 * k, base]) + 25 * np.sin(2 * np.pi * (0.8 + 0.3 * k)
                                                                                             * t + k)
                 if t >= T_TIP:
-                    x = np.interp(t, [T_TIP, TD], [x, 2445 if k == 0 else base + (30 if k == 2 else -30)])
+                    x = np.interp(t, [T_TIP, TD], [x, 2425 if k == 0 else base + (30 if k == 2 else -30)])
                 buf += dot(x, col, 0.95, 11)
         if T_THROW <= t <= TD:
             buf += ball(ball3[f], f, ball3, T_THROW)
             if T_TIP <= t < T_TIP + 0.4:                          # tipped!
-                buf += light(WHITE, 0.9 * np.exp(-(t - T_TIP) / 0.1) * np.exp(-((d - 2395) / 30) ** 2))
+                buf += light(WHITE, 0.9 * np.exp(-(t - T_TIP) / 0.1) * np.exp(-((d - 2360) / 30) ** 2))
 
         # ---- TOUCHDOWN ----
         u = t - TD
         if u >= 0:
-            ez = d > 2330
-            buf += light(WHITE, 1.0 * np.exp(-u / 0.25) * np.exp(-((d - 2445) / 40) ** 2))
+            ez = d > 2276
+            buf += light(WHITE, 1.0 * np.exp(-u / 0.25) * np.exp(-((d - 2425) / 40) ** 2))
             for th in TD_HITS:
                 a = t - th
                 if 0 <= a < 0.45:
@@ -399,7 +400,7 @@ def render(G, seed=SEED):
             for tc in CANNONS:
                 a = t - tc
                 if 0 <= a < 0.3:
-                    buf += light(WHITE, 0.9 * np.exp(-a / 0.08) * (np.exp(-((d - 892) / 30) ** 2) + np.exp(-((d - 2036) / 30) ** 2)))
+                    buf += light(WHITE, 0.9 * np.exp(-a / 0.08) * (np.exp(-((d - 890) / 30) ** 2) + np.exp(-((d - 1893) / 30) ** 2)))
             buf += sparks(fins, t, 1.4, 8)
             if t >= T_END:
                 a = t - T_END
@@ -521,7 +522,7 @@ def score(M, G):
         tt = np.arange(int(dur * SR)) / SR
         ph = 2 * np.pi * 233 * tt
         sig = sum(np.sign(np.sin(k * ph)) / k for k in (1, 2, 3)) * np.clip(tt / 0.01, 0, 1) * np.clip((dur - tt) / 0.05, 0, 1)
-        M.add('fx', np.vstack([sig, sig]) * 0.35, t, 1.0, pan_at(1486))
+        M.add('fx', np.vstack([sig, sig]) * 0.35, t, 1.0, pan_at(1468))
 
     # ---- the crowd: band-passed noise breathing with the excitement, and swells for the big moments ----
     N = int(D * SR)
@@ -538,10 +539,10 @@ def score(M, G):
     env = np.interp(tt, tt[::480], env)
     M.add('crowd', noise * babble * env, 0.0)
     for k, tg in enumerate(GROANS):                                                               # awww
-        M.add('crowd', whoosh(1.0, 1300 - 200 * k, 300, 0.9, seed=5 + k), tg, 0.8, pan_at(2200))
-    M.add('crowd', whoosh(1.6, 300, 1800, 0.9, seed=8), T_PILE - 0.3, 0.8, pan_at(1300))          # oooh
-    M.add('crowd', whoosh(2.5, 400, 2400, 1.0, seed=9), T_RECOVER - 0.2, 1.0, pan_at(1600))       # yeah!
-    M.add('crowd', whoosh(0.8, 500, 2500, 0.9, seed=10), T_TIP - 0.1, 0.8, pan_at(2400))          # gasp
+        M.add('crowd', whoosh(1.0, 1300 - 200 * k, 300, 0.9, seed=5 + k), tg, 0.8, pan_at(2106))
+    M.add('crowd', whoosh(1.6, 300, 1800, 0.9, seed=8), T_PILE - 0.3, 0.8, pan_at(PILE))          # oooh
+    M.add('crowd', whoosh(2.5, 400, 2400, 1.0, seed=9), T_RECOVER - 0.2, 1.0, pan_at(LOOSE))       # yeah!
+    M.add('crowd', whoosh(0.8, 500, 2500, 0.9, seed=10), T_TIP - 0.1, 0.8, pan_at(2367))          # gasp
 
     def bar_of(t, t0):
         return int((t - t0) // BAR)
@@ -611,7 +612,7 @@ def score(M, G):
 
     # ---- 0-8: pom-poms, then the teams take the field ----
     for k, tp in enumerate(POMS):
-        p = pan_at(690 if k % 2 == 0 else 2270)
+        p = pan_at(643 if k % 2 == 0 else 2202)
         M.add('drums', tenor.play(110), tp, 1.0, p)
         M.add('drums', bd.play(100), tp, 0.8, p)
         M.add('drums', crash_s.play(70), tp, 0.3, p)
@@ -632,9 +633,9 @@ def score(M, G):
     ref(BALL1[-1][0], 0.55)
     for k, (tg, m) in enumerate(zip(GROANS, ('Bb3', 'A3', 'Ab3'))):              # three sags, three trombones
         if k < 2:
-            M.add('melody', bone_l.play(n(m), 104, dur=0.8, release=0.15), tg, 1.0, pan_at(2200))
+            M.add('melody', bone_l.play(n(m), 104, dur=0.8, release=0.15), tg, 1.0, pan_at(2106))
         else:
-            M.add('melody', fall.play(n(m), 110), tg, 1.0, pan_at(2200))
+            M.add('melody', fall.play(n(m), 110), tg, 1.0, pan_at(2106))
         M.add('bass', tuba.play(n(m) - 24, 96), tg, 0.8)
     chant(CHANTS[0])
 
@@ -646,7 +647,7 @@ def score(M, G):
         M.add('perc', wood.play(115), tj, 1.0, pan_at(x))
         M.add('fx', slide(0.0, 0.18, 700, 1500, 0.2, 0.5), tj, 0.7, pan_at(x))
         M.add('perc', block.play(100), tj - 0.3, 0.5, pan_at(x + 40))           # the tackler's lunge, just behind
-    p = pan_at(1300)
+    p = pan_at(PILE)
     M.add('drums', bd_big.play(127), T_PILE, 1.0, p)
     M.add('drums', clash.play(120), T_PILE, 0.7, p)
     M.add('drums', timp.play(120, pitch=-3), T_PILE, 0.8, p)
@@ -659,10 +660,10 @@ def score(M, G):
         M.add('perc', wood.play(100), th, 0.6, pan_at(x))
         M.add('fx', slide(0.0, 0.12, 500, 1100, 0.14, 0.5), th, 0.45, pan_at(x))
         M.add('bass', tuba.play(n('F2') + (k % 2) * 7, 100), th, 0.8)
-    buzz(T_FUMBLE, T_RECOVER, 60, 112, pan_at(1450))
-    M.add('drums', clash.play(118), T_RECOVER, 0.7, pan_at(1600))                 # recovered: home team ball
+    buzz(T_FUMBLE, T_RECOVER, 60, 112, pan_at(1432))
+    M.add('drums', clash.play(118), T_RECOVER, 0.7, pan_at(LOOSE))                 # recovered: home team ball
     for m in ('Bb3', 'D4', 'F4', 'Bb4'):
-        M.add('melody', tpt_l.play(n(m), 115, dur=0.6, release=0.2), T_RECOVER, 0.6, pan_at(1600))
+        M.add('melody', tpt_l.play(n(m), 115, dur=0.6, release=0.2), T_RECOVER, 0.6, pan_at(LOOSE))
     M.add('bass', tuba.play(n('Bb1'), 120), T_RECOVER)
     ref(T_RECOVER + 0.3, 0.35, 2)
     chant(CHANTS[1], 1.1)
@@ -671,7 +672,7 @@ def score(M, G):
     ref(T_WARN, 0.4, 3)
     for k in range(10):                                                         # the clock builds
         M.add('bells', glock.play(n('F4') + [0, 2, 4, 5, 7, 9, 11, 12, 14, 16][k], 90), T_WARN + 0.1 * k, 0.7,
-              pan_at(1311 + 34 * k))
+              pan_at(1291 + 34 * k))
     for e in range(int((PLAYS[2]['set'] - T_WARN - 1.5) / (BEAT / 2))):         # suspense: low tuba eighths
         t = T_WARN + 1.5 + e * BEAT / 2
         M.add('bass', tuba.play(n('F1') + (7 if e % 2 else 0), 80 + e), t, 0.8)
@@ -681,7 +682,7 @@ def score(M, G):
     climb = ['F2', 'Gb2', 'G2', 'Ab2', 'A2', 'Bb2', 'B2', 'C3', 'Db3', 'D3']
     for e, tk in enumerate(TICKS):                                              # the clock ticks every beat
         urgent = e >= 12
-        M.add('perc', block.play(105 + (15 if urgent else 0), pitch=2 * (e >= 16)), tk, 1.0 if urgent else 0.8, pan_at(1486))
+        M.add('perc', block.play(105 + (15 if urgent else 0), pitch=2 * (e >= 16)), tk, 1.0 if urgent else 0.8, pan_at(1468))
         for h in range(2):                                                      # the chase: tuba eighths, climbing
             t = tk + h * BEAT / 2
             r = n(climb[min(len(climb) - 1, e // 2)])
@@ -705,8 +706,8 @@ def score(M, G):
 
     # ---- 54: zero; the Hail Mary; the hush at the top; the tip; touchdown ----
     buzzer(T_THROW)
-    M.add('perc', rim.play(124), T_THROW, 0.9, pan_at(80))
-    M.add('drums', bd_big.play(120), T_THROW, 1.0, pan_at(80))
+    M.add('perc', rim.play(124), T_THROW, 0.9, pan_at(64))
+    M.add('drums', bd_big.play(120), T_THROW, 1.0, pan_at(64))
     flight(BALL3, 0.1, T_THROW, TD, 420, 1.4, quiet=(T_HANG, T_DROP))
     r = troll.play(110, dur=T_HANG - T_THROW)
     M.add('drums', r * np.linspace(0.4, 1, r.shape[1]), T_THROW, 0.8)
@@ -716,18 +717,18 @@ def score(M, G):
             M.add('band', tpt_l.play(mm, 90 + 8 * k, dur=1.3, release=0.1), tk, 0.5, pan_at(80 + 450 * k))
         M.add('bass', tuba.play(n(m) - 12, 100 + 5 * k), tk, 1.0)
     for mm in (n('Bb3'), n('D4'), n('F4')):                                      # the hush: one high held chord
-        M.add('band', horn.play(mm, 55, dur=T_DROP - T_HANG, release=0.2), T_HANG, 0.5, pan_at(1486))
-    M.add('bells', glock.play(n('F5'), 60), T_HANG + 0.5, 0.4, pan_at(1500))
+        M.add('band', horn.play(mm, 55, dur=T_DROP - T_HANG, release=0.2), T_HANG, 0.5, pan_at(1468))
+    M.add('bells', glock.play(n('F5'), 60), T_HANG + 0.5, 0.4, pan_at(1484))
     r = troll.play(110, dur=TD - T_DROP)
     M.add('drums', r * np.linspace(0.15, 1, r.shape[1]) ** 2, T_DROP, 0.9)
     r = roll.play(100, dur=TD - T_DROP)
     M.add('drums', r * np.linspace(0.1, 1, r.shape[1]) ** 2, T_DROP, 0.6)
     for k, m in enumerate(('F2', 'G2', 'A2', 'C3')):                             # tuba steps down with it
         M.add('bass', tuba.play(n(m), 105 + 5 * k), T_DROP + k * BEAT * 2, 1.0)
-    M.add('perc', xylo.play(n('C6'), 120), T_TIP, 1.0, pan_at(2395))            # boink
-    M.add('fx', slide(0.0, 0.25, 800, 1600, 0.3, 0.5), T_TIP, 0.8, pan_at(2395))
+    M.add('perc', xylo.play(n('C6'), 120), T_TIP, 1.0, pan_at(2360))            # boink
+    M.add('fx', slide(0.0, 0.25, 800, 1600, 0.3, 0.5), T_TIP, 0.8, pan_at(2360))
 
-    pz = pan_at(2445)
+    pz = pan_at(2425)
     M.add('drums', bd_big.play(127), TD, 1.0, pz)
     M.add('drums', clash.play(127), TD, 0.8, pz)
     M.add('drums', timp.play(127), TD, 0.8, pz)
@@ -768,7 +769,7 @@ def score(M, G):
         sw = whoosh(L / WAVE_SPEED + 0.5, 300, 1600, 1.0, seed=20 + j)
         M.add('crowd', moving(sw, w0, tw, [pan_at(x) for x in dw]), w0, 1.4)
     for k, tc in enumerate(CANNONS):                                            # confetti cannons on the downbeats
-        for p in (892, 2036):
+        for p in (890, 1893):
             M.add('drums', bd_big.play(118), tc, 0.6, pan_at(p))
             M.add('perc', slap.play(110), tc, 0.5, pan_at(p))
         M.add('drums', crash_s.play(110), tc, 0.5)

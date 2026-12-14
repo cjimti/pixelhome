@@ -26,8 +26,8 @@ FLUFF = lin('#ffe25a')
 FLUFF_TIP = lin('#fff3b0')
 BEAK = lin('#ff8a2a')
 
-TAPS = [(11.0, 1485), (14.5, 1395), (17.0, 690), (19.5, 2230), (22.0, 1880), (24.5, 260), (26.5, 1080),
-        (28.5, 2440), (30.0, 470)]
+TAPS = [(11.0, 1468), (14.5, 1376), (17.0, 641), (19.5, 2145), (22.0, 1791), (24.5, 209), (26.5, 1069),
+        (28.5, 2419), (30.0, 378)]
 BREAK = 39.0
 
 
@@ -102,13 +102,13 @@ def render(G, seed=23):
         knock = sum(np.exp(-((t - k) / 0.07) ** 2) * (0.6 + 0.08 * i) for i, k in enumerate(thumps))
         rock = sum(np.exp(-(t - k) / 1.2) * np.sin(2 * np.pi * (t - k) / 1.1) for k in thumps if t > k)
         rock += 0.6 * sum(np.exp(-(t - k) / 1.0) * np.sin(2 * np.pi * (t - k) / 1.0) for k, _ in TAPS[:4] if t > k)
-        tilt = 1 + 0.16 * rock * x / 620
+        tilt = 1 + 0.16 * rock * x / np.abs(x).max()
 
         if t < BREAK + 2.2:
             shellI = 0.34 * fade_in * tilt
             shell = light(SHELL, shellI) + light(SPECK, 0.26 * fade_in * sp1) + light(SPECK2, 0.24 * fade_in * sp2)
             buf += shell
-            buf += light(GLOW, 0.5 * knock * np.exp(-(np.abs(pdp - 1485) / 160) ** 2))
+            buf += light(GLOW, 0.5 * knock * np.exp(-(np.abs(pdp - 1468) / 160) ** 2))
 
             # cracks: light leaks through a jagged, widening set of pixels
             age = t - reach
@@ -165,7 +165,7 @@ def render(G, seed=23):
                 for p in peeps:
                     a = t - p
                     if 0 < a < 1.0:
-                        ring = np.exp(-((np.abs(pdp - 1485) - 190 - 600 * a) / 25) ** 2) * (1 - a)
+                        ring = np.exp(-((np.abs(pdp - 1468) - 190 - 600 * a) / 25) ** 2) * (1 - a)
                         buf += light(FLUFF_TIP, 0.35 * ring * ch)
                 # half shell with a glowing broken rim at the front
                 hs = keys(t, [(55, 1), (58, 0)])

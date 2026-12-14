@@ -74,8 +74,6 @@ GOLD = hexc('#ffc83c')              # Judas
 CORE = hexc('#fff4d0')
 
 STEP = 21.0                         # between ranks: as in Disdainful of Danger (JM06)
-SHIFT0 = 412.0                      # where JM06 left the column (its SHIFT)
-SHIFT1 = 1162.0                     # the column at the end of the charge: Porch Right and the corner of Right
 BLOCKS = 8                          # the purple on Right, in blocks
 
 
@@ -91,11 +89,19 @@ def ranks(G):
     return pos, (np.arange(len(pos)) % 2 == 1)
 
 
-def charge(t):
+def shifts(G):
+    """How far the column has moved from Left where JM06 left it (its shift()), and at the end of the charge: up Porch
+    Right with its head just round the corner of Right."""
+    head = span(G, 'Left')[1] - 8
+    return (span(G, 'Porch Left')[1] - 13) - head, (span(G, 'Right')[0] + 10) - head
+
+
+def charge(G, t):
     """How far the column has moved: JM06's end, then a stride on every bar of the ritornello."""
     u = min(max(t / (4 * 4 * BEAT), 0.0), 1.0) * 4
     k = min(np.floor(u), 3)
-    return SHIFT0 + (SHIFT1 - SHIFT0) * (k + smoothstep(0.0, 0.8, u - k)) / 4
+    s0, s1 = shifts(G)
+    return s0 + (s1 - s0) * (k + smoothstep(0.0, 0.8, u - k)) / 4
 
 
 def blocks(G):
@@ -120,7 +126,7 @@ def judas(G, t):
     field for the last bars."""
     c, h = blocks(G)
     r0, r1 = span(G, 'Right')
-    head = span(G, 'Left')[1] - 8 + charge(t)                  # where JM06 left him, at the column's head
+    head = span(G, 'Left')[1] - 8 + charge(G, t)                  # where JM06 left him, at the column's head
     if t < T_CHORUS:
         return head
     j = max(head, front(G, t) - 12)
@@ -149,7 +155,7 @@ def render(G, seed=7):
         idols += smoothstep(14, 9, np.abs(d - c))
     idols = np.minimum(idols, 1) * frontseg
     base, white = ranks(G)
-    grid = np.arange(base[0] + SHIFT1, r1 - 4, STEP)           # the ranks on the field, continuing the column
+    grid = np.arange(base[0] + shifts(G)[1], r1 - 4, STEP)      # the ranks on the field, continuing the column
     gwhite = (np.arange(len(grid)) % 2 == 1)
     c, h = blocks(G)
     pieces = rng.uniform(0.6, 1.4, (BLOCKS, 5))
@@ -193,7 +199,7 @@ def render(G, seed=7):
         # the Temple: grey idols over the lights' glow
         fr += light(STONE, 0.5 * idols) + glow.frame(t, 0.55)
         # the column: JM06's ranks charging round the porch (out of sight as they pass the Temple), then the field
-        off = charge(t)
+        off = charge(G, t)
         pos = base + off
         vis = np.where(pos < p1, smoothstep(p1 - 4, p1 - 30, pos), smoothstep(q0 + 4, q0 + 30, pos))
         lvl = 0.48 * vis
@@ -219,7 +225,7 @@ def render(G, seed=7):
                 for k, th in enumerate(HAMMER):
                     a = t - th
                     if 0 <= a < 0.3:
-                        p = 0.3 * np.exp(-a / 0.1) * (white if k % 2 else ~white)
+                        p = 0.3 * np.exp(-a / 0.1) * vis * (white if k % 2 else ~white)
                         fr += light(WHITE, (p * white) @ shape) + light(BLUE, 1.25 * (p * ~white) @ shape)
         # Judas
         j = judas(G, t)

@@ -19,7 +19,8 @@ WARM = hexc('#ffc27a')
 FLOOR_COLOR = hexc('#a02008')
 FLOOR = 0.1
 LOOP = 150.0
-CHEST = 1486.0
+CHEST = 1468.0
+WHISTLE = (1893.0, 664.0)            # the whistle: from the porch end of Right, and how far it runs (off the free end)
 
 
 def _schedule(rng, Dt):
@@ -51,8 +52,8 @@ def render(G, seed=29):
     pdp = G.pd[G.path]
     n = G.N
     dist = np.abs(pdp - CHEST)
-    PF = (pdp > 1312) & (pdp < 1660)
-    RW = pdp > 2036
+    PF = G.seg_of[G.path] == 'Porch Front'
+    RW = G.seg_of[G.path] == 'Right'
 
     def draw(Dt):
         out = np.zeros((nframes(Dt), n, 3), np.float32)
@@ -80,14 +81,14 @@ def render(G, seed=29):
             # the breath after a snore whistles out along the Right wing
             if i > 0 and breaths[i - 1][2] and 0.42 < ph < 0.9:
                 u = (ph - 0.42) / 0.48
-                x = 2036 + u * 520
+                x = WHISTLE[0] + u * WHISTLE[1]
                 buf += light(WARM, 0.2 * np.sin(np.pi * u) * np.exp(-((pdp - x) / 18) ** 2) * RW)
             # Z's float off the porch, up the Side, smaller and dimmer as they rise
             for tz in zz:
                 for j in range(3):
                     u = t - tz - 1.6 * j
                     if 0 < u < 16:
-                        x = 1300 - 85 * u                   # porch -> Porch Left -> Left -> up the Side
+                        x = 1281 - 85 * u                   # porch -> Porch Left -> Left -> up the Side
                         size = 14 * (1 - 0.6 * u / 16) * (1 - 0.15 * j)
                         a = 0.3 * smoothstep(0, 1.5, u) * (1 - smoothstep(10, 16, u)) * (1 - 0.15 * j)
                         buf += light(WARM, a * np.exp(-((pdp - x) / size) ** 2))
@@ -223,7 +224,7 @@ def score(M, G):
 
     # ---- the snores: a low bassoon, purring at the rattle's rate on the porch ----
     bassoon = M.sampler('Woodwinds/Bassoon/sus/*_v1_*.wav', tune=-12)
-    porch = float(pan_pd(1486))
+    porch = float(pan_pd(CHEST))
     for k, (t0, p, snore) in enumerate(breaths):
         if not snore or t0 > LOOP + LOOP_FADE:
             continue
@@ -236,7 +237,7 @@ def score(M, G):
         L = a.shape[0]
         tt = on + np.arange(L) / SR
         s = smoothstep(on, t0 + 0.38 * p, tt) * (1 - smoothstep(t0 + 0.4 * p, off + 0.3, tt))
-        rattle = 0.4 + 0.6 * (0.5 + 0.5 * np.sin(2 * np.pi * 2.2 * tt + 1486 * 0.03))
+        rattle = 0.4 + 0.6 * (0.5 + 0.5 * np.sin(2 * np.pi * 2.2 * tt + CHEST * 0.03))
         pos = np.cumsum(2 ** ((-35 * smoothstep(on, off, tt)) / 1200))   # sags a little, comic
         pos = pos[pos < L - 1]
         a = np.interp(pos, np.arange(L), a) * (s * rattle)[:len(pos)] * wgt
@@ -256,7 +257,7 @@ def score(M, G):
         sig = slide(0.0, dur, 440 * 2 ** ((top - 69) / 12), 440 * 2 ** ((top - 5 - 69) / 12), dur, amp=0.25, shape=0.8)[0]
         u = np.arange(len(sig)) / len(sig)
         sig = soft((sig * np.sin(np.pi * u) ** 2 * wgt).astype(np.float32)[None, :], SR)[0]
-        put('whistle', panned(sig, pan_pd(2036 + u * 520)), on)
+        put('whistle', panned(sig, pan_pd(WHISTLE[0] + u * WHISTLE[1])), on)
 
     # ---- the Z's: three tiny rising glockenspiel notes as they float off up the Side ----
     glock = M.sampler('Percussion/Glock/*.wav')
@@ -273,7 +274,7 @@ def score(M, G):
                 continue
             a = glock.play(m, int(rng.integers(34, 44)), dur=2.5, release=1.2)
             a = tiny(a.astype(np.float32), SR).mean(0) * wgt * (1 - 0.15 * j)
-            put('zz', panned(a, pan_pd(1300 - 85 * 0.7)), t)
+            put('zz', panned(a, pan_pd(1281 - 85 * 0.7)), t)
 
 
 def _shown(T):

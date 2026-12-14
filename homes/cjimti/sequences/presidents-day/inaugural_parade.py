@@ -30,7 +30,9 @@ def render(G, seed=26):
     z = G.pos[G.path, 2]
     s_end = s[-1]
     s_stand = 0.5 * (s[G.first('Porch Front')] + s[G.last('Porch Front')])
-    street = smoothstep(-260, -170, z)            # the street-facing runs: where the crowd stands
+    # the street-facing runs, where the crowd stands: each wing, and the first few feet back along the run beside it
+    zw = [float(G.pos[G.seg[w], 2].mean()) for w in ('Left', 'Right')]
+    street = smoothstep(-112, -22, z - np.where(s < s_stand, *zw))
     shim = Flicker(rng, G.N, 0.2, 1.0)
     V = 78.0
     BEAT = 2.0                                    # steps per second

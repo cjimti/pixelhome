@@ -31,12 +31,12 @@ def render(G, seed=27):
     side = G.pd[G.seg['Side']]
     pf = G.pd[G.seg['Porch Front']]
     M = 0.5 * (pf.min() + pf.max())
-    SOCK = 2250.0
+    SOCK = 2171.0
 
     mess = np.zeros(n)
     mess_col = np.array([hexc(c) for c in ('#ff3a6a', '#ffa020', '#60ff40', '#8050ff', '#ff6a20', '#40d0ff')])[rng.integers(0, 6, n)]
     mess_tw = rng.uniform(0.6, 1.0, n)
-    kids = np.array([300.0, 2200.0])
+    kids = np.array([241.0, 2106.0])
     kv = np.array([95.0, -110.0])
     m = M
     mv = 0.0

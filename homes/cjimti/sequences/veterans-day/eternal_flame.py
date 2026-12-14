@@ -67,7 +67,7 @@ def render(G, seed=23):
             I = 0.44 * np.clip(heat, 0, 1.05) ** 0.8
             fr[pf] = perc(I)[:, None] * blackbody(T)
             # the roof lit by the flame alone, inverse-square in 3-D distance from the flame
-            src = np.array([xc + lean, 175.0, -569.0])
+            src = np.array([xc + lean, 175.0, P[pf, 2].mean()])
             d = np.linalg.norm(P - src, axis=1)
             fall = pw / (1 + (d / 190) ** 2)
             lit = 0.32 * fall * (1 + 0.04 * grain(t))

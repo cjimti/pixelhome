@@ -93,7 +93,7 @@ def render(G, seed=30):
         # 3. the giant bubble swallows the house
         TP = 57.0
         if 41 < t < TP + 2.5:
-            R = keys(t, [(41, 0), (51, 700), (TP, 700)])
+            R = keys(t, [(41, 0), (51, 810), (TP, 810)])
             wob = 0.035 * smoothstep(50, 52, t)
             d = np.linalg.norm(P - HC, axis=1)
             phi = np.arctan2(P[:, 2] - HC[2], P[:, 0] - HC[0])

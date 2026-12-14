@@ -77,15 +77,15 @@ def render(G, seed=22):
     def blob(c, w):
         return np.exp(-((pdp - c) / w) ** 2)
 
-    mama_stops = [(476, 2.6, 'look'), (870, 2.0, 'egg'), (1150, 1.6, 'egg'), (1485, 2.6, 'binky'),
-                  (2028, 2.4, 'look'), (2300, 1.8, 'egg')]
+    mama_stops = [(383, 2.6, 'look'), (862, 2.0, 'egg'), (1136, 1.6, 'egg'), (1468, 2.6, 'binky'),
+                  (1888, 2.4, 'look'), (2237, 1.8, 'egg')]
     mama = plan(1.5, -40.0, mama_stops, END, 52.0, 0.42, 0.1, 1.0)
 
     egg_spots = []                                         # (s, time laid, colours)
     for g in mama:
         if g['kind'] == 'egg':
             egg_spots.append([g['s0'] - 42, g['t0'] + 0.6 * (g['t1'] - g['t0']), EGG_COLS[len(egg_spots)], None])
-    egg_spots.append([1485 + 46, None, EGG_COLS[3], None])  # the binky shakes one loose
+    egg_spots.append([1468 + 46, None, EGG_COLS[3], None])  # the binky shakes one loose
     for g in mama:
         if g['kind'] == 'binky':
             egg_spots[-1][1] = g['t1'] - 0.2
@@ -95,7 +95,7 @@ def render(G, seed=22):
     for b, t0 in enumerate((35.0, 36.1, 37.4)):
         stops = sorted((egg_spots[j][0] + 8, 0.8, f'grab{j}') for j in range(4) if owner[j] == b)
         if b == 2:
-            stops = sorted(stops + [(1440, 2.2, 'look')])
+            stops = sorted(stops + [(1422, 2.2, 'look')])
         babies.append(plan(t0, -30.0, stops, END + 20, 40.0, 0.24, 0.04, 0.8))
     for b, segs in enumerate(babies):
         for g in segs:

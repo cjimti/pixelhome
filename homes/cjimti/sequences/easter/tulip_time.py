@@ -55,7 +55,7 @@ def render(G, seed=25):
         a, b = pdp[idx.min()], pdp[idx.max()]
         for c in np.arange(a + 22, b - 15, 44.0):
             zc = np.interp(c, pdp, pp[:, 2])
-            depth = (-150 - zc) / 490
+            depth = (-150 - zc) / 400
             if name == 'Porch Front':
                 depth = 1.0 + abs(c - (a + b) / 2) / 400
             white = rng.random() < 0.35

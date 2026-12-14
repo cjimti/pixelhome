@@ -201,7 +201,7 @@ def render(G, seed=15):
     arrive = start + np.abs(H - src) / speed
     gold = rng.random(ns) < 0.6
     stay = rng.random(ns) < 0.35
-    home = np.clip(H + rng.normal(0, 330, ns), 520, L - 60)
+    home = np.clip(H + rng.normal(0, 330, ns), at(G, 'Left', 0.06), L - 60)
     flee_to = np.where(home < at(G, 'Porch Front', 0.5), -80.0, L + 80)
     jig = rng.uniform(0, 2 * np.pi, ns)
 

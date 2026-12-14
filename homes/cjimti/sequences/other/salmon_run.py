@@ -64,7 +64,7 @@ def render(G, seed=22):
 
     fish = []
     n_big = 11
-    targets = np.linspace(60, 430, n_big + 1)
+    targets = np.linspace(48, 346, n_big + 1)
     order = rng.permutation(n_big)
     for i in range(n_big):
         fails = {}
@@ -208,7 +208,7 @@ def render(G, seed=22):
         fr += light(FOAM, spr)
 
         # -- the headwaters: gravel beds warm, eggs glow, they outlast the fish
-        side = smoothstep(500, 470, d)
+        side = smoothstep(404, 380, d)
         fr += light(GRAVEL, side * 0.12 * smoothstep(55, 62, t))
         fr += light(EGG, eggs * 0.5 * (0.85 + 0.15 * egg_tw(t)))
         fr *= master

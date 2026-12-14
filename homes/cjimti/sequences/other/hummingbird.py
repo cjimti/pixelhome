@@ -45,7 +45,7 @@ def render(G, seed=31):
     def tx(s):
         return np.interp(s, pdp, tang[:, 0])
 
-    flower_s = np.array([150, 420, 640, 960, 1200, 1485, 1780, 2150, 2400], float)
+    flower_s = np.array([121, 338, 579, 954, 1185, 1468, 1725, 2041, 2367], float)
     flower_c = np.array([FLOWERS[i % 3] for i in range(len(flower_s))])
     flower_open = np.array([5.5, 4.8, 4.2, 3.6, 3.0, 2.4, 3.3, 3.9, 4.5])
     nectar = np.ones(len(flower_s))
@@ -56,11 +56,11 @@ def render(G, seed=31):
 
     # hero schedule: (time, target, facing)  facing 0 = face the way it flies
     H = [(0.0, 2620, 0)]
-    H += [(8.0, *at(8)), (10.8, 2432, -1), (11.4, *at(7)), (14.2, *at(6)), (17.2, *at(5)), (20.4, *at(4)),
-          (23.4, *at(3)), (25.8, 990, -1), (26.4, *at(2)), (29.2, *at(1)), (32.0, *at(0)),
-          (34.4, 185, -1), (36.9, -140, 0), (38.6, 40, -1), (40.0, 640, 0), (41.6, 1210, 0),
-          (56.3, *at(5)), (61.0, 1520, -1), (61.6, 2640, 0)]
-    R = [(0.0, -150, 0), (33.6, 112, 1), (35.2, 128, 1), (35.9, 105, 1), (36.7, -200, 0)]
+    H += [(8.0, *at(8)), (10.8, flower_s[8] + 32, -1), (11.4, *at(7)), (14.2, *at(6)), (17.2, *at(5)), (20.4, *at(4)),
+          (23.4, *at(3)), (25.8, flower_s[3] + 30, -1), (26.4, *at(2)), (29.2, *at(1)), (32.0, *at(0)),
+          (34.4, flower_s[0] + 35, -1), (36.9, -140, 0), (38.6, 40, -1), (40.0, flower_s[2], 0), (41.6, flower_s[4] + 10, 0),
+          (56.3, *at(5)), (61.0, flower_s[5] + 35, -1), (61.6, 2640, 0)]
+    R = [(0.0, -150, 0), (33.6, flower_s[0] - 38, 1), (35.2, flower_s[0] - 22, 1), (35.9, flower_s[0] - 45, 1), (36.7, -200, 0)]
     DIVE0, DIVE1 = 43.5, 55.5
     centre = G.pd[G.seg['Porch Front']].mean()
 
@@ -128,7 +128,7 @@ def render(G, seed=31):
             amps = [(0.0, 0.0), (1.0, 800.0), (5.0, 650.0), (8.5, 480.0), (11.0, 250.0), (12.0, 0.0)]
             A = float(np.interp(u, [p[0] for p in amps], [p[1] for p in amps]))
             ph = 2 * np.pi * u / 4.0
-            s_new = centre - A * np.cos(ph) * smoothstep(0, 1.0, u) + (1 - smoothstep(0, 1.0, u)) * (1210 - centre)
+            s_new = centre - A * np.cos(ph) * smoothstep(0, 1.0, u) + (1 - smoothstep(0, 1.0, u)) * (flower_s[4] + 10 - centre)
             hero.v = (s_new - hero.s) / DT
             hero.s = s_new
             if abs(np.sin(ph)) > 0.999 and A > 300 and (not chirps or t - chirps[-1] > 1.0):

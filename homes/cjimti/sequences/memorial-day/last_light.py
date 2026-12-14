@@ -26,8 +26,8 @@ def render(G, seed=10):
     rng = np.random.default_rng(seed)
     P = G.pos
     x, z = P[:, 0], P[:, 2]
-    u = np.clip((-146 - z) / (637 - 146), 0, 1)                # 0 near the street, 1 far
-    sun = np.exp(-(((x + 720) / 900) ** 2 + ((z + 820) / 520) ** 2))
+    u = np.clip((-146 - z) / (550 - 146), 0, 1)                # 0 near the street, 1 far
+    sun = np.exp(-(((x + 819) / 900) ** 2 + ((z + 733) / 520) ** 2))
     # clouds: a few long sinusoids in x that drift exactly one period per loop
     nc = [2, 3, 5, 7]
     ca = rng.uniform(0.5, 1.0, 4)

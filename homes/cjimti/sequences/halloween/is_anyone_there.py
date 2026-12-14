@@ -36,10 +36,10 @@ def B(k):
 
 D = B(110)                                   # 82.5 s
 
-# ---- the table: porch notch (Porch Left 896-1309, Porch Front 1314-1658, Porch Right 1662-2030) ----
-DOOR = 1486.0                                # the middle of Porch Front
-PL_BACK, PR_BACK = 1309.0, 1662.0            # the two back corners of the porch
-CANDLES = np.array([1000.0, 1110.0, 1220.0, 1360.0, 1440.0, 1530.0, 1610.0, 1750.0, 1860.0, 1960.0])
+# ---- the table: porch notch (Porch Left 892-1290, Porch Front 1293-1644, Porch Right 1648-1889) ----
+DOOR = 1468.5                                # the middle of Porch Front
+PL_BACK, PR_BACK = 1289.0, 1648.0            # the two back corners of the porch
+CANDLES = np.array([992.0, 1098.0, 1204.0, 1341.0, 1422.0, 1514.0, 1596.0, 1705.0, 1777.0, 1843.0])
 LIGHT_ORDER = [4, 5, 3, 6, 2, 7, 1, 8, 0, 9]  # outward from the door, alternating sides
 T_MATCH = B(2)
 T_LIT = {k: B(3 + i) for i, k in enumerate(LIGHT_ORDER)}
@@ -59,15 +59,15 @@ ANSWERS = [(20, BACK_END, 0.75),                                   # from the ba
            (30, RIGHT_END, 0.8), (30.5, RIGHT_END, 0.8),           # from the far end
            (38, DOOR, 1.0),                                        # right at the door
            (47, BACK_END, 0.85), (47.5, RIGHT_END, 0.85)]          # from both ends
-RUN = [(48 + 0.5 * i, float(np.interp(i // 2, [0, 5], [60, 905])) if i % 2 == 0 else
-        float(np.interp(i // 2, [0, 5], [2460, 2025])), 0.55 + 0.04 * i) for i in range(12)]
+RUN = [(48 + 0.5 * i, float(np.interp(i // 2, [0, 5], [60, 902])) if i % 2 == 0 else
+        float(np.interp(i // 2, [0, 5], [2460, 1886])), 0.55 + 0.04 * i) for i in range(12)]
 KNOCKS = ANSWERS + RUN
 # drafts: (beat, start distance, direction, strength); the last two meet at the table
 SPEED_DRAFT, LEN_DRAFT = 700.0, 320.0
 GUSTS = [(54, 0.0, 1, 0.7), (57, 0.0, 1, 0.85), (60, 2512.0, -1, 0.9), (63, 0.0, 1, 1.0), (63, 2512.0, -1, 1.0)]
 # the eyes: appear at the door, dart to six places and stare, then settle on the table
 T_EYES, GLIDE = 66, 1.5
-STOPS = [(69, 2330.0, 'E5'), (71, 1150.0, 'D5'), (73, 300.0, 'C5'), (75, 1800.0, 'A4'), (77, 700.0, 'F4'),
+STOPS = [(69, 2276.0, 'E5'), (71, 1137.0, 'D5'), (73, 241.0, 'C5'), (75, 1738.0, 'A4'), (77, 653.0, 'F4'),
          (79, 2470.0, 'D4'), (81, DOOR, None)]
 T_LIFT, T_SLAM = 81, 93                      # the table rattles, then the door slams
 WAVE = 1400.0                                # slam shockwave speed
@@ -114,7 +114,7 @@ def render(G, seed=7):
     pdp = G.pd[G.path]
     L = G.length
     NC = len(CANDLES)
-    porch = ((pdp > 893) & (pdp < 2033)).astype(float)
+    porch = ((pdp > 890) & (pdp < 1891)).astype(float)
     wing = 1 - porch
     fl_slow = Flicker(rng, NC, 1.2, 4.0)
     fl_fast = Flicker(rng, NC, 6.0, 13.0)
@@ -217,8 +217,8 @@ def render(G, seed=7):
                 continue
             r = 640 * (t - ts)
             k = np.exp(-(t - ts) * 1.3) * smoothstep(0, 0.06, t - ts)
-            vo += 0.5 * k * np.exp(-(((896 - pdp) - r) / 70) ** 2) * (pdp < 896)
-            vo += 0.5 * k * np.exp(-(((pdp - 2030) - r) / 70) ** 2) * (pdp > 2030)
+            vo += 0.5 * k * np.exp(-(((892 - pdp) - r) / 70) ** 2) * (pdp < 892)
+            vo += 0.5 * k * np.exp(-(((pdp - 1889) - r) / 70) ** 2) * (pdp > 1889)
             vo += 0.12 * k * porch
         buf += light(VOICE, np.clip(vo, 0, 0.5))
 

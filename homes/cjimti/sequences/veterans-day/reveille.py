@@ -30,7 +30,7 @@ def render(G, seed=28):
     out = np.zeros((nframes(D), G.N, 3))
     P = G.pos
     pf = G.seg['Porch Front']
-    bugler = np.array([P[pf, 0].mean(), 150.0, -569.0])
+    bugler = np.array([P[pf, 0].mean(), 150.0, P[pf, 2].mean()])
     dist = np.linalg.norm(P - bugler, axis=1)
     hush = Flicker(rng, G.N, 0.05, 0.25)
     # drifting cloud shadows: a smooth random field over the ground plane, sliding across the house
@@ -43,8 +43,8 @@ def render(G, seed=28):
         t += d * eighth
     t_call = t
 
-    # depth: 0 at the front of the wings, 1 at the very back of Side
-    depth = np.clip((-P[:, 2] - 146) / 491, 0, 1)
+    # depth: 0 at the front of the wings, 1 at the back of the house
+    depth = (P[:, 2].max() - P[:, 2]) / np.ptp(P[:, 2])
     ext = np.array([0.25, 0.75, 1.9])            # extinction per air mass, red < green < blue
     sunc = np.array([1.0, 0.82, 0.62])           # sun colour above the air
 

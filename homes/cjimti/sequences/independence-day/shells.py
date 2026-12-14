@@ -241,8 +241,8 @@ def render(G, seed=21):
     add('willow', 56.5, (-600, 1000, -250), [GOLD], 0.85, (-900, 0, 900))
     add('willow', 56.5, (650, 1000, -250), [GOLD], 0.85, (950, 0, 900))
     add('cross', 59.0, (cx, 900, -380), [RED, WHITE], 0.8, (cx, 0, 900))
-    add('peony', 50.0, (-400, 650, -160), [RED], 0.4, (-400, 0, 900))                  # low mines that rain on a wing
-    add('peony', 51.6, (430, 650, -190), [BLUE, WHITE], 0.4, (430, 0, 900))
+    add('peony', 50.0, (-448, 650, -160), [RED], 0.4, (-448, 0, 900))                  # low mines that rain on a wing
+    add('peony', 51.6, (467, 650, -303), [BLUE, WHITE], 0.4, (467, 0, 900))
     # Act 3: the grand finale, gathering pace
     t, rate = 62.0, 1.1
     kinds = ['peony', 'chrys', 'crackle', 'peony', 'ring', 'cross', 'palm', 'chrys', 'peony']
@@ -258,7 +258,7 @@ def render(G, seed=21):
             x, z = rng.uniform(-500, 500), rng.uniform(-500, -250)
         size = rng.uniform(0.55, 0.9)
         if kind in ('peony', 'chrys', 'crackle') and rng.random() < 0.35:      # low breaks right over the roof
-            x, y, z, size = rng.uniform(-650, 650), rng.uniform(450, 800), rng.uniform(-600, -150), 0.42
+            x, y, z, size = rng.uniform(-740, 820), rng.uniform(450, 800), rng.uniform(-600, -150), 0.42
         add(kind, t, (x, y, z), pal[i % len(pal)], size, (x * 0.9, 0, 900))
         i += 1
         t += rate * rng.uniform(0.6, 1.2)

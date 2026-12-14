@@ -108,9 +108,10 @@ def _plan(G):
     corner = lambda i: float(0.5 * (pdp[i] + pdp[i + 1]))
     C1, C2, C5 = (corner(G.corners[k]) for k in (0, 1, 4))  # front-left corner, foot of the bridge, far bank
     HK = C2 - 30                                            # where the Horseman pulls up
+    W1, W2 = 0.52 * C1, C1 + 0.75 * (C2 - C1)               # where Ichabod stops: halfway up Side, then well along Left
     H = [(TH, TR1, -70.0, C1 - 14, 0.0, 0.35), (TG2, TK, C1 - 14, HK, 0.2, 0.3), (TG3, TG3 + 3.6, HK, -90.0, 0.15, 0.0)]
-    I = [(TI0, TF + 0.3, -20.0, 255.0, 0.05, 0.12), (TW, TH + 1.2, 255.0, 790.0, 0.25, 0.1),
-         (TR1 + 0.8, TA, 790.0, C5 + 50, 0.08, 0.15), (TU + 2.4, TS, C5 + 50, C5 + 115, 0.3, 0.0),
+    I = [(TI0, TF + 0.3, -20.0, W1, 0.05, 0.12), (TW, TH + 1.2, W1, W2, 0.25, 0.1),
+         (TR1 + 0.8, TA, W2, C5 + 50, 0.08, 0.15), (TU + 2.4, TS, C5 + 50, C5 + 115, 0.3, 0.0),
          (TP, TP + 2.4, L + 25, L - 150, 0.0, 0.3), (TE, TE + 1.0, L - 150, L + 60, 0.25, 0.0)]
     gaits = [0.3, 0.3, None, 0.2, 0.4, 0.1]                # walk, walk, canter, trot, creep, scurry
     hx = lambda t: _track(t, H)

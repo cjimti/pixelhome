@@ -73,7 +73,7 @@ def render(G, seed=26):
                 u = t - tb
                 if 0 < u < 3.0:
                     env = np.sin(np.pi * u / 3.0) ** 2 * (0.6 + 0.4 * np.sin(2 * np.pi * 0.6 * u))
-                    grad = smoothstep(-700, 700, side * P[:, 0])
+                    grad = smoothstep(-780, 780, side * P[:, 0])
                     fr += light(HEAT, 0.2 * env * grad)
             out[f] = fr
         return out

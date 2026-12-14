@@ -21,11 +21,11 @@ WINE = hexc('#a00008')
 BLUSH = hexc('#ff5a50')
 LASER = hexc('#ff0a20')
 
-CUPID = np.array([629.0, 150.0, -191.0])
+CUPID = np.array([778.0, 150.0, -303.0])            # the free end of Right
 SHOTS = [  # release time, end point, flight seconds, arc height
-    (7.0, np.array([-1150.0, 150.0, -168.0]), 2.0, 12.0),
-    (17.0, np.array([-196.0, 150.0, -405.0]), 1.15, 55.0),
-    (30.0, np.array([-22.0, 150.5, -569.0]), 0.85, 0.0),
+    (7.0, np.array([-1300.0, 150.0, -40.0]), 2.0, 12.0),
+    (17.0, np.array([-200.0, 150.0, -386.0]), 1.15, 55.0),
+    (30.0, np.array([-22.0, 150.5, -550.0]), 0.85, 0.0),
 ]
 
 
@@ -104,8 +104,8 @@ def render(G, seed=23):
 
         # shot 3: the laser sight wanders, then settles, trembling, on the porch centre
         if 21 < t < SHOTS[2][0] + 0.05:
-            aim = keys(t, [(21, 2300), (22.5, 1700), (23.6, 1080), (24.6, 760), (25.6, 230), (26.2, 120),
-                           (26.8, 140), (27.6, 1400), (28.4, c + 25), (29.2, c - 4), (30, c)])
+            aim = keys(t, [(21, 2236), (22.5, 1674), (23.6, 1069), (24.6, 726), (25.6, 185), (26.2, 97),
+                           (26.8, 113), (27.6, 1381), (28.4, c + 25), (29.2, c - 4), (30, c)])
             aim += 3 * np.sin(2 * np.pi * 5.3 * t) * (t < 29)
             ia = smoothstep(21, 21.6, t)
             buf += light(LASER, 0.9 * ia * path_blob(aim, 5)) + light(DEEP, 0.3 * ia * path_blob(aim, 18))

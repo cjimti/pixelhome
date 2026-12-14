@@ -65,17 +65,17 @@ def render(G, seed=26):
     corner = 0.5 * (G.pd[G.seg['Side']].max() + G.pd[G.seg['Left']].min())
     chicks = corner + np.array([-15.0, 0.0, 15.0])
     perch = at(corner + 36)
-    WORM_AT, FF_AT, BERRY_AT = 2290.0, 1440.0, 45.0
-    left_end, right_start = at(880), at(2040)
-    pl_front, pl_back = at(898), at(1305)
+    WORM_AT, FF_AT, BERRY_AT = 2224.0, 1422.0, 45.0
+    left_end, right_start = at(874), at(1898)
+    pl_front, pl_back = at(894), at(1286)
     SP = 340.0
 
     mum = Track(0, perch).hold(6.0)
-    mum.fly([at(700), left_end, right_start, at(WORM_AT)], SP)      # trip 1: over the porch gap
+    mum.fly([at(653), left_end, right_start, at(WORM_AT)], SP)      # trip 1: over the porch gap
     t_worm = mum.end
     mum.hold(2.2)
     t_back1 = mum.end
-    mum.fly([right_start, left_end, at(700), at(chicks[0] + 4)], SP)
+    mum.fly([right_start, left_end, at(653), at(chicks[0] + 4)], SP)
     t_feed1 = mum.end
     mum.hold(1.2).fly([perch], 120).hold(1.0)
     mum.fly([left_end, pl_front, pl_back, at(FF_AT + 60)], SP)      # trip 2: the firefly dodges
@@ -95,11 +95,11 @@ def render(G, seed=26):
     t_fledge = mum.end + 2.0
     feeds = [(t_feed1, 0), (t_feed2, 2), (t_feed3, 1)]
 
-    off = np.array([760.0, 150.0, -191.0])
+    off = np.array([910.0, 150.0, -303.0])
     routes = []
     c1 = Track(0, at(chicks[0])).hold(t_fledge).fly([at(corner + 20), left_end, right_start, at(L), off], 260)
-    c2 = Track(0, at(chicks[2])).hold(t_fledge + 4).fly([at(820)], 200).hold(1.8).fly(
-        [at(860)], 60).hold(0.6).fly([left_end, right_start, at(L), off], 240)
+    c2 = Track(0, at(chicks[2])).hold(t_fledge + 4).fly([at(800)], 200).hold(1.8).fly(
+        [at(849)], 60).hold(0.6).fly([left_end, right_start, at(L), off], 240)
     t_nudge = c2.end - 1.5
     mum.hold(max(0.0, t_nudge - mum.end)).fly([at(chicks[1] - 12)], 200).hold(0.8)
     t_go = mum.end

@@ -32,29 +32,38 @@ def render(G, seed=21):
 
     # ice floes: ellipses in the ground plane, carried by a current that is fastest mid-river
     K = 70
-    fz = rng.uniform(-660, -120, K)
-    fv = 26 + 24 * np.sin(np.pi * np.clip((fz + 660) / 540, 0, 1)) * rng.uniform(0.8, 1.15, K)
+    fz = rng.uniform(-570, -120, K)
+    fv = 26 + 24 * np.sin(np.pi * np.clip((fz + 570) / 450, 0, 1)) * rng.uniform(0.8, 1.15, K)
     fa = rng.uniform(35, 95, K)
     fb = rng.uniform(22, 55, K)
     fang = rng.uniform(-0.6, 0.6, K)
     fspin = rng.uniform(-0.03, 0.03, K)
-    span = 1700.0
-    t_enter = np.sort(rng.uniform(-30, 52, K))           # when each floe crosses x = -850
+    t_enter = np.sort(rng.uniform(-30, 52, K))           # when each floe crosses x = -950
     fbright = rng.uniform(0.6, 1.0, K)
 
     # boats: (x of the run, z start, z end, keyframes in 0..1 of the crossing, intensity)
+    def lane(run):
+        i = G.seg[run]
+        return float(x[i].mean()), float(z[i].min()), float(z[i].max())
+
     lanes = [
-        (-196.0, -565.0, -151.0, [(12, 0), (18, 0.16), (21, 0.18), (27, 0.42), (31, 0.44), (37, 0.62),
+        (*lane('Porch Left'), [(12, 0), (18, 0.16), (21, 0.18), (27, 0.42), (31, 0.44), (37, 0.62),
                                   (40, 0.63), (47, 0.86), (50, 0.88), (56, 1.0)], 1.0),
-        (152.0, -565.0, -196.0, [(16, 0), (23, 0.22), (27, 0.25), (35, 0.55), (38, 0.57), (48, 0.9),
+        (*lane('Porch Right'), [(16, 0), (23, 0.22), (27, 0.25), (35, 0.55), (38, 0.57), (48, 0.9),
                                  (52, 0.92), (59, 1.0)], 0.6),
-        (-596.0, -637.0, -146.0, [(19, 0), (27, 0.2), (31, 0.22), (41, 0.55), (44, 0.56), (54, 0.88),
+        (*lane('Side'), [(19, 0), (27, 0.2), (31, 0.22), (41, 0.55), (44, 0.56), (54, 0.88),
                                   (58, 0.9), (63, 1.0)], 0.5),
     ]
     T_LAND = 56.0
+    # depth behind each wing's own front: Right stands farther back from the street than Left, and dawn reaches both at once
+    zf = z.copy()
+    for wing, side in (('Left', 'Porch Left'), ('Right', 'Porch Right')):
+        zf[np.r_[G.seg[wing], G.seg[side]]] -= z[G.seg[wing]].mean()
+    zf[G.seg['Side']] -= z[G.seg['Left']].mean()
+    zf[G.seg['Porch Front']] -= z[G.seg['Left']].mean()
     wake = np.zeros(G.N)
     sleet = np.zeros(G.N)
-    land = np.array([-196.0, 150.0, -151.0])
+    land = np.array([lanes[0][0], 150.0, lanes[0][2]])
     dland = np.linalg.norm(P - land, axis=1)
     pf = G.seg['Porch Front']
 
@@ -72,8 +81,8 @@ def render(G, seed=21):
             fr[pf] += light(EMBER, cI * np.clip(0.6 + 0.4 * camp(t)[pf], 0, 1))
 
         # the floes
-        cx = -850 + fv * (t - t_enter)
-        on = (cx > -1000) & (cx < 1000)
+        cx = -950 + fv * (t - t_enter)
+        on = (cx > -1100) & (cx < 1150)
         if on.any():
             ca = cx[on]
             ang = fang[on] + fspin[on] * t
@@ -123,7 +132,7 @@ def render(G, seed=21):
             tl = t - T_LAND
             ring = np.exp(-((dland - tl * 260) / 60) ** 2) * np.exp(-tl / 2.5)
             fr += light(CREAM, 0.8 * ring)
-            reach = smoothstep(-640, -140, z) ** 1.5
+            reach = smoothstep(-420, 8, zf) ** 1.5
             rise = smoothstep(0, 14, tl)
             dawn = rise * reach * keys(t, [(T_LAND, 1), (72, 1), (78, 0)])
             warm = np.clip(rise * 1.3 - 0.35 + 0.3 * (reach - 1), 0, 1)[:, None]

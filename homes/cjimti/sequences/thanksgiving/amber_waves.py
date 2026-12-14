@@ -20,7 +20,7 @@ FLOOR = 0.11
 LOOP = 170.0
 
 
-BOUNDS = [0, 491, 894, 1311, 1660, 2033]  # the runs of the roof along the path
+BOUNDS = [0, 396, 890, 1291, 1646, 1891]  # the runs of the roof along the path
 SPEEDS = [120, 95, 135, 105, 140, 100]    # wave speed on each (impedance steps at the corners)
 
 

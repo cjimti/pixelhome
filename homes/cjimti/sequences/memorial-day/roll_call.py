@@ -25,14 +25,14 @@ def render(G, seed=7):
     rng = np.random.default_rng(seed)
     P = G.pos
     x, z = P[:, 0], P[:, 2]
-    C = np.array([-22.0, -560.0])                       # the caller, middle of the porch front
+    C = np.array([-22.0, -541.0])                       # the caller, middle of the porch front
     ang = np.arctan2(x - C[0], z - C[1])                # bearing of every pixel from the caller
     dist = np.hypot(x - C[0], z - C[1])
     L, R = G.seg['Left'], G.seg['Right']
     wings = np.concatenate([L, R])
     # thirteen soldiers in two ranks
-    sx = np.concatenate([np.linspace(-560, -240, 6), np.linspace(200, 590, 7)])
-    sz = np.where(sx < 0, -148.0, -191.0)
+    sx = np.concatenate([np.linspace(-655, -245, 6), np.linspace(205, 735, 7)])
+    sz = np.where(sx < 0, z[L].mean(), z[R].mean())
     S = len(sx)
     s_ang = np.arctan2(sx - C[0], sz - C[1])
     fallen = {2, 7, 11}

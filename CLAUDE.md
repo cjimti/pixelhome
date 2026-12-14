@@ -57,6 +57,8 @@ pixel and time so renders stay deterministic. A lit run should have texture, not
 - `show` pieces may be bright and fast, but avoid full-house strobing longer than a moment.
 - Pieces are specific to a home's segment names. Read `homes/<home>/README.md` (shape, corners,
   path indices, spacing, what reads from the street) before designing for a home.
+- The layout is to scale: every run is (pixels - 1) x 2" of rail. Never type a position or a distance that means a place
+  on the house: use the run's own (`G.pos`, `G.pd`, `G.first/last/mid/corners`).
 - A run can be re-strung (all six went to 2" in late 2026): its count changes and its ends stay. Never write a path index or
   pixel count as a number. Re-stringing is `python -m pixelhome restring`, `music --stale`, the docs, `make verify`,
   `fpp_sync.py` and `scripts/fpp_strings.py`, in the order in `homes/cjimti/HARDWARE.md` › Re-stringing a run.

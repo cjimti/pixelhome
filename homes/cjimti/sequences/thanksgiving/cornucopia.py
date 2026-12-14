@@ -35,8 +35,8 @@ CORN = hexc('#ffd000')
 HARVEST = np.array([PUMPKIN, GOLD, APPLE, AMBER, CRAN, CORN])
 D = 90.0
 END = 2512.0
-MOUTH = 470.0                       # course distance of the horn's mouth (path distance 2042, by the porch corner)
-TABLE = 1450.0                      # the row packs up centred here (path distance 1062, on Porch Left)
+MOUTH = 612.0                       # course distance of the horn's mouth (path distance 1900, by the porch corner)
+TABLE = 1460.0                      # the row packs up centred here (path distance 1052, on Porch Left)
 KINDS = {'pumpkin': (15, PUMPKIN), 'gourd': (10, GOLD), 'apple': (8, APPLE), 'corn': (13, CORN),
          'cran': (3.5, CRAN), 'pear': (8, AMBER)}         # radius, colour
 BAR = 1.2                           # the jig: 6/8, a bar of two dotted-quarter beats
@@ -274,7 +274,7 @@ def render(G, seed=28, log=None):
             for tl in LURCH:
                 u = t - tl
                 if 0 <= u < 1.0:                     # a near miss: the whole porch flashes and dies back
-                    buf += light(GOLD, 0.45 * np.exp(-u / 0.25) * (xp > MOUTH) * (xp < 1220))
+                    buf += light(GOLD, 0.45 * np.exp(-u / 0.25) * (xp > MOUTH) * (xp < 1239))
             if HOLD[0] <= t:
                 buf *= (0.35 + 0.65 * (np.abs(xp - bx) < 40))[:, None]
         # the shock wave through the row, then the whole row blazes
@@ -326,7 +326,7 @@ def render(G, seed=28, log=None):
                 buf += light(1.0, I) * HARVEST[k_ % 6]
             lv = keys(t, [(DANCE - 0.3, 0.0), (DANCE, 0.8), (FIN, 0.8), (FIN + 1.0, 0.5), (88, 0.45), (90, 0)])
             if lv > 0:                               # the dance: chevrons step out from the porch to both ends
-                dd = np.abs(G.pd[G.path] - 1486)
+                dd = np.abs(G.pd[G.path] - 1468)
                 step = np.floor(kb) + smoothstep(0, 0.75, bp)
                 ph = (dd - 70 * step) / 70
                 k_ = np.floor(ph).astype(int)
@@ -594,8 +594,8 @@ def score(M, G):
     M.add('drums', bd.play(127), ERUPT, 1.0, pm)
     M.add('drums', timp.play(127, pitch=-5), ERUPT, 1.0, pm)
     M.add('brass', tuba.play(n('Bb1'), 127), ERUPT, 1.0)
-    M.add('fx', whoosh(2.0, 120, 2400, 1.0, seed=12), ERUPT, 0.9, pan_at(1500))
-    M.add('fx', slide(0.0, 1.0, 400, 1600, 1.1, 0.5), ERUPT, 0.8, pan_at(1500))
+    M.add('fx', whoosh(2.0, 120, 2400, 1.0, seed=12), ERUPT, 0.9, pan_at(1510))
+    M.add('fx', slide(0.0, 1.0, 400, 1600, 1.1, 0.5), ERUPT, 0.8, pan_at(1510))
     groove(ERUPT, 8, PROG[:8], 104, True)
     groove(DANCE, 8, PROG[16:], 106, True)
     tune(horn, TUNE_A, ERUPT, 'brass', 100, -0.1)

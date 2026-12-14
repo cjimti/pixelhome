@@ -114,7 +114,6 @@ def render(G, seed=2):
     pd = G.pd
     ppd = G.pd[G.path]
     end_pd = ppd[-1]
-    z = P[:, 2]
 
     # ---- coils at the five corners, in charge order
     k1, k2, k3, k4, k5 = G.corners                          # path index of the last pixel before each corner
@@ -175,20 +174,23 @@ def render(G, seed=2):
     pf = G.seg['Porch Front']
     pfm = np.zeros(n, bool)
     pfm[pf] = True
-    z_lo, z_hi = -205.0, -560.0
+    z = P[:, 2].copy()                                      # how far up its rail a pixel is, as depth on Porch Left;
+    zl, zr = z[G.seg['Porch Left']], z[G.seg['Porch Right']]        # Porch Right is shorter, and the arc climbs both in step
+    z[G.seg['Porch Right']] = zl.max() - (zr.max() - zr) / np.ptp(zr) * np.ptp(zl)
+    z_lo, z_hi = -205.0, -541.0
     ladders = [(20.5, 2.4), (24.2, 2.2), (28.0, 2.0), (31.6, 2.0), (35.2, 1.8),
                (41.0, 1.6), (43.0, 1.4), (44.8, 1.2), (46.4, 1.0), (47.7, 0.9)]
 
     # ---- storm strikes from the street side
     xz = P[:, [0, 2]]
-    strikes = [(25.6, rng.uniform(-500, -200), 0.8), (31.0, rng.uniform(250, 550), 0.85),
-               (36.8, rng.uniform(-200, 200), 0.9), (41.8, rng.uniform(-550, -250), 0.9),
-               (45.9, rng.uniform(250, 550), 0.95)]
+    strikes = [(25.6, rng.uniform(-580, -205), 0.8), (31.0, rng.uniform(285, 675), 0.85),
+               (36.8, rng.uniform(-200, 200), 0.9), (41.8, rng.uniform(-640, -270), 0.9),
+               (45.9, rng.uniform(285, 675), 0.95)]
     strike_d = []
     for t0, sx, pk in strikes:
         d = np.hypot(xz[:, 0] - sx, xz[:, 1] - 450)
         strike_d.append((d - d.min()) / 1100)               # arrival delay; nearest pixels first
-    big_d = np.hypot(xz[:, 0] - 16, xz[:, 1] - 700)
+    big_d = np.hypot(xz[:, 0] - 41, xz[:, 1] - 700)
     big_delay = (big_d - big_d.min()) / 1500
 
     # ---- the creature's walk: from the porch front, down Porch Right, along Right to the free end
@@ -479,9 +481,9 @@ def _plan(G, seed=2):
         t += lerp(0.7, 0.28, (t - 39.5) / 10)
     ladders = [(20.5, 2.4), (24.2, 2.2), (28.0, 2.0), (31.6, 2.0), (35.2, 1.8),
                (41.0, 1.6), (43.0, 1.4), (44.8, 1.2), (46.4, 1.0), (47.7, 0.9)]
-    strikes = [(25.6, rng.uniform(-500, -200), 0.8), (31.0, rng.uniform(250, 550), 0.85),
-               (36.8, rng.uniform(-200, 200), 0.9), (41.8, rng.uniform(-550, -250), 0.9),
-               (45.9, rng.uniform(250, 550), 0.95)]
+    strikes = [(25.6, rng.uniform(-580, -205), 0.8), (31.0, rng.uniform(285, 675), 0.85),
+               (36.8, rng.uniform(-200, 200), 0.9), (41.8, rng.uniform(-640, -270), 0.9),
+               (45.9, rng.uniform(285, 675), 0.95)]
     s0 = (ppd[G.first('Porch Front')] + ppd[G.last('Porch Front')]) / 2
     s_end = end_pd - 18
     steps = []

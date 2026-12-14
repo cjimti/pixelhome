@@ -19,7 +19,7 @@ RED = hexc('#d0141e')
 BLUE = hexc('#2a48c0')
 GOLD = hexc('#ffd080')
 
-Z_NEAR, Z_FAR = -146.0, -637.0
+Z_NEAR, Z_FAR = -146.0, -550.0
 
 
 def render(G, seed=3):
@@ -32,7 +32,7 @@ def render(G, seed=3):
         idx = G.seg[name]
         zs, ds = P[idx, 2], pd[idx]
         o = np.argsort(zs)
-        for zk in np.arange(-178.0, -637.0, -46.0):
+        for zk in np.arange(-178.0, Z_FAR, -46.0):
             if zs.min() + 10 < zk < zs.max() - 10:
                 markers.append((np.interp(zk, zs[o], ds[o]), (Z_NEAR - zk) / (Z_NEAR - Z_FAR), P[idx[0], 0], idx))
     for name in ('Left', 'Porch Front', 'Right'):
@@ -40,7 +40,7 @@ def render(G, seed=3):
         xs, ds = P[idx, 0], pd[idx]
         o = np.argsort(xs)
         zk = P[idx, 2].mean()
-        for xk in 16 + 42.0 * np.arange(-15, 16):
+        for xk in 16 + 42.0 * np.arange(-17, 19):
             if xs.min() + 12 < xk < xs.max() - 12:
                 markers.append((np.interp(xk, xs[o], ds[o]), (Z_NEAR - zk) / (Z_NEAR - Z_FAR), xk, idx))
     M = len(markers)

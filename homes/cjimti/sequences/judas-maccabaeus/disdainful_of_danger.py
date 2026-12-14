@@ -69,8 +69,6 @@ GOLD = hexc('#ffc83c')              # Judas
 CORE = hexc('#fff4d0')
 
 STEP = 21.0                         # between ranks, layout units along the path
-SHIFT = 412.0                       # how far the column marches: off Left, onto Porch Left
-JUDAS0 = 700.0                      # Judas's place in the ranks at the start (path distance, the middle of Left)
 
 
 def span(G, seg):
@@ -85,22 +83,28 @@ def ranks(G):
     return pos, (np.arange(len(pos)) % 2 == 1)
 
 
-def march(t):
+def shift(G):
+    """How far the column marches: off Left and up Porch Left until Judas at its head is at the back of the run. The
+    column is longer than the run, so its last ranks are still rounding the corner."""
+    return (span(G, 'Porch Left')[1] - 13) - (span(G, 'Left')[1] - 8)
+
+
+def march(G, t):
     """How far the column has marched along the path at t: a step on every bar of the chorus, none before or after."""
     if t <= T_MARCH:
         return 0.0
     n = (T_STAND - T_MARCH) / BARLEN
     u = min((t - T_MARCH) / BARLEN, n)
     k = np.floor(u)
-    return SHIFT * (k + smoothstep(0.0, 0.5, u - k)) / n
+    return shift(G) * (k + smoothstep(0.0, 0.5, u - k)) / n
 
 
 def judas(G, t):
     """Judas's path distance: in the middle of the ranks, up to their head during the trio, then leading the march."""
     l0, l1 = span(G, 'Left')
-    head = l1 - 8
+    start, head = 0.5 * (l0 + l1) + 10, l1 - 8
     walk = smoothstep(T_TRIO, T_POWR, t)
-    return JUDAS0 + (head - JUDAS0) * walk + march(t)
+    return start + (head - start) * walk + march(G, t)
 
 
 def last(onsets, t):
@@ -190,7 +194,7 @@ def render(G, seed=6):
         fr += light(PURPLE, 0.14 * (runL + runR))
         fr += light(STONE, 0.5 * idols) + glow.frame(t, 0.55)
         # where the ranks are now
-        off = march(t)
+        off = march(G, t)
         pos = base + off
         fade = smoothstep(p1 - 4, p1 - 30, pos)                 # a rank fades as it reaches the back of Porch Left
         lvl = np.full(len(pos), 0.34 + 0.14 * smoothstep(T_CHORUS, T_MARCH, t)) * fade

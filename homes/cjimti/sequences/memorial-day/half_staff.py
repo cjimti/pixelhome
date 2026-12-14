@@ -28,8 +28,9 @@ def render(G, seed=2):
     out = np.zeros((nframes(D), G.N, 3))
     z = G.pos[:, 2]
     poles = []
-    for name, z0, z1 in [('Porch Left', -151, -565), ('Porch Right', -196, -565), ('Side', -146, -637)]:
+    for name in ('Porch Left', 'Porch Right', 'Side'):
         idx = G.seg[name]
+        z0, z1 = z[idx].max(), z[idx].min()
         poles.append((idx, (z0 - z[idx]) / (z0 - z1)))      # 0 at the street end, 1 at the far end
     horiz = np.concatenate([G.seg['Left'], G.seg['Right']])
     uh = G.pos[horiz, 0]

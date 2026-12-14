@@ -1,6 +1,7 @@
 """Re-string a run: change its pixel count in homes/<home>/home.json, move the start channels after it, and print what
 follows from it. The run keeps its ends (first/last positions), so lengths and distances don't change, and neither do
 pieces that place things by run name, distance or G.first/last/mid/corners.
+It is for a new spacing on the same rail: the layout is to scale, so a run whose length changes needs its ends moved too.
 
 The rest of a re-string, in order (homes/cjimti/HARDWARE.md › Re-stringing a run):
 

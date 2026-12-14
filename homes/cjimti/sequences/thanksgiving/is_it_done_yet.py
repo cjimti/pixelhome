@@ -34,11 +34,12 @@ RED = hexc('#ff1800')
 
 D = 90.0
 BEAT, BAR = 0.5, 2.0
-DOOR_L, DOOR_R = 1311.0, 1660.0         # the oven window, Porch Front
-OVEN = 1486.0
-P0, P1 = 893.0, 2033.0                  # the porch's front corners
-R0, R1 = 2033.0, 2512.0                 # the timer on Right
-L0 = 490.0                              # where Left starts (Side behind it)
+DOOR_L, DOOR_R = 1291.0, 1646.0         # the oven window, Porch Front
+OVEN = 1468.0
+P0, P1 = 890.0, 1891.0                  # the porch's front corners
+R0, R1 = 1891.0, 2512.0                 # the timer on Right
+L0 = 396.0                              # where Left starts (Side behind it)
+HEAD = 61.0                             # how much of Left each of the family's eight heads takes up
 heat_map = colormap([(0.0, (0.02, 0.0, 0.0)), (0.2, (0.08, 0.0, 0.0)), (0.4, (0.3, 0.01, 0.0)),
                      (0.6, (0.75, 0.05, 0.0)), (0.8, (1.0, 0.2, 0.0)), (0.95, (1.0, 0.4, 0.04)), (1.05, (1.0, 0.6, 0.15))])
 
@@ -48,7 +49,7 @@ PEEKS = [(12.0, 14.0, 'L', 1, 0.12), (20.0, 21.5, 'L', 1, 0.14), (26.0, 27.0, 'L
          (31.0, 32.0, 'LR', 1, 0.25), (36.0, 37.0, 'L', 3, 0.3)]
 T_COOK = 38.0
 SWATS = [(44.0, 44.75, 'L'), (48.0, 48.75, 'R'), (52.0, 52.75, 'L'), (52.0, 53.25, 'R')]
-MEET = {'L': 1100.0, 'R': 1850.0}
+MEET = {'L': 1088.0, 'R': 1771.0}
 T_FALSE, T_NOTYET, T_REWIND = 58.0, 59.0, (59.5, 60.5)
 T_COUNT, T_DING = 70.0, 74.0
 T_FEAST, T_FINAL = 76.0, 86.0
@@ -198,7 +199,7 @@ def render(G, seed=22):
 
         # ---------------- the family ----------------
         fam = smoothstep(T_FAMILY, T_FAMILY + 1.5, t)
-        pops = np.clip((np.floor((pdp - L0) / 50) * 0.12 + T_FAMILY - t) * -8, 0, 1)    # heads pop up one by one
+        pops = np.clip((np.floor((pdp - L0) / HEAD) * 0.12 + T_FAMILY - t) * -8, 0, 1)    # heads pop up one by one
         pulse = (0.5 + 0.5 * np.cos(2 * np.pi * (pdp - L0) / 100 - ph_fam[f])) ** 4    # running toward the oven
         hg = hunger[f]
         creep = smoothstep(T_COUNT - 4, T_DING, t)
@@ -214,12 +215,12 @@ def render(G, seed=22):
             if not t0 <= t < ta + 3.5:
                 continue
             for sd in (['L', 'R'] if side == 'LR' else [side]):
-                start, door, dirn = (700.0, DOOR_L, 1) if sd == 'L' else (R1, DOOR_R, -1)
+                start, door, dirn = (653.0, DOOR_L, 1) if sd == 'L' else (R1, DOOR_R, -1)
                 if t < ta:
                     head = start + (door - start) * (t - t0) / (ta - t0)
                 else:
                     v = np.clip((t - ta - 0.3) / 1.2, 0, 1)
-                    end = 520.0 if sd == 'L' else R1 + 40
+                    end = 432.0 if sd == 'L' else R1 + 40
                     head = door + (end - door) * (1 - (1 - v) ** 2)
                 fade = 1 - smoothstep(ta + 1.8, ta + 2.4, t)
                 buf += light(CRANBERRY, 0.95 * fade * conga(pdp, head, dirn if t < ta else -dirn, k))
@@ -250,7 +251,7 @@ def render(G, seed=22):
         for ts, tm, side in SWATS:
             if not ts <= t < tm + 2.0:
                 continue
-            start, end, dirn = (600.0, 0.0, 1) if side == 'L' else (R1, R1 + 60, -1)
+            start, end, dirn = (530.0, 0.0, 1) if side == 'L' else (R1, R1 + 60, -1)
             meet = MEET[side]
             if t < tm:
                 head = start + (meet - start) * (t - ts) / (tm - ts)
@@ -409,7 +410,7 @@ def score(M, G):
     def tip(t):
         return pan_at(R0 + rem[min(len(rem) - 1, int(round(t / DT)))] * (R1 - R0))
 
-    oven_p, fam_p, sides = pan_at(OVEN), pan_at(700), (pan_at(1100), pan_at(1850))
+    oven_p, fam_p, sides = pan_at(OVEN), pan_at(653), (pan_at(MEET['L']), pan_at(MEET['R']))
 
     def band(t0, t1, vel=84, chords=PROG, gaps=()):
         k = 0
@@ -442,7 +443,7 @@ def score(M, G):
               pan_at(R0 + (R1 - R0) * (i + 1) / 8))
     M.add('bell', tri.play(100), 6.0, 0.8, pan_at(R1))
     for i in range(8):
-        M.add('walk', banjo.play(n(UP[i]) + 12, 80), T_FAMILY + 0.12 * i, 0.8, pan_at(L0 + 50 * i))
+        M.add('walk', banjo.play(n(UP[i]) + 12, 80), T_FAMILY + 0.12 * i, 0.8, pan_at(L0 + HEAD * i))
 
     # ---- the ticking clock, every beat until the ding (stopped dead by the false ding's droop) ----
     k = 0
@@ -470,7 +471,7 @@ def score(M, G):
     # ---- the peeks ----
     for i, (t0, ta, side, k, g) in enumerate(PEEKS):
         for sd in (['L', 'R'] if side == 'LR' else [side]):
-            start, door = (700.0, DOOR_L) if sd == 'L' else (R1, DOOR_R)
+            start, door = (653.0, DOOR_L) if sd == 'L' else (R1, DOOR_R)
             steps = int(round((ta - t0) / (BEAT / 2)))
             for j in range(steps):
                 t = t0 + j * BEAT / 2
@@ -478,8 +479,8 @@ def score(M, G):
                 inst = bsn if sd == 'L' else clar_s
                 M.add('walk', inst.play(n(UP[j % 8]) + (12 if sd == 'R' else 0), 86 + 3 * j, dur=0.15), t,
                       1.0 + 0.4 * (k > 1), pan_at(x))
-            M.add('fx', travel(slide(0.0, 1.2, 1300, 400, 1.3, 0.45), door, 520 if sd == 'L' else R1), ta + 0.3, 1.0)
-            M.add('perc', thud.play(110), ta + 1.5, 0.8, pan_at(520 if sd == 'L' else R1))
+            M.add('fx', travel(slide(0.0, 1.2, 1300, 400, 1.3, 0.45), door, 432 if sd == 'L' else R1), ta + 0.3, 1.0)
+            M.add('perc', thud.play(110), ta + 1.5, 0.8, pan_at(432 if sd == 'L' else R1))
         if k > 1:                            # the family rush: a stampede
             M.add('drums', sroll.play(100, dur=ta - t0), t0, 0.8, fam_p)
             for j in range(int((ta - t0) / (BEAT / 2))):
@@ -501,7 +502,7 @@ def score(M, G):
     M.add('drums', timp.play(110), T_COOK + 1.0, 0.7, oven_p)
     M.add('drums', crash.play(100), T_COOK + 1.0, 0.5, oven_p)
     for ts, tm, side in SWATS:
-        start = 600.0 if side == 'L' else R1
+        start = 530.0 if side == 'L' else R1
         meet = MEET[side]
         for j in range(3):
             M.add('walk', (bsn if side == 'L' else clar_s).play(n(UP[2 * j + 2]) + (12 if side == 'R' else 0), 96,

@@ -16,7 +16,7 @@ DESCRIPTION = ('A whole day in a minute, lit by a real sun: first light catches 
 STAR = hexc('#fff4e0')
 
 # plan-view house blocks (x0, x1, z0, z1) with hipped roofs rising from the eaves at y = 150
-BLOCKS = [(-596, -196, -637, -147), (-196, 152, -900, -569), (152, 629, -900, -191)]
+BLOCKS = [(-695, -200, -545, -147), (-200, 156, -900, -550), (156, 778, -900, -303)]
 PITCH = 0.62                                 # roof rise per unit run (about 32 degrees)
 
 SUN = colormap([(-6, (0.35, 0.02, 0.0)), (0, (1.0, 0.16, 0.02)), (4, (1.0, 0.36, 0.06)),

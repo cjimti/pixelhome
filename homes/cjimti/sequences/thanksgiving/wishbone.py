@@ -34,11 +34,12 @@ BROWN = hexc('#4a1604')
 
 D = 90.0
 BEAT, BAR = 0.5, 2.0                    # 120 to the minute, four to the bar
-G0, G1 = 893.0, 2033.0                  # the grips: the porch's front corners, the ends of the bone
-KEEL = 1486.0                           # the middle of Porch Front
-FLAW = 1240.0                           # the thin spot near the root of cranberry's prong
-ROOTS = (1311.0, 1660.0)
+G0, G1 = 890.0, 1891.0                  # the grips: the porch's front corners, the ends of the bone
+KEEL = 1468.0                           # the middle of Porch Front
+FLAW = 1223.0                           # the thin spot near the root of cranberry's prong
+ROOTS = (1291.0, 1646.0)
 END = 2512.0
+RIGHT = END - G1                        # how long gold's wing is
 
 T_IN = (1.0, 3.0, 5.0)                  # the bone draws itself, gold enters, cranberry pops up
 COUNT1 = (10.0, 10.5, 11.0, 11.5)
@@ -148,7 +149,7 @@ def render(G, seed=31):
     PORCH = ~LW & ~RW
     dl = np.clip(G0 - pdp, 0, None)         # distance out from each grip
     dr = np.clip(pdp - G1, 0, None)
-    side_dim = np.where(pdp < 490, 0.75, 1.0)
+    side_dim = np.where(pdp < 396, 0.75, 1.0)
     rng = np.random.default_rng(seed)
     twinkle = Flicker(rng, n, 0.6, 2.5)
     tremble = Flicker(rng, n, 5.0, 9.0)
@@ -178,7 +179,7 @@ def render(G, seed=31):
 
         # ---------------- the bone, until it snaps ----------------
         if t < T_SNAP:
-            reach = 590 * smoothstep(T_IN[0], T_IN[0] + 1.8, t)
+            reach = 580 * smoothstep(T_IN[0], T_IN[0] + 1.8, t)
             drawn = np.clip((reach - np.abs(pdp - KEEL)) / 20, 0, 1) * PORCH
             s = pdp - x                                         # bone coordinates
             flag = KEEL
@@ -229,18 +230,18 @@ def render(G, seed=31):
         if t < T_SNAP + 1.5:
             gone = 1 - smoothstep(T_SNAP, T_SNAP + 1.2, t)
             # gold enters from the free end of Right, cranberry pops up on Left
-            inR = (pdp >= END - 479 * smoothstep(T_IN[1], T_IN[1] + 1.4, t))
-            inL = dl <= 893 * smoothstep(T_IN[2], T_IN[2] + 1.4, t)
+            inR = (pdp >= END - RIGHT * smoothstep(T_IN[1], T_IN[1] + 1.4, t))
+            inL = dl <= G0 * smoothstep(T_IN[2], T_IN[2] + 1.4, t)
             if t < T_IN[1] + 1.6:
-                head = END - 479 * smoothstep(T_IN[1], T_IN[1] + 1.4, t)
+                head = END - RIGHT * smoothstep(T_IN[1], T_IN[1] + 1.4, t)
                 buf += light(WARM, 0.9 * np.exp(-((pdp - head) / 12) ** 2) * (t >= T_IN[1]))
             if T_IN[2] <= t < T_IN[2] + 1.0:
                 buf += light(WARM, np.exp(-(t - T_IN[2]) / 0.25) * np.exp(-(dl / 40) ** 2) * LW)
             # the regrip: gold sweeps back in from the free end, cranberry flashes up
             if T_SLIP + 4 <= t < T_SLIP + 6:
                 rg = smoothstep(T_SLIP + 4, T_SLIP + 4.6, t)
-                inR = inR & (pdp >= END - 479 * rg)
-                buf += light(WARM, 0.9 * np.exp(-((pdp - (END - 479 * rg)) / 12) ** 2) * (rg < 1))
+                inR = inR & (pdp >= END - RIGHT * rg)
+                buf += light(WARM, 0.9 * np.exp(-((pdp - (END - RIGHT * rg)) / 12) ** 2) * (rg < 1))
                 buf += light(WARM, np.exp(-max(0, t - T_SLIP - 4.5) / 0.25) * np.exp(-(dl / 60) ** 2) * LW
                              * (t >= T_SLIP + 4.5))
             haulL = (0.5 + 0.5 * np.cos(2 * np.pi * dl / 120 - phL[f])) ** 3
@@ -248,15 +249,15 @@ def render(G, seed=31):
             eL, eR = effL[f], effR[f]
             Lw = (0.22 + 0.3 * eL + 0.2 * hv) + (0.15 + 0.5 * eL) * haulL
             Rw = (0.22 + 0.3 * eR + 0.2 * hv) + (0.15 + 0.5 * eR) * haulR
-            Lw = Lw * (1 - 0.35 * np.clip(dl / 893, 0, 1)) * side_dim
-            Rw = Rw * (1 - 0.3 * np.clip(dr / 479, 0, 1))
+            Lw = Lw * (1 - 0.35 * np.clip(dl / G0, 0, 1)) * side_dim
+            Rw = Rw * (1 - 0.3 * np.clip(dr / RIGHT, 0, 1))
             # the slip: gold's grip shoots out the free end, cranberry falls back, a jolt to the back of the house
             if T_SLIP <= t < T_SLIP + 4.5:
                 u = t - T_SLIP
                 Rw = Rw * (1 - 0.7 * smoothstep(0, 0.2, u) * (1 - smoothstep(3.5, 4.0, u)))
-                buf += light(GOLD, np.exp(-((pdp - (G1 + 1000 * u)) / 22) ** 2) * (u < 0.6) * RW)
+                buf += light(GOLD, np.exp(-((pdp - (G1 + 1300 * u)) / 22) ** 2) * (u < 0.6) * RW)
                 buf += light(CRANBERRY, 0.9 * np.exp(-((dl - JOLT * u) / 80) ** 2) * np.exp(-u / 1.0) * LW)
-                th = 893 / JOLT
+                th = G0 / JOLT
                 if u >= th:                 # he lands at the back of Side
                     buf += light(WARM, 0.9 * np.exp(-(u - th) / 0.3) * np.exp(-(pdp / 70) ** 2))
                 if 2.0 <= u < 4.0:          # gets up, dusts off, grumbles on the beats
@@ -467,10 +468,10 @@ def score(M, G):
     for i in range(10):
         for sgn in (-1, 1):
             M.add('harp', harp.play([53, 57, 60, 65, 69, 72, 77, 81, 84, 89][i], 70 + 3 * i), T_IN[0] + 0.18 * i,
-                  0.6, pan_at(KEEL + sgn * 59 * i))
+                  0.6, pan_at(KEEL + (G1 - KEEL if sgn > 0 else G0 - KEEL) * i / 10))
     M.add('fx', travel(slide(0.0, 1.4, 500, 1300, 1.5, 0.5), END, G1), T_IN[1], 1.0)
     for i, m in enumerate(('C5', 'D5', 'E5', 'F5', 'G5', 'A5', 'C6')):
-        M.add('mallet', xylo.play(n(m), 90), T_IN[1] + 0.2 * i, 0.8, pan_at(END - 479 * i / 6))
+        M.add('mallet', xylo.play(n(m), 90), T_IN[1] + 0.2 * i, 0.8, pan_at(END - RIGHT * i / 6))
     M.add('bass', tuba.play(n('F1'), 115), T_IN[2], 1.0, gl)
     M.add('perc', slap.play(110), T_IN[2], 0.8, gl)
     for i, m in enumerate(('F4', 'A4', 'C5', 'F5')):
@@ -548,8 +549,8 @@ def score(M, G):
     # the slip: gold's grip slides out the right wing, cranberry falls over to the back of the house
     M.add('fx', travel(slide(0.0, 0.5, 900, 2000, 0.6), G1, END), T_SLIP, 1.2)
     M.add('perc', guiro.play(127), T_SLIP, 1.2, gr)
-    M.add('fx', travel(whoosh(893 / JOLT, 2500, 300, 0.7, seed=5), G0, 0), T_SLIP, 1.4)
-    th = T_SLIP + 893 / JOLT
+    M.add('fx', travel(whoosh(G0 / JOLT, 2500, 300, 0.7, seed=5), G0, 0), T_SLIP, 1.4)
+    th = T_SLIP + G0 / JOLT
     M.add('drums', bd.play(127), th, 1.0, -0.85)
     M.add('drums', timp.play(118, pitch=-3), th, 0.8, -0.85)
     M.add('perc', slap.play(115), th, 0.9, -0.85)
