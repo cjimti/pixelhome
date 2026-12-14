@@ -1,17 +1,17 @@
-"""Sinfony: the French overture, the Grave's heavy dotted pulses in deep blue, then the fugue's voices of light.
+"""Sinfony: the overture as thunder and lightning, then a fugue of four colours chasing round the house.
 
-The Grave. The house is deep blue, and every long dotted note of the strings sends a heavy pulse of brighter blue out
-from the back of the porch along the whole roofline to both ends; each short upbeat that snaps after it is a quick
-glint on Porch Front. The pulses are heaviest where the bass and the first violins climb, and on the second-time chord
-the pulses stop and the house holds its breath, dim, waiting.
+The Grave. A storm gathers: violet and deep blue clouds roll along the whole roofline, and every long dotted note of the
+strings is a blow, a great wave of electric blue or magenta thrown from the porch out to both ends. The short notes
+that snap after each one are lightning, jagged white forks jumping across the clouds. On the last chord the storm
+holds, and the sparks fall out of it.
 
-Then the fugue, and each string part enters as its own light, one run at a time. The first violins alone: the
-subject in white-gold on Porch Front, the far light, every note a bright point placed along the run by its pitch. The
-second violins answer in silver on Left; the violas and the basses come in together, the violas in gold on Right and
-the basses in amber on both porch runs, the way between, until all four voices run at once. At the first cadence the
-music leaps to the fugue's last entry, fortissimo: one full-house flash on the chord before it, Side joins in gold,
-and the four voices run brighter than before. The Più lento gathers the points into steady light, and the last
-E minor chord settles: white-gold on the porch, the wings deep blue, the house still.
+Then the fugue, and each string part comes in as a colour with a bouncing light for every note. The first violins are
+gold, alone on the whole house: stripes that jump a step with each note of the subject, and bright balls that leap
+out from the porch on both sides as high as the tune goes. The second violins answer in hot pink, the violas in
+turquoise and the basses in green, and as each part arrives it takes its own runs of the house from the gold,
+until four colours are bouncing at once. Then the music leaps to the fugue's last entry, fortissimo: a white flash, and
+the four colours leave their runs and chase one another round the whole house. The Più lento pulls them together,
+chord by chord, into great slow rings, and the last chord opens every colour out from the porch at once.
 
 The music is Handel's own: Messiah No. 1, the Grave's bars 1-4 and 9-11 with its second-time chord (bar 12), the
 fugue's exposition, bars 13-25 to the first cadence, and its end from the fortissimo entry at the letter F, bars
@@ -21,14 +21,17 @@ only, as Handel scored it, with a harpsichord continuo; the last chord is held.
 
 render() and score() both read the notes from the excerpt."""
 import numpy as np
-from pixelhome.fx import DT, Flicker, hexc, light, nframes, smoothstep
+from pixelhome.carols import House
+from pixelhome.fx import DT, hexc, light, nframes, smoothstep
+from pixelhome.oratorio import Onsets, cycle, finish, from_porch, over
 from pixelhome.ring import Orchestra, excerpt
+from pixelhome.sparkle import Glitter, hash01
 
 CODE = 'MS01'
 TITLE = 'Sinfony'
 KIND = 'show'
-DESCRIPTION = ("The overture: the Grave's heavy dotted pulses roll along the house in deep blue, then the fugue's four "
-               "voices enter one run at a time, each string part its own light.")
+DESCRIPTION = ("The overture: thunder rolls out from the porch and lightning snaps after it, then the fugue's four voices "
+               "chase round the house in gold, pink, turquoise and green.")
 VOICEOVER = ("Messiah. Handel wrote it in twenty-four days, and its first performance raised money for prisoners "
              "and hospitals.")
 
@@ -39,131 +42,159 @@ HOLD = 2.5                                  # the last chord held
 D = round(END + HOLD, 2)
 PARTS = ('Vn1', 'Vn2', 'Va', 'Bassi')
 PART = {p: sorted(n for n in EX['notes'] if n[5] == p) for p in PARTS}
-ONSET = {p: np.array([n[0] for n in PART[p]]) for p in PARTS}
 T_CHORD = BAR[12]                           # the Grave's second-time chord
 T_FUGUE = BAR[13]
 T_LAST = BAR[86]                            # the fortissimo entry at the letter F
 T_TUTTI = BAR[87]
 T_LENTO = BAR[95]
 T_FINAL = BAR[97]
-ENTRY = {p: float(ONSET[p][ONSET[p] >= T_FUGUE - 0.01][0]) for p in PARTS}
+BEAT = (BAR[14] - BAR[13]) / 4
+ENTRY = {p: next(n[0] for n in PART[p] if n[0] >= T_FUGUE - 0.01) for p in PARTS}
 
-NIGHT = hexc('#0a1450')
-BLUE = hexc('#1f44d8')
-COLOR = {'Vn1': hexc('#fff2c8'), 'Vn2': hexc('#b0ccff'), 'Va': hexc('#ffb020'), 'Bassi': hexc('#e08a20')}
-RUNS = {'Vn1': ('Porch Front',), 'Vn2': ('Left',), 'Va': ('Right',), 'Bassi': ('Porch Left', 'Porch Right')}
-GOLD = hexc('#ffb020')
-WHITEGOLD = hexc('#fff2c8')
+VIOLET = hexc('#6c10f0')
+NAVY = hexc('#0414a0')
+BLUE = hexc('#0840ff')
+ELECTRIC = hexc('#10a0ff')
+MAGENTA = hexc('#e808b0')
+WHITE = hexc('#f0f6ff')
+SUN = hexc('#ffe6a0')
+GOLD = hexc('#ffac08')
+PINK = hexc('#ff1078')
+TURQ = hexc('#00d0c8')
+GREEN = hexc('#18e030')
+COLOUR = {'Vn1': GOLD, 'Vn2': PINK, 'Va': TURQ, 'Bassi': GREEN}
+SHADE = {'Vn1': hexc('#b02800'), 'Vn2': hexc('#5008b0'), 'Va': hexc('#0828d0'), 'Bassi': hexc('#006078')}
+RUNS = {'Vn1': ('Porch Front',), 'Vn2': ('Left', 'Side'), 'Va': ('Right',), 'Bassi': ('Porch Left', 'Porch Right')}
 
 
 def grave_events():
-    """The Grave's rhythm: (t, kind, weight), kind 'long' for the dotted notes, 'short' for the snaps after them."""
-    ev = {}
+    """The Grave's rhythm: (the long dotted notes' times, the short snaps' times)."""
+    long_, short = set(), set()
     for p in PARTS:
-        for t, d, m, v, h, _ in PART[p]:
-            if t >= T_CHORD - 0.01:
-                continue
-            k = round(t, 2)
-            kind = 'long' if d > 0.6 else 'short'
-            w = (1.0 if p in ('Vn1', 'Bassi') else 0.6) * (0.7 + 0.3 * (m - 40) / 40)
-            if k not in ev or (kind == 'long' and ev[k][0] == 'short'):
-                ev[k] = (kind, w)
-            elif ev[k][0] == kind:
-                ev[k] = (kind, max(ev[k][1], w))
-    return sorted((t, k, w) for t, (k, w) in ev.items())
+        for t, d, *_ in PART[p]:
+            if t < T_CHORD + 0.01:
+                (long_ if d > 0.6 else short).add(round(t, 2))
+    return sorted(long_), sorted(short - long_)
 
 
 def render(G, seed=1):
-    rng = np.random.default_rng(seed)
+    H = House(G)
     F = nframes(D)
     out = np.zeros((F, G.N, 3))
-    d, seg = G.pd, G.seg_of
-    side = seg == 'Side'
-    front = seg == 'Porch Front'
-    pf = G.pd[G.seg['Porch Front']]
-    mid = 0.5 * (pf.min() + pf.max())
-    far = np.abs(d - mid)                                   # distance from the back of the porch, along the path
-    reach = far.max()
-    events = grave_events()
-    shimmer = Flicker(rng, G.N, 0.2, 0.7)
-    # each voice's run: where its pixels are, and a 0..1 place along it for pitch
-    run = {}
-    for p, names in RUNS.items():
-        mask = np.isin(seg, names)
-        u = np.zeros(G.N)
-        for nm in names:
-            idx = G.seg[nm]
-            s = G.pd[idx]
-            u[idx] = (s - s.min()) / (s.max() - s.min())
-            if nm == 'Porch Right':                                  # both porch runs: low notes at the street end
-                u[idx] = 1 - u[idx]
-        lo = min(n[2] for n in PART[p] if n[0] >= T_FUGUE - 0.01)
-        hi = max(n[2] for n in PART[p] if n[0] >= T_FUGUE - 0.01)
-        length = sum(float(G.pd[G.seg[nm]].max() - G.pd[G.seg[nm]].min()) for nm in names) / len(names)
-        run[p] = (mask, u, lo, hi, length)
+    d = H.d
+    dist, far, reach = from_porch(H)
+    glit = Glitter(G.N, seed, 11.0)
+    blows, snaps = (Onsets(x) for x in grave_events())
+    on = {p: Onsets(PART[p], T_FUGUE - 0.02) for p in PARTS}
+    notes = {p: [n for n in PART[p] if n[0] >= T_FUGUE - 0.02] for p in PARTS}
+    span = {p: (min(n[2] for n in notes[p]), max(n[2] for n in notes[p])) for p in PARTS}
+    home = {p: sum(H.m[r] for r in RUNS[p]) for p in PARTS}
+    lento = Onsets([n for p in PARTS for n in PART[p]], T_LENTO)
+    # along each part's own runs, 0 at the end nearest the porch's middle to 1 at the other
+    along = {}
+    for p in PARTS:
+        m = home[p] > 0
+        along[p] = np.zeros(G.N)
+        along[p][m] = (dist[m] - dist[m].min()) / (dist[m].max() - dist[m].min())
+    fork = np.floor(d / 13.0).astype(int)
+    lap = {p: i for i, p in enumerate(PARTS)}
+
+    def bounce(fr, p, t, where, mask, size):
+        """A ball for part p, leaping to each note's pitch along `where` (0..1), squashed at the bottom of each hop."""
+        k = on[p].count(t)
+        if not k:
+            return fr
+        ns = [n for n in notes[p] if abs(n[0] - on[p].t[k - 1]) < 0.002]
+        lo, hi = span[p]
+        y = (max(n[2] for n in ns) - lo) / max(1, hi - lo)
+        a = t - on[p].t[k - 1]
+        y0 = y
+        if k > 1:
+            prev = [n for n in notes[p] if abs(n[0] - on[p].t[k - 2]) < 0.002]
+            y0 = (max(n[2] for n in prev) - lo) / max(1, hi - lo)
+        u = min(1.0, a / 0.09)
+        c = 0.06 + 0.88 * (y0 + (y - y0) * u)
+        held = 1.0 if a < max(n[1] for n in ns) + 0.05 else np.exp(-(a - max(n[1] for n in ns) - 0.05) / 0.25)
+        ball = np.exp(-((where - c) / size) ** 2) * mask * held
+        return over(fr, SUN, np.clip(1.3 * ball, 0, 1), 1.0)
+
     for f in range(F):
         t = f * DT
-        fugue = smoothstep(T_FUGUE - 1.0, T_FUGUE + 0.5, t)
-        last = smoothstep(T_LAST - 0.1, T_LAST + 0.3, t)
-        settle = smoothstep(T_LENTO, T_FINAL + 1.0, t)
-        # the bed: deep blue, darker under the fugue's voices, brightening a little for the last entry
-        bed = (0.2 - 0.08 * fugue + 0.06 * last) * (0.9 + 0.1 * shimmer(t))
-        fr = light(NIGHT, bed + 0.05 * (1 - fugue))
-        # the Grave: every long dotted note a heavy pulse from the back of the porch out along the house; every snap a
-        # quick glint on Porch Front
-        if t < T_FUGUE + 1.5:
-            wave = np.zeros(G.N)
-            snap = 0.0
-            for t0, kind, w in events:
-                a = t - t0
-                if a < 0:
-                    break
-                if kind == 'long' and a < 3.2:
-                    r = a / 2.0 * reach
-                    wave += w * np.exp(-((far - r) / 380.0) ** 2) * np.exp(-a / 1.6) + 0.4 * w * np.exp(-a / 0.4)
-                elif kind == 'short' and a < 0.5:
-                    snap = max(snap, w * np.exp(-a / 0.09))
-            hold = smoothstep(T_CHORD - 0.2, T_CHORD + 1.0, t) * (1 - fugue)       # the second-time chord: waiting
-            fr += light(BLUE, (0.8 * np.minimum(wave, 1.2) * (1 - 0.6 * hold) + 0.12 * hold) * (1 - fugue))
-            fr += light(WHITEGOLD, 0.7 * snap * front * (1 - fugue))
-            fr += light(WHITEGOLD, 0.18 * hold * np.exp(-((d - mid) / 60.0) ** 2) * front)
-        # the fugue: each voice on its own run, a base glow once it has entered and a bright point on every note
-        if t >= T_FUGUE - 0.5:
-            for p in PARTS:
-                mask, u, lo, hi, length = run[p]
-                if t < ENTRY[p] - 0.05:
+        if t < T_FUGUE:
+            # ---- the Grave: storm clouds, a wave for every blow, lightning for every snap ----
+            cloud = 0.5 + 0.5 * np.sin(2 * np.pi * (d / 250.0 + 0.16 * t) + 1.8 * np.sin(2 * np.pi * (d / 610.0 - 0.07 * t)))
+            fr = light(cycle([VIOLET, NAVY, BLUE, NAVY], d / 310.0 + 0.2 * t, 1.0), 0.24 + 0.36 * cloud)
+            for i, a in blows.recent(t, 3.2):
+                r = a / 1.25
+                c = (ELECTRIC, MAGENTA)[i % 2]
+                wave = smoothstep(r + 0.015, r - 0.015, far) * np.exp(-np.maximum(r - far, 0) / 0.20)
+                fr = over(fr, c, np.clip(1.25 * wave * np.exp(-max(0, a - 1.2) / 0.7), 0, 1), 1.0)
+                fr = over(fr, WHITE, np.exp(-((far - r) / 0.022) ** 2), 1.0)
+            for i, a in snaps.recent(t, 0.45):
+                z = int(a * 22)
+                bolt = hash01(fork, i, z // 3, seed) < 0.30
+                zone = np.abs(((d / H.L + 0.37 * i) % 1.0) - 0.5) < 0.30
+                fr = over(fr, WHITE, bolt * zone * np.exp(-a / 0.16), 1.0)
+            if t >= T_CHORD:
+                a = t - T_CHORD
+                fr += light(WHITE, 1.0 * glit(t, 0.45 * np.exp(-a / 1.4), 1.5))
+                fr = fr * (1 - 0.9 * smoothstep(T_FUGUE - 0.8, T_FUGUE - 0.1, t))
+        elif t < T_LAST:
+            # ---- the fugue: each part takes its runs as it enters; before that the first violins have them all ----
+            q = on['Vn1'].step(t, 0.08)
+            e = on['Vn1'].hit(t, 0.18)
+            fr = light(cycle([GOLD, SHADE['Vn1']], dist / 48.0 - 0.5 * q, 0.15), 0.42 + 0.45 * e)
+            fr = bounce(fr, 'Vn1', t, far, 1.0, 0.035)
+            for p in ('Vn2', 'Va', 'Bassi'):
+                a = t - ENTRY[p]
+                if a < -0.01:
                     continue
-                woke = smoothstep(ENTRY[p] - 0.05, ENTRY[p] + 0.4, t)
-                i = int(np.searchsorted(ONSET[p], t, side='right')) - 1
-                n = PART[p][i]
-                a = t - n[0]
-                sounding = a < n[1] + 0.05
-                place = 0.08 + 0.84 * (n[2] - lo) / max(1, hi - lo)
-                if i > 0 and PART[p][i - 1][0] >= ENTRY[p] - 0.01:          # glide from the last note's place
-                    pp = 0.08 + 0.84 * (PART[p][i - 1][2] - lo) / max(1, hi - lo)
-                    place = pp + (place - pp) * smoothstep(0.0, 0.08, a)
-                width = 60.0 / length
-                spot = np.exp(-((u - place) / width) ** 2) * mask
-                hit = np.exp(-a / 0.14) if sounding else 0.0
-                lv = (0.5 + 0.5 * hit) * (1.0 if sounding else np.exp(-(a - n[1]) / 0.3))
-                strong = 1.0 + 0.25 * last
-                base = (0.3 + 0.1 * last) * woke
-                calm = 1 - settle
-                fr += light(COLOR[p], (base * (1 - 0.3 * settle) + 0.25 * settle) * mask)
-                fr += light(COLOR[p], 0.8 * strong * lv * woke * spot * calm)
-                fr += light(COLOR[p], 0.2 * hit * woke * mask * calm)
-        # the fortissimo entry: one full-house flash on its first chord; Side joins in gold
-        if t >= T_LAST - 0.1:
+                q, e = on[p].step(t, 0.08), on[p].hit(t, 0.18)
+                sweep = home[p] * smoothstep(a / 0.5 + 0.03, a / 0.5 - 0.03, along[p])
+                fr = over(fr, cycle([COLOUR[p], SHADE[p]], dist / 48.0 - 0.5 * q, 0.15), sweep, 0.42 + 0.48 * e)
+                fr = bounce(fr, p, t, along[p], sweep, 0.09)
+                if a < 0.8:
+                    fr += light(WHITE, 1.0 * glit(t, 0.7 * home[p] * np.exp(-a / 0.3), 1.4))
+        elif t < T_LENTO:
+            # ---- fortissimo: the four colours chase one another round the whole house ----
             a = t - T_LAST
-            fr += light(WHITEGOLD, 0.65 * np.exp(-max(a, 0) / 0.25) * (a >= 0))
-            fr += light(GOLD, (0.24 * last * (1 - 0.4 * settle)) * side)
-        # the last chord: white-gold on the porch, the wings deep blue, still
-        if settle > 0:
-            porch = np.isin(seg, ['Porch Left', 'Porch Front', 'Porch Right'])
-            wings = np.isin(seg, ['Left', 'Right'])
-            fr += light(WHITEGOLD, 0.5 * settle * porch) + light(BLUE, 0.4 * settle * wings)
-        out[f] = fr
-    return np.clip(out, 0, 1)
+            turn = a / BEAT * 0.5
+            x = (d / H.L * 4 - turn) % 4
+            fr = np.zeros((G.N, 3))
+            for p in PARTS:
+                i = lap[p]
+                mine = ((np.floor(x) == i)).astype(float)
+                u = x - i                                       # 0..1 across this part's quarter of the house
+                q, e = on[p].step(t, 0.08), on[p].hit(t, 0.18)
+                fr = over(fr, cycle([COLOUR[p], COLOUR[p], SHADE[p]], d / 40.0 - 0.5 * q, 0.15), mine, 0.5 + 0.5 * e)
+                fr = bounce(fr, p, t, u, mine, 0.07)
+                fr += light(WHITE, 1.0 * glit(t, 0.35 * mine * e, 1.5))
+            fr = over(fr, WHITE, np.exp(-((((x % 1) + 0.5) % 1 - 0.5) / 0.03) ** 2), 0.9)        # the seams between them
+            for tw in (T_LAST, T_TUTTI):
+                z = t - tw
+                if 0 <= z < 1.0:
+                    fr = over(fr, WHITE, np.exp(-z / 0.13) * np.ones(G.N) if tw == T_LAST else np.exp(-((far - z / 0.7) / 0.05) ** 2), 1.0)
+        else:
+            # ---- Piu lento: great slow rings, chord by chord, and every colour at the end ----
+            k, a = lento.count(t), lento.age(t)
+            pal = [GOLD, PINK, VIOLET, TURQ]
+            ph = dist / 180.0 - 0.5 * t
+            fr = light(cycle(pal, ph, 0.7), 0.42 + 0.16 * np.sin(2 * np.pi * 2 * ph) + 0.25 * np.exp(-a / 0.4))
+            r = a / 0.9
+            fr = over(fr, pal[k % 4], smoothstep(r + 0.02, r - 0.02, far) * np.exp(-a / 0.8), 1.0)
+            fr = over(fr, WHITE, np.exp(-((far - r) / 0.03) ** 2) * np.exp(-a / 1.0), 1.0)
+            if t >= T_FINAL:
+                z = t - T_FINAL
+                r = z / 0.9
+                inside = smoothstep(r + 0.02, r - 0.02, far)
+                ph = dist / 85.0 - 1.1 * t
+                fr = over(fr, cycle([GOLD, PINK, TURQ, GREEN, BLUE, MAGENTA], ph, 0.4), inside,
+                          0.65 + 0.35 * np.sin(2 * np.pi * ph))
+                fr = over(fr, WHITE, np.exp(-((far - r) / 0.06) ** 2), 1.0)
+                fr += light(SUN, 1.0 * glit(t, inside * (0.12 + 0.4 * np.exp(-z / 1.2)), 1.5))
+        out[f] = np.clip(fr, 0, 1)
+    out *= smoothstep(0, 0.2, np.arange(F) * DT)[:, None, None]
+    return finish(out, G)
 
 
 def score(M, G):

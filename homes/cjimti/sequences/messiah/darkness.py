@@ -1,17 +1,18 @@
-"""The People That Walked in Darkness: the house goes as dark as it can, one dim light wanders, and Porch Front opens.
+"""The People That Walked in Darkness: shadows roll over a violet storm, a torchlit crowd sets out, the light bursts.
 
-"For behold, darkness shall cover the earth." Under the strings' trembling figures the house sinks, run by run, into a
-blue-black bed, the deepest it can hold without going out; the bass's deep amber voice speaks from the back of the
-porch and grows fainter with it. "And gross darkness the people": the last warmth drains away.
+"For behold, darkness shall cover the earth." Darkness you can see: the whole house is a violet and blue storm, and
+the strings' trembling figures shake it, blocks of light swapping places on every note. Black shadows with burning
+violet edges roll over it from both ends towards the porch, and the bass's voice strikes back from the middle of Porch
+Front, an amber ring out along the roofline for every note he sings. On "gross darkness" the shadows come twice as fast.
 
-Then the air, which Handel writes with all the strings in unison with the singer, wandering, as if feeling its way.
-On the house it is one dim amber point of light, alone in the dark, wandering the roofline: every note moves it, up
-the line when the tune climbs and back when it falls, never settling, never finding the way. Each time the voice
-says "darkness" the point shrinks.
+Then the air, "The people that walked in darkness". The people are torches, orange, gold and red, along the whole
+house: the strings walk in unison with the singer, and every note is a step towards the porch, the flames leaping and
+throwing sparks. More join at each phrase. They walk through a moving blue and violet fog, and each time the voice
+sings "darkness" a black wave rolls out from the porch and blows the torches low before they flare up again.
 
-"Have seen a great light": on the first "light" a glow opens in the middle of Porch Front, the far light at the back of
-the scene, and on the second, forte, the whole of Porch Front opens in white-gold, spilling down the porch runs. The
-wandering point turns toward it, and the scene holds there: the house still dark, the far light open.
+"Have seen a great light": on the first "light" the sun comes up in the middle of Porch Front, rays of gold reaching out
+to the wings, and the torches run to it. On the second, forte, it bursts over the whole house: a white-hot ring out to
+both ends, and behind it gold, orange and rose rays streaming from the porch under a fall of sparks.
 
 The music is Handel's own: Messiah No. 10, the strings' first two bars and the recitative from "For behold" to "and
 gross darkness the people", and No. 11 from its upbeat to the first "have seen a great light", transcribed from
@@ -21,14 +22,17 @@ bass's line on cellos and a bassoon, and in the air the strings in unison with i
 
 render() and score() both read the notes from the excerpt."""
 import numpy as np
-from pixelhome.fx import DT, Flicker, hexc, light, nframes, smoothstep
+from pixelhome.carols import House
+from pixelhome.fx import DT, hexc, light, nframes, smoothstep
+from pixelhome.oratorio import Onsets, cycle, finish, from_porch, over, rings, shake
 from pixelhome.ring import Orchestra, excerpt
+from pixelhome.sparkle import Glitter, Twinkle, hash01
 
 CODE = 'MS08'
 TITLE = 'The People That Walked in Darkness'
 KIND = 'show'
-DESCRIPTION = ("Darkness covers the earth: the house sinks to its deepest blue-black, one dim light wanders the "
-               "roofline feeling its way, and on \"a great light\" Porch Front opens.")
+DESCRIPTION = ("Black shadows roll over a violet storm, a crowd of torches walks the roofline a step to every note, and "
+               "on \"a great light\" the sun bursts over the whole house.")
 VOICEOVER = 'The people that walked in darkness have seen a great light.'
 
 EX = excerpt(__file__)
@@ -38,99 +42,131 @@ HOLD = 3.0
 D = round(END + HOLD, 2)
 PART = {p: sorted(n for n in EX['notes'] if n[5] == p) for p in ('Bass', 'Vn1', 'Vn2', 'Va', 'Bassi')}
 VOICE = PART['Bass']
-V_ON = np.array([n[0] for n in VOICE])
 T_BEHOLD = VOICE[0][0]                      # "For behold"
+T_COVER = BAR[6] + 0.5 * (BAR[7] - BAR[6])   # "darkness shall cover the earth"
 T_GROSS = BAR[8]                            # "and gross darkness"
 T_AIR = BAR[12]                             # No. 11's upbeat
 LINE = [n for n in PART['Vn1'] if n[0] >= T_AIR - 0.01]          # the unison tune
-L_ON = np.array([n[0] for n in LINE])
 T_LIGHT1 = BAR[24] + 0.5 * (BAR[25] - BAR[24])                   # "light," the first
 T_LIGHT2 = BAR[25] + (END - BAR[25]) * 2 / 3                       # "light," forte (the air's bar 13, beat 3)
 DARK_WORDS = [p[0] for p in EX['singing'] if 'dark' in p[3]]
 
-BED = hexc('#06081a')                       # darkness
-NIGHT = hexc('#14204a')
-AMBER = hexc('#e08a20')                     # the bass
-GLORY = hexc('#fff2c8')
-GOLD = hexc('#ffd040')
+INDIGO = hexc('#2410d0')
+VIOLET = hexc('#8a12ff')
+BLUE = hexc('#0648ff')
+PLUM = hexc('#c010c0')
+AMBER = hexc('#ff8a08')                     # the bass
+FLAME = hexc('#ff4404')
+GOLD = hexc('#ffb010')
+ROSE = hexc('#ff1c50')
+SUN = hexc('#ffe6a0')
+STORM = [INDIGO, VIOLET, BLUE, PLUM]
+TORCH = [AMBER, GOLD, FLAME, ROSE]
+DAWN = [GOLD, FLAME, AMBER, ROSE]
+
+CROWD = [(T_AIR, 5), (BAR[16], 7), (BAR[19], 9), (BAR[22], 11)]         # torches on each side of the porch, by phrase
 
 
 def render(G, seed=8):
-    rng = np.random.default_rng(seed)
+    H = House(G)
     F = nframes(D)
     out = np.zeros((F, G.N, 3))
-    d, seg = G.pd, G.seg_of
-    front = seg == 'Porch Front'
-    runs = np.isin(seg, ['Porch Left', 'Porch Right'])
-    pf = G.pd[G.seg['Porch Front']]
-    pf0, pf1 = float(pf.min()), float(pf.max())
-    mid, half = 0.5 * (pf0 + pf1), 0.5 * (pf1 - pf0)
-    l0 = float(G.pd[G.seg['Left']].min())
-    r1 = float(G.pd[G.seg['Right']].max())
-    off = np.abs(d - mid) / half
-    # each run sinks in turn on "darkness shall cover the earth", the porch last
-    order = {'Right': 0.0, 'Side': 0.15, 'Left': 0.3, 'Porch Right': 0.5, 'Porch Left': 0.6, 'Porch Front': 0.8}
-    lag = np.array([order[s] for s in seg])
-    tremble = Flicker(rng, G.N, 3.0, 9.0)
-    slow = Flicker(rng, G.N, 0.08, 0.3)
-    # the wandering point: each note of the tune moves it, by how far the tune moved
-    pos = np.zeros(len(LINE))
-    p = l0 + 160.0
-    for k, n in enumerate(LINE):
-        if k:
-            step = (n[2] - LINE[k - 1][2]) * 13.0
-            p += step + 5.5 + 4.0 * np.sign(rng.uniform(-1, 1))      # wandering, and drifting on
-            if p < l0 + 40 or p > r1 - 40:
-                p -= 2 * step
-        pos[k] = p
+    d = H.d
+    dist, far, reach = from_porch(H)
+    glit, sparks, fog = Glitter(G.N, seed, 11.0), Glitter(G.N, seed + 1, 8.0), Twinkle(G.N, seed + 2, 1.3)
+    tremble = Onsets([n for p in ('Vn1', 'Vn2') for n in PART[p]], 0, T_AIR)
+    voice = Onsets(VOICE, 0, T_AIR)
+    sung = Onsets(VOICE, T_AIR)
+    steps = Onsets(LINE, T_AIR)
+    darks = [t for t in DARK_WORDS if t >= T_AIR] + [BAR[19] + 1.67]
     for f in range(F):
         t = f * DT
-        # the bed: from a dim blue night down to the deepest blue-black, run by run
-        sink = np.clip((t - T_BEHOLD - lag * 6.0) / 9.0, 0, 1)
-        sink = smoothstep(0, 1, sink)
-        gross = smoothstep(T_GROSS, T_GROSS + 6.0, t)
-        lvl = 0.16 * (1 - sink) + 0.045 * sink - 0.012 * gross
-        lvl = lvl * (0.9 + 0.1 * slow(t))
-        # the strings' trembling figures, faint, until the air
-        tr = 0.025 * (1 - smoothstep(T_AIR - 2.0, T_AIR, t)) * np.maximum(tremble(t), 0)
-        fr = light(NIGHT, (lvl + tr) * (1 - sink * 0.5)) + light(BED, 0.06 * sink)
-        # the bass's voice in No. 10: a deep amber glow at the back of the porch, fading with the light
-        j = int(np.searchsorted(V_ON, t, side='right')) - 1
-        if 0 <= j and t < T_AIR - 0.05:
-            n = VOICE[j]
-            a = t - n[0]
-            on = 1.0 if a < n[1] else np.exp(-(a - n[1]) / 0.4)
-            g = np.exp(-(off / 0.45) ** 2) * front
-            fr += light(AMBER, (0.5 - 0.25 * gross) * on * smoothstep(0, 0.1, a) * g)
-        # the air: one dim point, wandering with the tune
-        if t >= T_AIR - 0.5:
-            k = int(np.searchsorted(L_ON, t, side='right')) - 1
-            k = max(k, 0)
-            a = t - L_ON[k]
-            c = pos[k] if k == 0 else pos[k - 1] + (pos[k] - pos[k - 1]) * smoothstep(0.0, 0.22, a)
-            shrink = 1.0
-            for tw in DARK_WORDS:
-                if tw >= T_AIR and 0 <= t - tw < 2.5:
-                    shrink = min(shrink, 0.55 + 0.45 * smoothstep(0.3, 2.5, t - tw))
-            seen = smoothstep(T_LIGHT1, T_LIGHT2 + 1.5, t)
-            if seen > 0:                                          # it turns toward the light
-                c = c + (mid - c) * 0.6 * seen
-            w = 12.0 * shrink
-            bright = (0.3 + 0.15 * np.exp(-a / 0.15)) * shrink * smoothstep(T_AIR - 0.5, T_AIR + 0.3, t)
-            fr += light(AMBER, bright * np.exp(-((d - c) / w) ** 2))
-        # the great light: a glow in the middle of Porch Front on the first "light", all of it on the second
-        if t >= T_LIGHT1 - 0.2:
-            a1 = smoothstep(T_LIGHT1 - 0.2, T_LIGHT1 + 1.2, t)
-            a2 = smoothstep(T_LIGHT2 - 0.1, T_LIGHT2 + 0.8, t)
-            r = 0.25 * a1 + 0.85 * a2
-            inside = smoothstep(r + 0.12, r - 0.12, off) * front
-            core = np.exp(-(off / max(0.15, r)) ** 2)
-            fr += light(GLORY, (0.4 * a1 + 0.5 * a2) * inside * (0.85 + 0.15 * core))
-            fr += light(GOLD, 0.3 * a2 * np.exp(-max(0.0, t - T_LIGHT2) / 1.2) * front)
-            dist = np.where(runs, np.minimum(np.abs(d - pf0), np.abs(d - pf1)), 1e9)
-            fr += light(GLORY, 0.3 * a2 * np.exp(-dist / 70.0) * runs)
-        out[f] = fr
-    return np.clip(out, 0, 1)
+        if t < T_AIR:
+            # ---- the storm: violet and blue rolling inwards, shaken by every note of the strings ----
+            col = cycle(STORM, d / 190.0 - 0.45 * t * np.sign(d - H.porch) * -1, 0.9)
+            k = tremble.count(t)
+            block = shake(d, k, 46.0)
+            lv = 0.3 + 0.5 * block * (0.45 + 0.55 * tremble.hit(t, 0.16))
+            lv = lv * smoothstep(0, 0.6, t)
+            fr = light(col, lv)
+            fr += light(hexc('#b070ff'), 0.75 * glit(t, 0.05 + 0.22 * tremble.hit(t, 0.1), 2.0))
+            # the shadows: black, with a burning violet edge, rolling in from both ends to the porch
+            if t > T_COVER - 0.5:
+                quick = 1.0 if t < T_GROSS else 1.8
+                a = (t - (T_COVER - 0.5)) if t < T_GROSS else (t - T_GROSS)
+                ph = (far + 0.30 * quick * a + (0 if t < T_GROSS else 0.2)) % 1.0
+                come = smoothstep(T_COVER - 0.5, T_COVER + 0.6, t)
+                shadow = smoothstep(0.0, 0.03, ph) * smoothstep(0.52, 0.40, ph)
+                edge = np.exp(-(ph / 0.022) ** 2) + np.exp(-((1 - ph) / 0.022) ** 2)
+                fr = fr * (1 - 0.97 * come * shadow)[:, None]
+                fr = over(fr, hexc('#c040ff'), come * np.clip(edge, 0, 1), 1.0)
+            # the bass: an amber ring for every note, out from the middle of Porch Front
+            if t >= T_BEHOLD:
+                r = rings(dist, t, voice, 620.0, 34.0, 2.4, 1.6, tail=60.0)
+                fr = over(fr, AMBER, r, 1.0)
+                core = H.m['Porch Front'] * np.exp(-voice.age(t) / 0.45)
+                fr = over(fr, cycle([FLAME, AMBER, GOLD], d / 40.0 - 4 * t, 1.0), core, 0.95)
+            # into the air: everything goes black for a breath
+            fr = fr * (1 - smoothstep(T_AIR - 0.35, T_AIR - 0.02, t))
+        else:
+            # ---- the air: a moving fog, and the crowd with its torches ----
+            seen = smoothstep(T_LIGHT1, T_LIGHT1 + 0.5, t)
+            come = smoothstep(T_AIR, T_AIR + 1.5, t)
+            col = cycle([BLUE, INDIGO, VIOLET, INDIGO], d / 260.0 + 0.5 * np.sin(0.5 * t) + 0.35 * t, 1.0)
+            wave = 0.5 + 0.5 * np.sin(2 * np.pi * (far * 2.2 + 0.28 * t))
+            fr = light(col, come * (0.16 + 0.34 * wave + 0.3 * fog(t, 0.3)))
+            fr = fr * (1 - 0.35 * steps.hit(t, 0.12))                # the fog ducks under each footfall
+            # "darkness": a black wave rolls out from the porch and blows the torches low
+            blow = np.zeros(G.N)
+            for td in darks:
+                a = t - td
+                if 0 <= a < 2.6:
+                    r = a * 0.75
+                    blow = np.maximum(blow, smoothstep(r + 0.02, r - 0.02, far) * smoothstep(r - 0.6, r - 0.38, far))
+                    fr = over(fr, PLUM, np.exp(-((far - r) / 0.025) ** 2), 1.0)
+            fr = fr * (1 - 0.95 * blow)[:, None]
+            # the torches: a step to every note, towards the porch
+            n = [c for tc, c in CROWD if t >= tc - 0.01][-1]
+            gap = 1.0 / n
+            s = steps.step(t, 0.2)
+            joined = [tc for tc, c in CROWD if t >= tc - 0.01][-1]
+            fresh = smoothstep(joined, joined + 0.5, t)
+            run = 0.2 * max(0.0, t - T_LIGHT1)
+            x = (far + 0.23 * s * gap + run) / gap
+            idx = np.round(x)
+            off = (x - idx) * gap * reach                          # units from the nearest torch, + is behind it
+            leap = 0.55 + 0.45 * steps.hit(t, 0.18)
+            wob = 0.75 + 0.5 * hash01(idx.astype(int) + 500, int(t * 11), seed)
+            size = 20.0 * leap * wob * (1 - 0.6 * blow)
+            body = np.exp(-(off / size) ** 2)
+            trail = np.where(off > 0, np.exp(-off / (34.0 * leap)), 0.0)
+            tc = np.asarray(TORCH)[idx.astype(int) % 4]
+            lit = fresh * (1 - 0.65 * blow)
+            fr = over(fr, tc, lit * np.clip(0.55 * trail + body, 0, 1), 0.95)
+            fr = over(fr, SUN, lit * np.exp(-(off / (0.35 * size)) ** 2), 0.95)
+            fr += light(GOLD, 0.9 * lit * sparks(t, 0.4 * steps.hit(t, 0.22) * trail, 1.6))
+            # the singer: rings of flame out over the walkers while he sings
+            r = rings(dist, t, sung, 640.0, 22.0, 1.6, 0.7)
+            fr = over(fr, FLAME, 0.75 * r * (1 - seen), 0.95)
+            # ---- the great light ----
+            if t >= T_LIGHT1 - 0.05:
+                a = t - T_LIGHT1
+                grow = 0.12 + 0.42 * smoothstep(0, 1.8, a)
+                ray = 0.5 + 0.5 * np.sin(2 * np.pi * (dist / 120.0 - 1.9 * t))
+                sun = smoothstep(grow + 0.06, grow - 0.06, far)
+                fr = over(fr, cycle(DAWN, dist / 120.0 - 1.9 * t, 0.8), sun * smoothstep(0, 0.2, a), 0.55 + 0.45 * ray)
+                fr = over(fr, SUN, H.m['Porch Front'] * (0.35 + 0.65 * np.exp(-a / 0.5)) * smoothstep(0, 0.1, a), 1.0)
+            if t >= T_LIGHT2 - 0.02:
+                a = t - T_LIGHT2
+                r = a / 0.55
+                inside = smoothstep(r + 0.02, r - 0.02, far)
+                ph = dist / 150.0 - 2.1 * t
+                ray = 0.5 + 0.5 * np.sin(2 * np.pi * ph)
+                fr = over(fr, cycle(DAWN, ph, 0.7), inside, 0.5 + 0.5 * ray)
+                fr = over(fr, SUN, np.exp(-((far - r) / 0.07) ** 2) + 0.9 * inside * np.exp(-a / 0.22), 1.0)
+                fr += light(SUN, 1.0 * glit(t, 0.35 * np.exp(-a / 2.5) + 0.08, 1.8) * inside)
+        out[f] = np.clip(fr, 0, 1)
+    return finish(out, G)
 
 
 def score(M, G):

@@ -1,18 +1,19 @@
-"""Glory to God: the angel speaks from the far porch, silver multiplies across the house, and the heavenly host sings.
+"""Glory to God: sparks multiply into a whole sky of angels, and the trumpets set off fireworks over the house.
 
-"And suddenly there was with the angel": the strings' quick figures shimmer faintly over the night fields, and the
-soprano's silver voice is a glow in the middle of Porch Front, the far light where the angel stands. On "a multitude of
-the heavenly host" silver sparks start to multiply out from the porch with every semiquaver of the violins, a few, then
-dozens, until by "praising God, and saying" the whole house is glittering.
+"And suddenly there was with the angel": a royal blue sky streams over the house, and the strings' quick figures
+shake it in blocks of light, swapping places on every beat. The soprano's voice is a burst of silver from the porch for
+every note. On "a multitude of the heavenly host" the sparks begin to multiply, cyan, pink, gold and white, a few, then
+hundreds, until on "praising God, and saying" the whole house is crackling with them.
 
-Then the chorus, and the trumpets play for the first time in the work. Handel marks them to sound from a distance, so
-they come from Porch Front, the farthest line, in bright gold: every trumpet note is a gold flare spreading out from
-the middle of the porch. "Glory to God in the highest" is high and bright on the far porch, the white-gold blazing
-brighter the higher the sopranos sing, with the first violins' runs as a silver glint racing along it. "And peace on
-earth", the tenors and basses alone, is low and warm on Left and Right, the fields, the porch sinking to an afterglow;
-the strings' soft repeated quavers rock the fields gently. The second "Glory", forte, spreads the glory down Porch Left
-and Porch Right toward the street; the third, fortissimo, fills the whole house, the trumpet flares running out to
-both ends. "Good will towards men" settles the house into warm gold, and the last chord holds it.
+Then the chorus, and the trumpets, for the first time in the work. Every trumpet note is a firework: a shell climbs from
+the street up the porch runs or along the wings and bursts where the note lies, gold, pink, blue or white, over stripes
+of scarlet and gold that march a step on every chord. The first violins' runs race along the house as a silver comet.
+"And peace on earth", the tenors and basses alone, quiet: the sky turns emerald and aqua, long slow waves that roll in
+from both ends of the house to the porch, with golden fireflies rising in them, a ring of warm light for every note.
+
+The second "Glory" has twice the fireworks; the third, fortissimo, fills the house from end to end, all the colours
+marching and bursting at once. "Good will towards men": every colour of the rainbow streams out from the porch
+together, and the last chord is one great gold burst with the sparks raining down.
 
 The music is Handel's own: Messiah No. 16, the soprano's whole recitative (bars 3-8), and No. 17 bars 1-7, 10-16, 26-28
 and 40-42 (here numbered on from No. 16: 9-15, 18-24, 34-36 and 48-50), transcribed from Prout's full score (Novello,
@@ -23,14 +24,17 @@ doubling and the organ joining for the fortissimo, the trumpets on their own dis
 
 render() and score() both read the notes from the excerpt."""
 import numpy as np
-from pixelhome.fx import DT, Flicker, hexc, light, nframes, smoothstep
+from pixelhome.carols import House
+from pixelhome.fx import DT, hexc, light, nframes, smoothstep
+from pixelhome.oratorio import Onsets, cycle, finish, from_porch, over, rings, shake
 from pixelhome.ring import Orchestra, excerpt
+from pixelhome.sparkle import Firework, Glitter, comet
 
 CODE = 'MS12'
 TITLE = 'Glory to God'
 KIND = 'show'
-DESCRIPTION = ("A multitude of the heavenly host: silver multiplies across the house, the trumpets sound for the first "
-               "time from the far porch in bright gold, and peace on earth glows warm on the fields.")
+DESCRIPTION = ("A multitude of the heavenly host: sparks multiply until the whole house crackles, and every trumpet note "
+               "sets off a firework over scarlet and gold.")
 VOICEOVER = 'And suddenly there was with the angel a multitude of the heavenly host.'
 
 EX = excerpt(__file__)
@@ -40,7 +44,6 @@ HOLD = 3.0
 D = round(END + HOLD, 2)
 PART = {p: sorted(n for n in EX['notes'] if n[5] == p)
         for p in ('Soprano', 'S', 'A', 'T', 'B', 'Tr1', 'Tr2', 'Vn1', 'Vn2', 'Va', 'Bassi')}
-CHORUS = PART['S'] + PART['A'] + PART['T'] + PART['B']
 T_GLORY = BAR[9]                                   # No. 17
 SING = [(p[0], p[1], p[3]) for p in EX['singing'] if p[2] == 'Soprano']
 T_MULT = next(a for a, b, w in SING if 'multitude' in w)
@@ -51,202 +54,124 @@ GLORIES = [(BAR[9], PEACE[0][0], 0), (BAR[18], PEACE[1][0], 1), (BAR[34], BAR[48
 T_GOOD = BAR[48]
 T_MEN = PART['S'][-1][0]
 
-NIGHT = hexc('#14204a')
-BED = hexc('#06081a')
-FIELD = hexc('#c07a30')
-SILVER = hexc('#e6f0ff')                           # the soprano, the angel
-GLORY = hexc('#fff2c8')                            # the chorus
-GOLD = hexc('#ffd040')                             # the trumpets
-WARM = hexc('#ffb860')                             # peace on earth
-
-
-def onsets(notes):
-    return np.array(sorted({round(n[0], 3) for n in notes}))
-
-
-def burst(t, ons, tau, attack=0.03):
-    """Per-frame envelope: each onset jumps to 1 and decays with time constant tau (the max over onsets)."""
-    e = np.zeros_like(t)
-    for o in ons:
-        a = t - o
-        e = np.maximum(e, np.where(a >= 0, smoothstep(0, attack, a) * np.exp(-np.maximum(a, 0) / tau), 0))
-    return e
-
-
-def sounding(t, notes, release=0.25):
-    """Per-frame 0..1: some note of these is sounding (with a short release)."""
-    e = np.zeros_like(t)
-    for n in notes:
-        a = t - n[0]
-        e = np.maximum(e, np.where(a >= 0, np.where(a < n[1], 1.0, np.exp(-(a - n[1]) / release)), 0))
-    return e
+ROYAL = hexc('#0830ff')
+NAVY = hexc('#0418a0')
+VIOLET = hexc('#8010ff')
+CYAN = hexc('#08c8ff')
+SILVER = hexc('#d0e4ff')                           # the soprano, the angel
+SUN = hexc('#ffe6a0')
+GOLD = hexc('#ffb010')                             # the trumpets
+SCARLET = hexc('#ff0c18')
+PINK = hexc('#ff2888')
+ORANGE = hexc('#ff6800')
+EMERALD = hexc('#00c850')
+AQUA = hexc('#00b8a8')
+TEAL = hexc('#007878')
+SPARKS = np.array([CYAN, PINK, GOLD, SILVER])
+SHELLS = [GOLD, PINK, CYAN, SUN, ORANGE]
+MARCH = [[SCARLET, GOLD, SCARLET, ORANGE], [ROYAL, GOLD, PINK, GOLD], [SCARLET, GOLD, ROYAL, SUN]]
+RAINBOW = [SCARLET, ORANGE, GOLD, EMERALD, ROYAL, VIOLET]
 
 
 def render(G, seed=12):
-    rng = np.random.default_rng(seed)
+    H = House(G)
     F = nframes(D)
-    t = np.arange(F) * DT
     out = np.zeros((F, G.N, 3))
-    d, seg = G.pd, G.seg_of
-    front = (seg == 'Porch Front').astype(float)
-    runs = np.isin(seg, ['Porch Left', 'Porch Right']).astype(float)
-    fields = np.isin(seg, ['Left', 'Right']).astype(float)
-    side = (seg == 'Side').astype(float)
-    pf = G.pd[G.seg['Porch Front']]
-    pf0, pf1 = float(pf.min()), float(pf.max())
-    mid, half = 0.5 * (pf0 + pf1), 0.5 * (pf1 - pf0)
-    off = np.abs(d - mid)                                        # along the path from the middle of the porch
-    run_dist = np.where(runs > 0, np.minimum(np.abs(d - pf0), np.abs(d - pf1)), 1e9)
-    l0, l1 = float(G.pd[G.seg['Left']].min()), float(G.pd[G.seg['Left']].max())
-    r0, r1 = float(G.pd[G.seg['Right']].min()), float(G.pd[G.seg['Right']].max())
-    # the fields lie toward the street: brightest at their porch ends, fading to the far ends
-    field_u = np.where(seg == 'Left', (d - l0) / (l1 - l0), np.where(seg == 'Right', (r1 - d) / (r1 - r0), 0))
-    twinkle = Flicker(rng, G.N, 0.15, 0.6)
-    shimmer = Flicker(rng, G.N, 4.0, 11.0)
-
-    # sections, as per-frame envelopes
-    in_glory = np.zeros(F)
-    for g0, g1, _ in GLORIES:
-        in_glory = np.maximum(in_glory, smoothstep(g0 - 0.1, g0 + 0.15, t) * (1 - smoothstep(g1 - 0.2, g1 + 1.2, t)))
-    spread = np.zeros(F)                                          # how far the glory reaches: 0 porch, 1 runs, 2 house
-    for g0, g1, k in GLORIES:
-        spread = np.where(t >= g0 - 0.1, float(k), spread)
-    peace = np.zeros(F)
-    for p0, p1 in PEACE:
-        peace = np.maximum(peace, smoothstep(p0 - 0.1, p0 + 0.6, t) * (1 - smoothstep(p1 - 0.4, p1 + 0.4, t)))
-    good = smoothstep(T_GOOD - 0.2, T_GOOD + 1.0, t)
-    final = smoothstep(T_MEN - 0.05, T_MEN + 0.6, t)
-    recit = 1 - smoothstep(T_GLORY - 0.6, T_GLORY + 0.1, t)
-
-    # the angel: the soprano's syllables
-    sop = PART['Soprano']
-    angel = 0.3 * sounding(t, sop, 0.6) + 0.25 * burst(t, onsets(sop), 0.35)
-    angel *= smoothstep(T_SUDDEN - 0.3, T_SUDDEN + 0.2, t)
-    # the chorus on the far porch: brighter the higher the sopranos sing
-    s_on = onsets(PART['S'])
-    s_hit = burst(t, s_on, 0.45)
-    s_pitch = np.zeros(F)
-    for n in PART['S']:
-        s_pitch = np.where(t >= n[0] - 0.02, n[2], s_pitch)
-    s_high = np.clip((s_pitch - 69) / 9.0, 0, 1)
-    choir = sounding(t, CHORUS, 0.5)
-    # the trumpets: each note a gold flare from the middle of the porch
-    tr_on = onsets(PART['Tr1'] + PART['Tr2'])
-    # peace on earth: the tenors and basses, low and warm
-    low = [n for n in PART['T'] + PART['B'] if any(p0 - 0.05 <= n[0] < p1 for p0, p1 in PEACE)]
-    low_on = onsets(low)
-    low_hold = sounding(t, low, 0.8)
-    rock = [n for n in PART['Vn1'] if any(p0 + 2.0 <= n[0] < p1 for p0, p1 in PEACE) and n[1] < 0.3]
-    rock_on = onsets(rock)
-    # the first violins' runs in the glories: a silver glint along the porch
-    v1 = [n for n in PART['Vn1'] if n[0] >= T_GLORY - 0.01]
-    v1_on = np.array([n[0] for n in v1])
-    v1_m = np.array([n[2] for n in v1])
-
-    # the multitude: silver sparks on the violins' semiquavers, multiplying from the porch outward
-    sparks = []
-    for n in PART['Vn1']:
-        if n[0] < T_SUDDEN or n[0] >= T_GLORY:
+    d = H.d
+    dist, far, reach = from_porch(H)
+    crackle, sparks, flies = Glitter(G.N, seed, 10.0), Glitter(G.N, seed + 1, 8.0), Glitter(G.N, seed + 2, 1.6)
+    beat8 = Onsets([x * (BAR[4] - BAR[3]) / 8 for x in range(int(8 * T_GLORY / (BAR[4] - BAR[3])) + 1)], 0, T_GLORY)
+    voice = Onsets(PART['Soprano'])
+    chords = Onsets([n for p in ('S', 'A', 'T') for n in PART[p]])
+    low = Onsets(PART['T'])
+    strings = Onsets(PART['Vn1'])
+    violins = PART['Vn1']
+    # the fireworks: a shell for every trumpet note, timed to burst on it, higher notes nearer the porch
+    shows = []
+    tr = sorted({(round(n[0], 3), n[2]) for n in PART['Tr1']})
+    for i, (t0, m) in enumerate(tr):
+        g = next((k for a, b, k in GLORIES if a - 0.01 <= t0 < b), None)
+        if g is None:
             continue
-        g = (n[0] - T_MULT) / (T_PRAISE - T_MULT)               # 0 at "a multitude", 1 at "praising God"
-        if g < 0 and rng.uniform() > 0.35:
-            continue
-        k = 1 if g < 0 else int(min(30, round(1 + 2 ** (4.9 * min(g, 1.0)))))
-        width = 40.0 + 1300.0 * np.clip(g, 0, 1) ** 1.6       # out from the porch, then over the whole house
-        for _ in range(k):
-            p = mid + rng.normal(0, width)
-            if g > 0.75 and rng.uniform() < 0.4:
-                p = rng.uniform(0, G.length)
-            p = float(np.clip(p, 0, G.length))
-            sparks.append((n[0] + rng.uniform(0, 0.08), int(np.argmin(np.abs(G.pd[G.path] - p))), rng.uniform(0.6, 1.0)))
-    sparks.sort()
-    sp_t = np.array([s[0] for s in sparks])
-    sp_i = np.array([s[1] for s in sparks], int)                # path index
-    sp_a = np.array([s[2] for s in sparks])
-    host = smoothstep(T_MULT, T_PRAISE + 1.0, t) * (1 - smoothstep(T_GLORY - 0.8, T_GLORY + 0.3, t))
-    host_w = 60.0 + 1300.0 * smoothstep(T_MULT, T_PRAISE + 0.5, t) ** 1.6
-    LIFE = 0.55
-
+        for j in range(1 + g):
+            side = -1 if (i + j) % 2 else 1
+            at01 = [0.0, 0.34, 0.68, 0.5, 0.86, 0.2][(i * 2 + 3 * j) % 6]
+            span = H.porch if side < 0 else H.L - H.porch
+            at = H.porch + side * at01 * span
+            start = at - side * (-0.22 if at01 < 0.5 else 0.22) * span
+            shows.append((Firework(t0 - 0.28, start, at, 0.28, 150.0 + 40 * g, 420.0, 1.5), SHELLS[(i + 2 * j) % 5]))
     for f in range(F):
-        tt = t[f]
-        tw = 0.85 + 0.15 * twinkle(tt)
-        # the night: a dim blue bed, the fields faintly warm; it lifts as the glory comes and stays up after
-        lift = smoothstep(T_GLORY - 0.5, T_GLORY + 2.0, tt)
-        fr = light(NIGHT, (0.11 + 0.04 * lift) * tw) + light(BED, 0.05)
-        fr += light(FIELD, (0.11 + 0.05 * field_u + 0.05 * lift) * fields * tw)
-        # the strings' figures before the angel speaks, faint shimmer on the porch and fields
-        if recit[f] > 0:
-            fr += light(SILVER, 0.04 * recit[f] * np.maximum(shimmer(tt), 0) * (front + 0.5 * fields))
-        # the angel
-        if angel[f] > 0.002:
-            g = np.exp(-(off / (0.35 * half)) ** 2) * front
-            fr += light(SILVER, angel[f] * recit[f] * g + 0.08 * angel[f] * recit[f] * front)
-        # the multitude: sparks, and a silver haze where they are
-        if host[f] > 0:
-            fr += light(SILVER, 0.2 * host[f] * np.exp(-(off / host_w[f]) ** 2) * tw)
-        if len(sp_t) and tt >= sp_t[0] and tt < T_GLORY + LIFE:
-            j0, j1 = np.searchsorted(sp_t, tt - LIFE), np.searchsorted(sp_t, tt, side='right')
-            if j1 > j0:
-                age = tt - sp_t[j0:j1]
-                a = sp_a[j0:j1] * np.exp(-age / 0.22) * smoothstep(0, 0.03, age) * 0.8
-                buf = np.zeros(G.N)
-                pi = sp_i[j0:j1]
-                for dk, w in ((-1, 0.45), (0, 1.0), (1, 0.45)):
-                    np.add.at(buf, G.path[np.clip(pi + dk, 0, G.N - 1)], a * w)
-                fr += light(SILVER, np.minimum(buf, 1.0))
-        # the glory on the far porch
-        ig = in_glory[f]
-        if ig > 0:
-            k = spread[f]
-            lvl = (0.45 + 0.35 * s_high[f]) * choir[f] + 0.15
-            lvl = lvl * (0.8 + 0.1 * k) + 0.35 * s_hit[f] * (0.7 + 0.15 * k)
-            core = 0.75 + 0.25 * np.exp(-(off / (0.6 * half)) ** 2)
-            fr += light(GLORY, ig * lvl * core * front)
-            if k >= 1:                                          # spilling down the porch runs toward the street
-                fr += light(GLORY, ig * (0.7 * lvl) * np.exp(-run_dist / (260.0 + 150 * (k - 1))) * runs)
-            if k >= 2:                                          # the whole house
-                house = fields + 0.6 * side + runs
-                fr += light(GLORY, ig * (0.32 * choir[f] + 0.18 * s_hit[f]) * house)
-            # the glint of the first violins' runs
-            j = int(np.searchsorted(v1_on, tt, side='right')) - 1
-            if j >= 0 and tt - v1_on[j] < 0.6:
-                p = pf0 + np.clip((v1_m[j] - 62) / 26.0, 0, 1) * (pf1 - pf0)
-                fr += light(SILVER, ig * 0.4 * np.exp(-((d - p) / 14.0) ** 2) * front)
-        # the trumpets: gold flares spreading from the middle of the porch, farther the louder the glory
-        j = int(np.searchsorted(tr_on, tt, side='right')) - 1
-        if j >= 0 and tt - tr_on[j] < 1.2:
-            a = tt - tr_on[j]
-            k = spread[f]
-            reach = (0.6 * half) + a * (300.0 + 900.0 * k)
-            ring = np.exp(-((off - min(reach, half + 1600 * (k >= 2) + 300 * (k >= 1))) / (40.0 + 60 * a)) ** 2)
-            body = np.exp(-(off / (0.45 * half)) ** 2)
-            mask = front if k < 1 else (front + runs if k < 2 else np.ones(G.N))
-            amp = (0.5 + 0.12 * k) * np.exp(-a / 0.4) * smoothstep(0, 0.03, a)
-            fr += light(GOLD, amp * np.maximum(body * front, 0.8 * ring) * mask)
-        # peace on earth: Left and Right warm, low
-        pc = peace[f]
-        if pc > 0:
-            jh = low_hold[f]
-            hit = 0.0
-            jj = int(np.searchsorted(low_on, tt, side='right')) - 1
-            if jj >= 0:
-                hit = np.exp(-(tt - low_on[jj]) / 0.6)
-            glow = pc * (0.28 + 0.2 * jh + 0.12 * hit) * (0.55 + 0.45 * field_u)
-            fr += light(WARM, glow * fields)
-            jr = int(np.searchsorted(rock_on, tt, side='right')) - 1
-            if jr >= 0 and tt - rock_on[jr] < 0.5:
-                a = tt - rock_on[jr]
-                wave = np.exp(-((field_u - (0.9 - 0.6 * (jr % 2))) / 0.25) ** 2)
-                fr += light(WARM, pc * 0.12 * np.exp(-a / 0.2) * wave * fields)
-            fr += light(GLORY, pc * 0.1 * front)                # the porch's afterglow
-        # good will towards men: the house settles into warm gold; the last chord holds it
-        if good[f] > 0:
-            hit = s_hit[f] * (1 - final[f])
-            fr += light(GOLD, good[f] * (0.18 + 0.1 * hit + 0.2 * final[f]) * (fields + runs + 0.6 * side))
-            fr += light(GOLD, good[f] * (0.25 + 0.15 * hit + 0.25 * final[f]) * front)
-            fr += light(GLORY, good[f] * (0.12 + 0.08 * final[f]) * fields)
-        out[f] = fr
-    return np.clip(out, 0, 1)
+        t = f * DT
+        if t < T_GLORY:
+            # ---- the recitative: a blue sky shaken by the strings, and the sparks multiplying ----
+            many = 0.04 + 0.16 * smoothstep(T_SUDDEN, T_MULT, t) + 0.5 * smoothstep(T_MULT, T_GLORY - 1.0, t)
+            q = beat8.count(t)
+            col = cycle([ROYAL, VIOLET, NAVY, CYAN], dist / 230.0 - 0.45 * t, 1.0)
+            fr = light(col, smoothstep(0, 0.4, t) * (0.24 + 0.42 * shake(d, q, 52.0) * (0.5 + 0.5 * beat8.hit(t, 0.2))))
+            fr = over(fr, SILVER, rings(dist, t, voice, 600.0, 26.0, 2.0, 1.0, tail=60.0), 1.0)
+            fr = over(fr, SILVER, H.m['Porch Front'] * np.exp(-voice.age(t) / 0.3) * shake(d, q, 18.0), 1.0)
+            g = crackle(t, many, 1.5)
+            fr = over(fr, SPARKS[crackle.pick(t, 4)], np.minimum(1, 2 * g), g ** 0.5)
+        else:
+            peace = next((p for p in PEACE if p[0] - 0.02 <= t < p[1]), None)
+            glory = next((g for g in GLORIES if g[0] - 0.02 <= t < g[1]), None)
+            if peace:
+                # ---- peace on earth: long green waves rolling in from both ends ----
+                a = t - peace[0]
+                wave = 0.5 + 0.5 * np.sin(2 * np.pi * (dist / 250.0 + 0.36 * t))
+                fr = light(cycle([EMERALD, AQUA, TEAL, AQUA], dist / 250.0 + 0.36 * t, 1.0), 0.25 + 0.5 * wave)
+                x = np.abs(reach - dist)
+                fr = over(fr, ORANGE, rings(x, t, low, 430.0, 34.0, 2.8, 1.8, tail=80.0), 0.95)
+                fr += light(GOLD, 0.95 * flies(t, 0.2, 1.5))
+                r = a / 0.9                                     # it washes over the scarlet
+                if r < 1.1:
+                    fr = fr * smoothstep(1 - r - 0.03, 1 - r + 0.03, far)[:, None]
+                    fr = over(fr, SUN, np.exp(-((far - (1 - r)) / 0.04) ** 2), 0.9)
+            elif glory:
+                # ---- glory: the house marches a stripe on every chord, the trumpets burst over it ----
+                g = glory[2]
+                q = chords.step(t, 0.1) + 0.22 * strings.step(t, 0.1) + 0.3 * t     # and on with the strings under a held chord
+                e = max(chords.hit(t, 0.22), 0.55 * strings.hit(t, 0.12))
+                width = (64.0, 52.0, 44.0)[g]
+                col = cycle(MARCH[g], dist / width - q, 0.12)
+                fr = light(col, 0.46 + 0.06 * g + 0.45 * e)
+                fr = fr * (0.55 + 0.45 * smoothstep(0.02, 0.14, (dist / width - q) % 1))[:, None]
+                for fw, c in shows:
+                    if 0 <= t - fw.t0 < 1.8:
+                        shell, ring_, ember = fw(d, t)
+                        hole = np.clip((np.abs(d - fw.at) < 420 * max(0, t - fw.burst)) * np.exp(-max(0, t - fw.burst) / 0.35)
+                                       * (np.abs(d - fw.at) < fw.reach), 0, 1) if t >= fw.burst else 0 * d
+                        fr = fr * (1 - 0.75 * hole)[:, None]             # the burst stands out against a dark sky
+                        fr = over(fr, SUN, np.clip(shell, 0, 1), 1.0)
+                        fr = over(fr, c, np.clip(1.4 * ring_, 0, 1), 1.0)
+                        k = sparks(t, np.clip(1.4 * ember, 0, 1), 1.4)
+                        fr = over(fr, c, np.minimum(1, 1.5 * k), 1.0)
+                # the violins' runs: a silver comet racing along the house, out on one bar and back on the next
+                i = int(t / 1.5)
+                run = (t / 1.5 - i)
+                fast = [n for n in violins if t - 0.3 < n[0] <= t]
+                if len(fast) >= 2:
+                    way = 1 if i % 2 else -1
+                    head = H.L * (run if way > 0 else 1 - run)
+                    core, tail = comet(d, head, 80.0, way, 10.0)
+                    fr = over(fr, SILVER, np.clip(core + 0.6 * tail, 0, 1), 1.0)
+            else:
+                # ---- good will towards men: the rainbow streaming out from the porch, and the last great burst ----
+                lead = chords.hit(t, 0.3)
+                ph = dist / 130.0 - 0.9 * t
+                fr = light(cycle(RAINBOW, ph, 0.7), 0.5 + 0.25 * np.sin(2 * np.pi * 2 * ph) + 0.25 * lead)
+                fr += light(SUN, 0.95 * crackle(t, 0.06 + 0.15 * lead, 1.6))
+                a = t - T_MEN
+                if a >= 0:
+                    r = a / 0.7
+                    inside = smoothstep(r + 0.02, r - 0.02, far)
+                    ray = 0.5 + 0.5 * np.sin(2 * np.pi * (dist / 80.0 - 1.6 * t))
+                    fr = over(fr, cycle([GOLD, ORANGE, GOLD, PINK], dist / 160.0 - 0.8 * t, 0.8), inside, 0.5 + 0.5 * ray)
+                    fr = over(fr, SUN, np.exp(-((far - r) / 0.06) ** 2), 1.0)
+                    g = crackle(t, inside * (0.12 + 0.5 * np.exp(-a / 1.2)), 1.5)
+                    fr = over(fr, SPARKS[crackle.pick(t, 4)], np.minimum(1, 2 * g), g ** 0.5)
+        out[f] = np.clip(fr, 0, 1)
+    return finish(out, G)
 
 
 def score(M, G):

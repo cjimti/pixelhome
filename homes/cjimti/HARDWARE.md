@@ -6,7 +6,7 @@ file is the controller, power, wiring and what it measures. Keep it current when
 ## Controller: Kulp K8-PB at `fpp2.local`
 
 - **Board**: [Kulp K8-PB](https://kulplights.com/manuals/boards/k8-pb/) rev 2.5 on a PocketBeagle 2, running FPP
-  10.4. Web UI and API over plain http (`http://fpp2.local`, no https). On Wi-Fi.
+  10.5. Web UI and API over plain http (`http://fpp2.local`, no https). On Wi-Fi.
 - **Ports**: 8 pixel ports (BBB48String), each behind its own eFuse that trips at about 5.2 A. Kulp rates a port at
   800 pixels of data; power, not data, is the limit here. The board has **no reverse-polarity protection**. On rev 2.5
   port 2's enable is always on. Board input V+ 5-18 V.
@@ -23,6 +23,22 @@ file is the controller, power, wiring and what it measures. Keep it current when
   a run's count changes (see [Re-stringing a run](#re-stringing-a-run)), after the sync has put FSEQs with the new
   channel count on the player.
 - **Settings**: brightness 80% on both ports, gamma 1.0. Sequences are rendered for that.
+
+### Lights running fast (FPP 10.5)
+
+On 2026-12-13 fpp2 played the lights too fast: each show ended seconds before its music, and by evening the program was
+about 15 minutes ahead of its published times (#181). The cause is a bug in FPP 10.5,
+[FalconChristmas/fpp#3248](https://github.com/FalconChristmas/fpp/issues/3248): a race can start a second channel
+output thread, and both push frames until `fppd` restarts. FPP's master has the fix (`1dd7a7991`); no release did yet.
+
+- **Workaround, on since that night**: `alwaysTransmit` = 1 (`PUT /api/settings/alwaysTransmit`, then restart `fppd`).
+  The output thread then runs all the time instead of starting again for each sequence. Over the next 15 minutes every
+  piece ran at 0.9999-1.0000 of real time. It is a reading of FPP's source, not a proven cure: if the lights run fast
+  again, restart `fppd`, which clears it. Set it back to 0 once fpp2 runs a release with the fix.
+- **To check**: `GET /api/fppd/status` twice, a minute apart in one sequence; `seconds_played` should move a minute.
+  Do it after every FPP update, settings change or restart.
+- **To rejoin a night's program**: "Start Playlist At Item" counts the playlist's own blocks from 1, not the songs
+  inside them. A playlist started by hand holds the scheduler off until it ends.
 
 ## Pixels and ports
 

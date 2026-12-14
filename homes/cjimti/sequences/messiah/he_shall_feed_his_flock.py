@@ -1,21 +1,19 @@
-"""He Shall Feed His Flock: slow warm waves roll in toward the porch, and the lights gather there like a flock.
+"""He Shall Feed His Flock: eyes open along the roofline, a stag leaps the house, and the lambs come home at sunset.
 
-"Then shall the eyes of the blind be opened": the house is dim and warm, and the alto speaks in soft rose-violet from
-the middle of Porch Front. On "opened" a row of small lights opens across the wings and the porch sides, each one
-widening from a point like an eye opening; on "unstopped" they ring once. "Then shall the lame man leap as an hart":
-a light bounds along the house in three leaps, from Left round the porch to Right. "And the tongue of the dumb shall
-sing": the strings' two forte chords bloom the whole house warm.
+"Then shall the eyes of the blind be opened": the house is dark violet, and on "opened" pairs of eyes open all along the
+roofline, blue, green and gold, and look left and right, and blink. "And the ears of the deaf unstopped" rings them
+with two waves of turquoise. "Then shall the lame man leap as an hart": a stag of gold light springs the length of the
+house in three great bounds, dust flying where it lands. "And the tongue of the dumb shall sing": the strings' two
+forte chords blow the whole house open in pink and gold.
 
-Then the siciliano. The house breathes in slow, wide waves of warm rose and amber that roll in from both ends toward
-Porch Front, one crest every half bar, rocking with the 12/8 lilt. Scattered over Left and Right are the flock, a dozen
-soft warm-white lights; while the alto sings "He shall feed His flock like a shepherd, and He shall gather the lambs
-with His arm", they drift in toward the porch on every long note of the tune, step by step, and by "with His arm" they
-are gathered on the porch sides. The alto's own light, rose, glows at the middle of Porch Front.
+Then the siciliano, and the sunset. Wide bands of rose, coral, amber and violet roll in from both ends towards the porch,
+two to a bar, rocking with the lilt. The lambs are out at the ends of the house, white and woolly, and on every long note
+of the alto's tune, "He shall feed His flock like a shepherd, and He shall gather the lambs with His arm", they
+trot a few steps nearer, bouncing, until they are all gathered on the porch, and her voice rings out over them in rose.
 
-The soprano takes the tune a fourth higher, "Come unto Him, all ye that labour", in silver: her light opens out from the
-porch farther with each "come", the waves turn silver-gold, and the flock settles on Porch Front around her. "And He
-will give you rest": the waves smooth out into one even warm light, and the last chord holds, the flock at rest on the
-porch.
+The soprano takes the tune up a fourth, "Come unto Him", and night comes: the bands turn blue, turquoise and silver,
+stars come out, and each high note opens a fan of gold light from the porch out to the ends. "And He will give you
+rest": the lambs settle, and the whole house rocks in slow gold and rose under the stars to the last chord.
 
 The music is Handel's own: Messiah No. 19, the alto recitative complete, and from No. 20 the alto's first statement
 from its upbeat to "with His arm" and the soprano's "Come unto Him" from its upbeat to "He will give you rest" and the
@@ -26,14 +24,17 @@ harpsichord continuo; the alto's line on violas with a clarinet, the soprano's o
 
 render() and score() both read the notes from the excerpt."""
 import numpy as np
-from pixelhome.fx import DT, Flicker, hexc, light, nframes, smoothstep
+from pixelhome.carols import House
+from pixelhome.fx import DT, hexc, light, nframes, smoothstep
+from pixelhome.oratorio import Onsets, cycle, finish, from_porch, over, rings
 from pixelhome.ring import Orchestra, excerpt
+from pixelhome.sparkle import Glitter, Twinkle, hash01
 
 CODE = 'MS14'
 TITLE = 'He Shall Feed His Flock'
 KIND = 'show'
-DESCRIPTION = ("Slow, wide, warm waves roll in toward the porch to the siciliano, and the house's lights gather there "
-               "like a flock: first to the alto's rose, then around the soprano's silver, \"Come unto Him\".")
+DESCRIPTION = ("Eyes open along the roofline, a stag leaps the length of the house, and woolly lambs trot home to the porch "
+               "through a rolling sunset that turns to starlight.")
 VOICEOVER = 'He shall feed His flock like a shepherd, and He will give you rest.'
 
 EX = excerpt(__file__)
@@ -58,127 +59,143 @@ T_OPENED = [n[0] for n in ALTO if n[0] < T_AIR][14]            # "o-pened"
 T_UNSTOP = [n[0] for n in ALTO if BAR[4] + 1.0 < n[0] < BAR[5]][1]      # "un-stop-ped"
 T_LEAP = [n[0] for n in ALTO if BAR[5] <= n[0] < BAR[6]][4:7]   # "leap as an"
 T_SING = [BAR[8], BAR[8] + (BAR[8] - BAR[7]) / 4]             # the forte chords
-ALTO_LONG = [n[0] for n in ALTO if n[0] >= T_AIR - 0.01 and n[1] >= BEAT * 0.6]   # the tune's long notes: the flock steps
+ALTO_LONG = [n[0] for n in ALTO if n[0] >= T_AIR - 0.01 and n[1] >= BEAT * 0.6]   # the tune's long notes: the lambs step
 COMES = [n[0] for n in SOP if n[2] >= 77 and n[1] >= BEAT * 0.6] or [T_COME]
 T_REST = first('give you rest', T_COME)
 
-ROSE = hexc('#c890d8')                      # the alto
-SILVER = hexc('#e6f0ff')                    # the soprano
-AMBER = hexc('#ffa860')
-WARM = hexc('#ffc890')
-SHEEP = hexc('#fff0dc')
-DUSK = hexc('#1a1838')
-
-
-def steps(t, onsets, n_total):
-    """0..1: the share of onsets passed by t, each step eased over most of a beat."""
-    if not len(onsets) or t <= onsets[0]:
-        return 0.0
-    k = int(np.searchsorted(onsets, t, side='right'))
-    a = smoothstep(0.0, BEAT * 0.8, t - onsets[k - 1])
-    return min(1.0, (k - 1 + a) / n_total)
+ROSE = hexc('#ff2078')                      # the alto
+CORAL = hexc('#ff3c10')
+AMBER = hexc('#ff8c00')
+GOLD = hexc('#ffb010')
+VIOLET = hexc('#7a10f0')
+PLUM = hexc('#5008a0')
+BLUE = hexc('#0838ff')
+TURQ = hexc('#00c8d0')
+NAVY = hexc('#0418a0')
+SILVER = hexc('#c8e0ff')                    # the soprano
+WOOL = hexc('#fff4e0')
+GREEN = hexc('#10e050')
+SUN = hexc('#ffe6a0')
+SUNSET = [ROSE, CORAL, AMBER, VIOLET]
+NIGHT = [BLUE, TURQ, NAVY, VIOLET]
+IRIS = np.array([TURQ, GREEN, GOLD, hexc('#30a0ff')])
+EYES = 112.0                                # the pairs of eyes' spacing
 
 
 def render(G, seed=14):
-    rng = np.random.default_rng(seed)
+    H = House(G)
     F = nframes(D)
     out = np.zeros((F, G.N, 3))
-    d, seg = G.pd, G.seg_of
-    side = seg == 'Side'
-    front = seg == 'Porch Front'
-    runs = np.isin(seg, ['Porch Left', 'Porch Right'])
-    wings = np.isin(seg, ['Left', 'Right'])
-    pf = G.pd[G.seg['Porch Front']]
-    pf0, pf1 = float(pf.min()), float(pf.max())
-    mid, half = 0.5 * (pf0 + pf1), 0.5 * (pf1 - pf0)
-    off = np.abs(d - mid) / half
-    to_porch = np.clip(np.maximum(pf0 - d, d - pf1), 0, None)          # distance along the line to Porch Front
-    l0, r1 = float(G.pd[G.seg['Left']].min()), float(G.pd[G.seg['Right']].max())
-    breathe = Flicker(rng, G.N, 0.08, 0.25)
-    # the eyes that open: eight points on the wings and the porch sides
-    eyes = np.concatenate([rng.uniform(l0 + 30, pf0 - 40, 4), rng.uniform(pf1 + 40, r1 - 30, 4)])
-    # the flock: twelve lights on Left and Right that walk in to the porch sides, then onto Porch Front
-    n = 12
-    start = np.concatenate([np.sort(rng.uniform(l0 + 20, pf0 - 430, n // 2)),
-                            np.sort(rng.uniform(pf1 + 380, r1 - 20, n // 2))])
-    mid_t = np.concatenate([pf0 - np.linspace(360, 30, n // 2), pf1 + np.linspace(30, 330, n // 2)])
-    end_t = mid + np.concatenate([np.linspace(-0.9, -0.15, n // 2), np.linspace(0.15, 0.9, n // 2)]) * half
-    bob = rng.uniform(0, 2 * np.pi, n)
-    a_long = np.array(ALTO_LONG)
-    s_long = np.array([x[0] for x in SOP if x[1] >= BEAT * 0.6])
-    a_on = np.array([x[0] for x in ALTO])
-    s_on = np.array([x[0] for x in SOP])
+    d = H.d
+    dist, far, reach = from_porch(H)
+    glit, stars = Glitter(G.N, seed, 10.0), Twinkle(G.N, seed + 2, 1.1)
+    speech = Onsets(ALTO, 0, T_AIR)
+    alto, sop = Onsets(ALTO, T_AIR, T_COME), Onsets(SOP)
+    trot = Onsets(ALTO_LONG)
+    pair = np.floor(d / EYES).astype(int)
+    inpair = (d / EYES - pair - 0.5) * EYES                        # units from the middle of the pair
+    who = hash01(pair, seed)
+    land = [H.a['Left'], H.b['Porch Left'], H.a['Porch Right'], H.L * 0.97]         # where the stag's bounds touch down
     for f in range(F):
         t = f * DT
-        air = smoothstep(T_AIR - 0.5, T_AIR + 1.5, t)
-        rest = smoothstep(T_REST, T_REST + 3.5, t)
-        silver = smoothstep(T_COME - 0.5, T_COME + 4.0, t)
-        # the bed: dim dusk in the recitative; in the air, slow warm waves rolling in toward the porch
-        fr = light(DUSK, 0.1 * np.ones(G.N))
-        lilt = (t - T_AIR) / BEAT
-        lilt = lilt + 0.18 * np.sin(2 * np.pi * lilt)                     # long-short, the siciliano's rock
-        wave = 0.5 + 0.5 * np.cos(2 * np.pi * (to_porch / 520.0 + lilt / 2.0))
-        wave = (1 - rest) * wave + rest * 0.6
-        warm = (1 - silver)[..., None] * (0.55 * AMBER + 0.45 * ROSE) + silver * (0.5 * WARM + 0.5 * SILVER)
-        lvl = air * (0.11 + 0.23 * wave) * (0.94 + 0.06 * breathe(t)) + 0.12 * (1 - air)
-        lvl = lvl * (1 - 0.35 * side)
-        fr += light(warm, lvl)
-        if t < T_AIR + 1.0:
-            # the eyes of the blind, opened
-            if t >= T_OPENED - 0.1:
-                o = smoothstep(T_OPENED - 0.1, T_OPENED + 1.6, t) * (1 - air)
-                ring = 1 + 0.8 * np.exp(-max(0.0, t - T_UNSTOP) / 0.5) * (t >= T_UNSTOP)
-                w = 3.0 + 12.0 * o
-                e = np.max(np.exp(-((d[:, None] - eyes[None]) / w) ** 2), axis=1)
-                fr += light(WARM, 0.4 * o * ring * e * (~side))
-            # the lame man leaps as an hart: three bounds, Left, the porch, Right
-            for i, tl in enumerate(T_LEAP):
-                a = t - tl
-                if 0 <= a < 0.9:
-                    c = [l0 + 0.45 * (pf0 - l0), mid, pf1 + 0.55 * (r1 - pf1)][i]
-                    hop = np.sin(np.pi * min(a / 0.5, 1.0))
-                    fr += light(WARM, 0.85 * np.exp(-a / 0.5) * np.exp(-((d - c) / (20 + 60 * hop)) ** 2))
-            # the tongue of the dumb shall sing: two warm blooms
-            for tc in T_SING:
-                if t >= tc:
-                    fr += light(WARM, 0.55 * np.exp(-(t - tc) / 0.5) * np.ones(G.N))
-            # the alto's syllables in the recitative: rose at the middle of Porch Front
-            j = int(np.searchsorted(a_on, t, side='right')) - 1
-            if j >= 0 and ALTO[j][0] < T_AIR - 0.1:
-                nn = ALTO[j]
-                a = t - nn[0]
-                env = (1.0 if a < nn[1] else np.exp(-(a - nn[1]) / 0.3)) * smoothstep(0, 0.05, a)
-                fr += light(ROSE, 0.42 * env * np.exp(-(off / 0.45) ** 2) * front)
-        # the voices in the air: the alto's rose, then the soprano's silver, at the porch, opening out with "come"
-        for part, on, col, t0, t1 in ((ALTO, a_on, ROSE, T_AIR - 0.1, T_COME), (SOP, s_on, SILVER, T_COME - 0.1, D)):
-            if t0 <= t < t1 + 1.5:
-                j = int(np.searchsorted(on, t, side='right')) - 1
-                if j >= 0:
-                    nn = part[j]
-                    a = t - nn[0]
-                    env = (1.0 if a < nn[1] else np.exp(-(a - nn[1]) / 0.6)) * smoothstep(0, 0.15, a)
-                    env *= 1 - smoothstep(t1, t1 + 1.5, t)
-                    reach = 0.5 + 0.25 * (nn[2] - (65 if part is ALTO else 70)) / 7
-                    if part is SOP:
-                        k = int(np.searchsorted(np.array(COMES), t, side='right'))
-                        reach += 0.5 * min(k, 3) * (1 - 0.5 * rest)
-                    g = np.exp(-(off / max(0.3, reach)) ** 2) * front + \
-                        np.exp(-(to_porch / (90 + 260 * max(0.0, reach - 0.8))) ** 2) * runs * 0.6
-                    fr += light(col, 0.5 * env * g)
-        # the flock: in from the wings to the porch sides on the alto's long notes, onto Porch Front on the soprano's
-        if t >= T_AIR - 1.0:
-            g1 = steps(t, a_long, len(a_long))
-            g2 = steps(t, s_long, len(s_long))
-            pos = start + (mid_t - start) * smoothstep(0, 1, g1)
-            pos = pos + (end_t - pos) * smoothstep(0, 1, g2)
-            pos = pos + 4.0 * np.sin(2 * np.pi * t / (2 * BEAT) + bob)
-            show = smoothstep(T_AIR - 1.0, T_AIR + 1.5, t)
-            sheep = np.max(np.exp(-((d[:, None] - pos[None]) / 11.0) ** 2), axis=1)
-            fr += light(SHEEP, (0.6 + 0.1 * rest) * show * sheep * (~side))
-        if t > END:
-            fr = fr * (1 - 0.12 * smoothstep(END, D, t))
-        out[f] = fr
-    return np.clip(out, 0, 1)
+        if t < T_AIR:
+            # ---- the recitative: dark violet, and the eyes ----
+            fr = light(cycle([PLUM, NAVY, VIOLET, NAVY], d / 230.0 - 0.16 * t, 1.0),
+                       smoothstep(0, 0.6, t) * (0.34 + 0.12 * np.sin(2 * np.pi * (d / 170.0 + 0.25 * t)) + 0.2 * speech.hit(t, 0.3)))
+            fr = over(fr, ROSE, rings(dist, t, speech, 560.0, 26.0, 1.8, 0.8, tail=45.0) * (1 if t < T_OPENED else 0.35), 1.0)
+            gone = smoothstep(T_SING[0] - 0.1, T_SING[0] + 0.1, t)
+            if t >= T_OPENED - 0.05 and gone < 1:
+                op = np.clip((t - T_OPENED - 0.5 * who) / 0.35, 0, 1)
+                wink = (t * 0.42 + 3.7 * who) % 1.0
+                op = op * (1 - np.exp(-((wink - 0.5) / 0.035) ** 2)) * (1 - gone)
+                look = 5.5 * np.sin(2 * np.pi * (0.35 * t)) + 3.0 * np.sin(1.7 * t)
+                for side in (-1, 1):
+                    o = inpair - side * 22.0
+                    white = smoothstep(17.0 * op + 1.5, 17.0 * op - 1.5, np.abs(o)) * (op > 0.05)
+                    fr = over(fr, WOOL, white, 0.95)
+                    iris = np.exp(-((o - look) / 6.5) ** 2) * white
+                    fr = over(fr, IRIS[pair % 4], np.clip(1.3 * iris, 0, 1), 1.0)
+            for tu in (T_UNSTOP, T_UNSTOP + 0.35):
+                a = t - tu
+                if 0 <= a < 1.4:
+                    fr = over(fr, TURQ, np.exp(-((far - a / 0.9) / 0.05) ** 2), 1.0)
+            # the stag: three great bounds from Left round the porch to the end of Right
+            t_end = T_LEAP[2] + 1.2
+            ts = [T_LEAP[0], T_LEAP[1], T_LEAP[2], t_end]
+            if ts[0] <= t < t_end + 0.6:
+                i = min(2, sum(t >= x for x in ts[1:3]))
+                u = min(1.0, (t - ts[i]) / (ts[i + 1] - ts[i]))
+                head = land[i] + (land[i + 1] - land[i]) * u
+                big = 26.0 + 34.0 * np.sin(np.pi * u)               # larger at the top of the bound
+                fade = 1.0 if t < t_end else np.exp(-(t - t_end) / 0.2)
+                fr = fr * (1 - 0.75 * fade * np.exp(-((d - head) / 260.0) ** 2))[:, None]
+                behind = head - d
+                fr = over(fr, AMBER, fade * np.where(behind > 0, np.exp(-behind / 170.0), 0.0), 1.0)
+                fr = over(fr, SUN, fade * np.exp(-((d - head) / big) ** 4), 1.0)
+                for j in range(i + 1):
+                    z = t - ts[j]
+                    fr += light(GOLD, 1.0 * glit(t, 0.8 * np.exp(-((d - land[j]) / (40 + 160 * z)) ** 2) * np.exp(-z / 0.4), 1.4))
+            # "shall sing": two chords blow the house open
+            for i, tc in enumerate(T_SING):
+                a = t - tc
+                if a >= 0:
+                    r = a / 0.5
+                    inside = smoothstep(r + 0.02, r - 0.02, far)
+                    fr = over(fr, cycle([ROSE, GOLD] if i == 0 else [GOLD, CORAL], dist / 70.0 - 2.0 * t, 0.5), inside,
+                              0.55 + 0.45 * np.exp(-a / 0.5))
+                    fr = over(fr, SUN, np.exp(-((far - r) / 0.06) ** 2), 1.0)
+                    fr += light(SUN, 1.0 * glit(t, 0.5 * inside * np.exp(-a / 0.5), 1.4))
+        else:
+            # ---- the sunset, rolling in to the porch with the lilt; then starlight ----
+            b = (t - T_AIR) / BEAT
+            sway = b + 0.17 * np.sin(2 * np.pi * b)
+            night = smoothstep(T_COME - 0.2, T_COME + 0.2, t)
+            rest = smoothstep(T_REST, T_REST + 2.5, t)
+            ph = dist / 190.0 + 0.5 * sway
+            crest = 0.5 + 0.5 * np.cos(2 * np.pi * (dist / 190.0 + 0.5 * sway))
+            lilt = np.exp(-(b % 1) * BEAT / 0.5)
+            pal = cycle(SUNSET, ph, 0.9)
+            if t >= T_COME:
+                turn = smoothstep((t - T_COME) / 1.6 + 0.04, (t - T_COME) / 1.6 - 0.04, far)[:, None]
+                pal = pal * (1 - turn) + cycle(NIGHT, ph, 0.9) * turn
+            if rest > 0:
+                turn = smoothstep((t - T_REST) / 2.0 + 0.04, (t - T_REST) / 2.0 - 0.04, far)[:, None]
+                pal = pal * (1 - turn) + cycle([GOLD, ROSE, AMBER, VIOLET], ph, 0.9) * turn
+            fr = light(pal, 0.28 + 0.42 * crest + 0.16 * lilt)
+            fr += light(SILVER, 0.95 * max(night, rest) * stars(t, 0.28))
+            if t < T_COME:
+                fr = over(fr, hexc('#ff60b0'), 0.9 * rings(dist, t, alto, 430.0, 22.0, 2.0, 1.0), 1.0)
+            else:
+                fr = over(fr, SILVER, 0.9 * rings(dist, t, sop, 430.0, 20.0, 2.0, 1.0) * (1 - 0.5 * rest), 1.0)
+                for tc in COMES:                                     # each high note: a fan of gold out to the ends
+                    a = t - tc
+                    if 0 <= a < 2.6:
+                        r = a / 1.3
+                        fan = smoothstep(r + 0.03, r - 0.03, far) * smoothstep(r - 0.75, r - 0.2, far)
+                        ray = smoothstep(-0.2, 0.6, np.sin(2 * np.pi * (dist / 52.0 - 1.2 * t)))
+                        fr = over(fr, GOLD, fan * ray, 1.0)
+            # the lambs: nearer on every long note, bouncing; gathered on the porch at the end
+            s = min(1.0, trot.step(t, BEAT * 0.8) / max(1, len(trot.t) - 1))
+            moving = float(trot.age(t) < BEAT * 0.8 and s < 1.0)
+            bounce = abs(np.sin(2 * np.pi * t / BEAT * 2)) if moving else 0.35 + 0.35 * np.sin(2 * np.pi * b)
+            for side in (-1, 1):
+                way = (d - H.porch) * side                           # units out from the porch on this side
+                span = H.porch if side < 0 else H.L - H.porch
+                for i in range(6):
+                    out_ = span * (0.46 + 0.092 * i)
+                    home = 26.0 + 47.0 * i
+                    at = out_ + (home - out_) * min(1.0, s * (1.0 + 0.1 * (5 - i)))
+                    at += 8.0 * s * np.sin(2 * np.pi * (0.5 * b + 0.22 * i))      # gathered, they still rock with the lilt
+                    size = 14.0 + 6.0 * (bounce if moving else 0.5 + 0.5 * np.sin(2 * np.pi * (b + 0.5 * (i % 2))))
+                    o = way - at
+                    body = smoothstep(size + 3, size - 3, np.abs(o))
+                    curl = 0.8 + 0.2 * np.sin(d / 3.2 + i)
+                    fr = over(fr, WOOL, body, curl)
+                    fr = fr * (1 - 0.97 * np.exp(-((o + size + 4) / 5.5) ** 2))[:, None]
+            if t >= END - 0.3:
+                fr += light(SUN, 0.95 * glit(t, 0.12 * smoothstep(END - 0.3, END + 0.5, t), 1.6))
+        out[f] = np.clip(fr, 0, 1)
+    return finish(out, G, 1.2)
 
 
 def score(M, G):

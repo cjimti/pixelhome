@@ -1,20 +1,18 @@
-"""Rejoice Greatly: the soprano's coloratura as quick bright silver runs along the house, the most joyful motion in the set.
+"""Rejoice Greatly: a carnival, with the soprano's runs tearing round the house as rainbow comets.
 
-The house is lit warm, a low gold that rises whenever the strings play forte and sinks back when they drop to piano,
-and the violins' semiquavers throw small gold sparkles across the wings and the porch, one for every note. The
-ritornello's last bar opens it, forte.
+The house is a carnival: slanting stripes of hot pink, orange, turquoise and violet that jump a step on every beat and
+flash with the strings, blazing when they play forte and dropping to dark jewel colours when they play piano, so the
+echoes are echoes of light too. The violins' semiquavers throw streamers, a handful of coloured sparks for every note.
 
-The soprano is silver. Her plain notes, "Rejoice, rejoice", "O daughter of Zion", glow at the middle of Porch Front, the
-far light; but every time the words break into a run, the silver leaves the porch and races along the roofline, a
-comet with a tail, one step for every semiquaver, its head bobbing a little up and down the line with the tune. The
-runs take turns: one from the left end of Left toward the right, the next from the free end of Right back toward the
-left, and the longest, "rejoice" over four bars, crosses the whole house from Left to the end of Right. Side, the house's
-flank, keeps the warm light and nothing starts there.
+The soprano is the star turn. Her plain notes, "Rejoice, rejoice", "O daughter of Zion", burst gold from the middle of
+Porch Front and ring out over the stripes. And every time the words break into a run she leaves the porch and tears
+along the roofline, a white-hot comet with a long rainbow tail, a step for every semiquaver, its head bobbing with the
+tune: one run from the left to the right, the next back again, and the longest, four bars of "rejoice", lap after lap.
 
-Then the return: one more run, and "and shout, shout, shout, shout": four bursts of silver, on Left, on Right, on Porch
-Front and on the whole porch, each opening out from its middle. "Rejoice greatly": a last run and a bow. The closing
-ritornello brings the whole house up to warm gold for its cadence, drops to the porch for the piano echo, and lands on
-the last chord in full gold, held.
+"And shout, shout, shout, shout": four explosions, on Left, on Right, on the porch and over the whole house, each in its
+own colour, the stripes blown away in front of them. "Rejoice greatly": one last run and a gold burst; the closing
+ritornello comes in with everything at once, drops to a whisper for the echo, and lands on the last chord in a storm of
+streamers.
 
 The music is Handel's own: Messiah No. 18, the 4/4 Allegro, from the ritornello's last bar through the soprano's
 first statement to the strings' answer after the first long "rejoice", then from the return's "rejoice" through "and
@@ -24,14 +22,17 @@ them, with a harpsichord continuo; the soprano's line on a flute with an oboe.
 
 render() and score() both read the notes from the excerpt."""
 import numpy as np
-from pixelhome.fx import DT, Flicker, hexc, light, nframes, smoothstep
+from pixelhome.carols import House
+from pixelhome.fx import DT, hexc, light, nframes, smoothstep
+from pixelhome.oratorio import Onsets, cycle, finish, from_porch, over, rings
 from pixelhome.ring import Orchestra, excerpt
+from pixelhome.sparkle import Glitter
 
 CODE = 'MS13'
 TITLE = 'Rejoice Greatly'
 KIND = 'show'
-DESCRIPTION = ("The soprano's coloratura as quick silver runs racing along the roofline, the violins throwing gold "
-               "sparkles, four bursts of silver on \"shout\", and the house landing in full gold.")
+DESCRIPTION = ("A carnival in pink, orange and turquoise: the soprano's runs tear round the house as rainbow comets, and "
+               "every \"shout\" is an explosion of colour.")
 VOICEOVER = 'Rejoice greatly, O daughter of Zion: behold, thy King cometh unto thee.'
 
 EX = excerpt(__file__)
@@ -44,9 +45,8 @@ SOP = PART['Soprano']
 SEG = EX['segments']
 T_RETURN = SEG[1]['start']
 T_CODA = SEG[2]['start']
-T_ECHO = BAR[106] + 0.375 * (BAR[107] - BAR[106])                 # bar 106: the piano echo
-T_FORTE2 = BAR[107] + 0.5 * (BAR[108] - BAR[107])
 T_LAST = BAR[108]
+BEAT = (BAR[9] - BAR[8]) / 4
 SHOUTS = [p[0] for p in EX['singing'] if 'shout' in p[3]]
 
 
@@ -68,13 +68,21 @@ def runs():
 RUNS = runs()
 IN_RUN = {tuple(n) for r in RUNS for n in r}
 PLAIN = [n for n in SOP if tuple(n) not in IN_RUN]
-P_ON = np.array([n[0] for n in PLAIN])
 
-WARM = hexc('#ffb848')
-GOLD = hexc('#ffd040')
-SILVER = hexc('#e6f0ff')                    # the soprano
-WHITE = hexc('#ffffff')
-NIGHT = hexc('#0e1a48')
+PINK = hexc('#ff0c80')
+ORANGE = hexc('#ff5a00')
+TURQ = hexc('#00d0d0')
+VIOLET = hexc('#8010ff')
+BLUE = hexc('#0c48ff')
+GREEN = hexc('#10e048')
+GOLD = hexc('#ffb410')
+RED = hexc('#ff1020')
+SUN = hexc('#ffe6a0')
+WHITE = hexc('#fff8ec')
+STRIPES = [PINK, ORANGE, TURQ, VIOLET]
+TAIL = [WHITE, GOLD, ORANGE, RED, PINK, VIOLET, BLUE, TURQ]
+PAPER = np.array([PINK, GOLD, TURQ, GREEN, ORANGE])
+BLAST = [PINK, TURQ, GOLD, RED]
 
 
 def loudness():
@@ -96,107 +104,83 @@ def loudness():
 
 
 def render(G, seed=13):
-    rng = np.random.default_rng(seed)
+    H = House(G)
     F = nframes(D)
     out = np.zeros((F, G.N, 3))
-    d, seg = G.pd, G.seg_of
-    side = seg == 'Side'
-    front = seg == 'Porch Front'
-    porch = np.isin(seg, ['Porch Left', 'Porch Front', 'Porch Right'])
-    left, right = seg == 'Left', seg == 'Right'
-    pf = G.pd[G.seg['Porch Front']]
-    mid, half = 0.5 * (pf.min() + pf.max()), 0.5 * (pf.max() - pf.min())
-    off = np.abs(d - mid) / half
-    a0, a1 = float(G.pd[G.seg['Left']].min()) + 15, float(G.pd[G.seg['Right']].max()) - 10
-    lm = float(G.pd[G.seg['Left']].mean())
-    rm = float(G.pd[G.seg['Right']].mean())
+    d = H.d
+    dist, far, reach = from_porch(H)
+    paper, glit = Glitter(G.N, seed, 8.0), Glitter(G.N, seed + 1, 11.0)
     loud = loudness()
-    shimmer = Flicker(rng, G.N, 0.2, 0.8)
-    # each run: where it starts and which way it goes; the head steps once per note and bobs with the pitch
-    plans = []
-    for k, r in enumerate(RUNS):
-        n = len(r)
-        travel = min(a1 - a0, n * 62.0)
-        if n >= 40:
-            s, e = a0, a1
-        elif k % 2 == 0:
-            s = a0 + rng.uniform(0, 120)
-            e = s + travel
-        else:
-            s = a1 - rng.uniform(0, 120)
-            e = s - travel
-        on = np.array([x[0] for x in r])
-        pitch = np.array([x[2] for x in r], float)
-        bob = (pitch - pitch.mean()) * 9.0 * np.sign(e - s)
-        plans.append((on, r[-1][0] + r[-1][1], s, e, bob, pitch))
-    # the violins' sparkles: one per semiquaver, on the wings and the porch
-    v1 = [n for n in PART['Vn1']]
-    sp_t = np.array([n[0] for n in v1])
-    allowed = np.where(~side)[0]
-    sp_at = rng.choice(allowed, len(v1))
-    sp_vel = np.array([n[3] for n in v1], float)
+    violins, bass, plain = Onsets(PART['Vn1']), Onsets(PART['Bassi']), Onsets(PLAIN)
+    # each run's way along the house: at most a lap in two seconds, turning at the ends, a step to every note
+    laps = []
+    for i, r in enumerate(RUNS):
+        t0, t1 = r[0][0], r[-1][0] + r[-1][1]
+        lo, hi = min(n[2] for n in r), max(n[2] for n in r)
+        laps.append((t0, t1, Onsets(r), len(r), max(1, round((t1 - t0) / 2.4)), 1 if i % 2 == 0 else -1, r, lo, hi))
+    blasts = [(SHOUTS[0], H.mid('Left'), 520.0), (SHOUTS[1], H.mid('Right'), 520.0), (SHOUTS[2], H.porch, 620.0),
+              (SHOUTS[3], H.porch, 1700.0)][:len(SHOUTS)]
     for f in range(F):
         t = f * DT
         L = loud[f]
-        # the warm bed, rising with the strings' forte; a night blue under it
-        bed = (0.2 + 0.2 * L) * (0.92 + 0.08 * shimmer(t))
-        fr = light(NIGHT, 0.08 * np.ones(G.N)) + light(WARM, bed * (1 - 0.25 * front))
-        # the sparkles
-        i1 = int(np.searchsorted(sp_t, t, side='right'))
-        i0 = int(np.searchsorted(sp_t, t - 0.3))
-        if i1 > i0:
-            amp = np.zeros(G.N)
-            age = t - sp_t[i0:i1]
-            e = np.exp(-age / 0.12) * (0.7 + 0.4 * (sp_vel[i0:i1] - 50) / 50)
-            np.maximum.at(amp, sp_at[i0:i1], e)
-            amp = np.maximum(amp, 0.8 * np.maximum(np.roll(amp, 1), np.roll(amp, -1)))
-            amp = np.maximum(amp, 0.5 * np.maximum(np.roll(amp, 2), np.roll(amp, -2)))
-            fr += light(GOLD, amp)
-        # the runs: a silver comet racing the roofline
-        for on, t1, s, e, bob, pitch in plans:
-            if on[0] - 0.05 <= t < t1 + 0.6:
-                k = int(np.searchsorted(on, t, side='right')) - 1
-                k = max(k, 0)
-                n = len(on)
-                a = smoothstep(0, 0.07, t - on[k])
-                u = min(1.0, (k + a) / n)
-                head = s + (e - s) * u + bob[k] * (1 if t < t1 else 0)
-                dirn = np.sign(e - s)
-                behind = (head - d) * dirn                    # distance behind the head, along its way
-                tail = np.exp(-np.clip(behind, 0, None) / 140.0) * (behind > -6) * (behind < 500)
-                core = np.exp(-(behind / 24.0) ** 2)
-                fade = 1 - smoothstep(t1, t1 + 0.6, t)
-                bright = (0.85 + 0.2 * (pitch[k] - 72) / 8) * fade
-                fr += light(SILVER, bright * (0.6 * tail + 0.55 * core) * (~side))
-        # the plain notes: silver at the middle of Porch Front
-        j = int(np.searchsorted(P_ON, t, side='right')) - 1
-        if j >= 0:
-            nn = PLAIN[j]
-            a = t - nn[0]
-            env = (1.0 if a < nn[1] else np.exp(-(a - nn[1]) / 0.25)) * smoothstep(0, 0.04, a)
-            w = 0.3 + 0.35 * np.clip((nn[2] - 65) / 14, 0, 1)
-            fr += light(SILVER, 0.65 * env * np.exp(-(off / w) ** 2) * front)
-            fr += light(SILVER, 0.25 * env * porch * (1 - front) * 0.6)
-        # shout: four bursts of silver
-        for i, ts in enumerate(SHOUTS):
-            if ts - 0.02 <= t < ts + 1.0:
-                a = t - ts
-                c, reach = [(lm, 200.0), (rm, 240.0), (mid, half), (mid, 900.0)][i]
-                r = reach * smoothstep(0, 0.35, a)
-                ring = np.exp(-((np.abs(d - c) - r) / 30.0) ** 2) + (np.abs(d - c) < r) * 0.45
-                fr += light(WHITE if i == 3 else SILVER, 0.85 * np.exp(-a / 0.45) * ring)
-        # the closing ritornello: the whole house in warm gold, the porch alone for the echo, then all of it again
-        if t >= T_CODA - 0.1:
-            up = smoothstep(T_CODA - 0.1, T_CODA + 0.6, t)
-            echo = smoothstep(T_ECHO - 0.1, T_ECHO + 0.3, t) * (1 - smoothstep(T_FORTE2 - 0.1, T_FORTE2 + 0.2, t))
-            house = up * (1 - 0.8 * echo)
-            fr += light(GOLD, 0.42 * house * np.ones(G.N)) + light(GOLD, 0.3 * echo * porch)
-            if t >= T_LAST:
-                a = t - T_LAST
-                fr += light(GOLD, (0.25 + 0.3 * np.exp(-a / 0.5)) * np.ones(G.N))
-                fr += light(WHITE, 0.3 * np.exp(-a / 0.35) * front)
-        out[f] = fr
-    return np.clip(out, 0, 1)
+        beat = t / BEAT
+        k = int(beat + 1e-6)
+        kick = np.exp(-(beat - k) * BEAT / 0.16)
+        e = max(0.8 * violins.hit(t, 0.12), bass.hit(t, 0.16))
+        # ---- the carnival's stripes: a jump on every beat, forte ablaze, piano in dark jewels ----
+        u = min(1.0, (beat - k) * BEAT / 0.1)
+        q = k - 1 + u * u * (3 - 2 * u)
+        slant = d / 48.0 + 0.5 * q
+        col = cycle(STRIPES, slant, 0.18)
+        seam = smoothstep(0.0, 0.10, slant % 1)
+        fr = light(col, (0.34 + 0.18 * L + (0.26 + 0.24 * L) * max(kick, e)) * (0.45 + 0.55 * seam))
+        # streamers: coloured sparks with the violins' semiquavers
+        g = paper(t, (0.05 + 0.3 * L) * violins.hit(t, 0.14), 1.4)
+        fr = over(fr, PAPER[paper.pick(t, 5)], np.minimum(1, 1.8 * g), 1.0)
+        # ---- the soprano's plain notes: gold bursts from the porch, ringing out ----
+        fr = over(fr, GOLD, rings(dist, t, plain, 780.0, 30.0, 1.7, 0.8, tail=50.0), 1.0)
+        fr = over(fr, GOLD, H.m['Porch Front'] * np.exp(-plain.age(t) / 0.25), 0.4 + 0.6 * np.sin(np.pi * (dist / 46.0 - 2.6 * t)) ** 2)
+        # ---- the runs: a white-hot comet with a rainbow tail ----
+        for t0, t1, ons, count, n_laps, way0, r, lo, hi in laps:
+            if not t0 - 0.02 <= t < t1 + 0.9:
+                continue
+            s = min(1.0, ons.step(t, 0.08) / max(1, count - 1)) * n_laps
+            lap = min(int(s), n_laps - 1)
+            x = s - lap
+            way = way0 if lap % 2 == 0 else -way0
+            fade = 1.0 if t < t1 else np.exp(-(t - t1) / 0.25)
+            m = r[min(count - 1, max(0, ons.count(t) - 1))][2]
+            head = (x if way > 0 else 1 - x) * H.L + 26.0 * way * ((m - lo) / max(1, hi - lo) - 0.5)
+            behind = (head - d) * way
+            tail = np.where(behind > 0, smoothstep(760.0, 150.0, behind), 0.0)
+            fr = fr * (1 - 0.6 * fade * np.exp(-(behind / 380.0) ** 2))[:, None]       # the stripes dim round it
+            fr = over(fr, cycle(TAIL, np.clip(behind, 0, 760) / 100.0, 0.8), fade * tail, 1.0)
+            fr = over(fr, WHITE, fade * np.exp(-(behind / 24.0) ** 2), 1.0)
+            fr += light(WHITE, 1.0 * glit(t, 0.4 * fade * tail, 1.4))
+        # ---- the shouts ----
+        for i, (ts, at, size) in enumerate(blasts):
+            a = t - ts
+            if 0 <= a < 1.5:
+                away = np.abs(d - at)
+                r = size * (1 - np.exp(-a / 0.22))
+                inside = smoothstep(r + 12, r - 12, away) * np.exp(-a / 0.7)
+                wave = 0.5 + 0.5 * np.sin(2 * np.pi * (away / 70.0 - 3.0 * a))
+                fr = over(fr, BLAST[i], inside, 0.55 + 0.45 * wave)
+                fr = over(fr, WHITE, np.exp(-((away - r) / 30.0) ** 2) * np.exp(-a / 0.4), 1.0)
+                g = glit(t, 0.7 * inside, 1.3)
+                fr = over(fr, WHITE, np.minimum(1, 1.8 * g), 1.0)
+        # ---- the last chord: a storm of streamers out to both ends ----
+        if t >= T_LAST:
+            a = t - T_LAST
+            r = a / 0.6
+            inside = smoothstep(r + 0.02, r - 0.02, far)
+            ph = dist / 75.0 - 1.9 * t
+            fr = over(fr, cycle([GOLD, PINK, TURQ, ORANGE], ph, 0.4), inside, 0.6 + 0.4 * max(e, np.exp(-a / 0.5)))
+            fr = over(fr, WHITE, np.exp(-((far - r) / 0.06) ** 2), 1.0)
+            g = paper(t, inside * (0.15 + 0.5 * np.exp(-a / 1.3)), 1.3)
+            fr = over(fr, PAPER[paper.pick(t, 5)], np.minimum(1, 1.8 * g), 1.0)
+        out[f] = np.clip(fr, 0, 1)
+    return finish(out, G)
 
 
 def score(M, G):

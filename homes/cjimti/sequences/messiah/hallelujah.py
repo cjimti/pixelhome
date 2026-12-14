@@ -1,21 +1,20 @@
-"""Hallelujah: the set's finale, the whole house answering the chorus, the sopranos climbing round it, the grand pause.
+"""Hallelujah: the finale, the whole house jumping in every colour, trumpets as fireworks, and one great silence.
 
-The first Hallelujahs are full-house bursts of white-gold, one on each strong beat where the chorus strikes, short and
-falling back to a warm floor between, with every syllable a smaller flash on the far porch, so the house pulses with
-the words without strobing. "For the Lord God omnipotent reigneth", which Handel sets with everyone in unison, is one
-steady line: the whole roofline lit evenly, rising and falling with the single tune, dipping with its octave drop on
-"Om-". Then the trumpets and timpani enter on the answering Hallelujahs: gold flares from Porch Front, a low amber
-thump at the ends of the house on each drum stroke.
+Every syllable of every "Hallelujah" is a jump: the whole house is in wide blocks of red, gold, green and blue, and they
+all move one along and flash on each chord the choir sings, with sparks flying off the strong ones. "For the Lord God
+omnipotent reigneth", which Handel sets with everyone in unison, is one great stream of light: the colours melt into a
+single river that runs the length of the house, changing colour with the tune, red at the bottom to violet at the top.
+Then the trumpets and drums come in on the answering Hallelujahs: every trumpet note is a firework, every
+drum stroke a thump of orange at both ends of the house.
 
-"The kingdom of this world" is hushed: the house sinks to a dim blue with a faint warm line, and through "is become"
-the warmth swells back. "King of Kings": the sopranos climb on held notes while everyone else answers "for ever and
-ever, Hallelujah", and each held step lights the next run of the house and keeps it lit, climbing from Left round
-through Porch Left, Porch Front and Porch Right to Right, the answers shimmering over what is already lit, the trumpets
-flaring gold on the porch.
+"The kingdom of this world" is hushed: midnight blue, stars, a single slow pulse. On "is become" gold bursts out of the
+porch and drives the night off both ends. "King of Kings": the sopranos climb on long held notes, and each one
+crowns the next run of the house in gold with jewels running round it, ruby, emerald, sapphire, from Left round to
+Right, while everybody else's "for ever and ever, Hallelujah" flashes over the rest, until the whole house is crowned.
 
-The last Hallelujahs burst again, and then Handel's grand pause: the house holds still and dim, nothing moving, for the
-whole length of the silence. The Adagio "Hal-le-lu-jah" brightens with each syllable, and the final chord lands at full
-warm gold and holds.
+The last Hallelujahs jump twice as bright. Then Handel's grand pause: black, with the last sparks falling. And the
+Adagio: "Hal-le-lu-jah", a ring of fire for each syllable, red, gold, blue, and on the last chord every colour there is
+streams out of the porch to both ends of the house, and fireworks go off all along it.
 
 The music is Handel's own: Messiah No. 44, bars 4-7, 12-14 and 16, 33-37, 51-54, 57-60 and 63-69 (the three held steps
 of "King of Kings" and the fortissimo "and Lord of Lords") and 90-94, transcribed from Prout's full score (Novello,
@@ -26,15 +25,17 @@ doubling, and the organ under the chorus throughout.
 
 render() and score() both read the notes from the excerpt."""
 import numpy as np
-from pixelhome.fx import DT, Flicker, hexc, light, nframes, smoothstep
+from pixelhome.carols import House
+from pixelhome.fx import DT, hexc, light, nframes, smoothstep
+from pixelhome.oratorio import Onsets, cycle, finish, from_porch, over
 from pixelhome.ring import Orchestra, excerpt
+from pixelhome.sparkle import Firework, Glitter, Twinkle
 
 CODE = 'MS15'
 TITLE = 'Hallelujah'
 KIND = 'show'
-DESCRIPTION = ("The finale: full-house bursts on every Hallelujah, the unison \"For the Lord God omnipotent reigneth\" "
-               "as one steady line, the sopranos' King of Kings climbing round the house run by run, and after Handel's "
-               "grand pause the last chord in full warm gold.")
+DESCRIPTION = ("The finale: the whole house jumps in every colour on every Hallelujah, the trumpets set off fireworks, the "
+               "King of Kings is crowned run by run, and after the grand pause it all goes up at once.")
 VOICEOVER = 'Hallelujah.'
 
 EX = excerpt(__file__)
@@ -61,154 +62,151 @@ def seg_end(m):
 T_UNISON, T_UNISON_END = BAR[12], BAR[14]
 T_KINGDOM, T_KINGDOM_END = seg_start(33.75), seg_end(33.75)
 T_BECOME = BAR[36]
-# the held steps of King of Kings, each lighting the next run
+# the held steps of King of Kings, each crowning the next run
 STEPS = [seg_start(51.5), seg_start(57.5), seg_start(63.5), BAR[67], BAR[68]]
 RUNS = ['Left', 'Porch Left', 'Porch Front', 'Porch Right', 'Right']
 T_KINGS_END = seg_end(63.5)
 _rests = [(PART['S'][i][0] + PART['S'][i][1], PART['S'][i + 1][0]) for i in range(len(PART['S']) - 1)]
 T_PAUSE, T_PAUSE_END = max(_rests, key=lambda r: r[1] - r[0])        # the grand pause: the longest silence
 T_LAST = PART['S'][-1][0]                                             # the final chord
-HALLELUJAHS = [(0.0, T_UNISON), (T_UNISON_END - 0.4, T_KINGDOM), (seg_start(90.25), T_PAUSE)]
 
-GLORY = hexc('#fff2c8')                            # the chorus, the whole house
-GOLD = hexc('#ffd040')                             # the trumpets
-WARM = hexc('#ffb040')                             # warm gold
-AMBER = hexc('#e08a20')
-NIGHT = hexc('#14204a')
-BED = hexc('#06081a')
-
-
-def onsets(notes):
-    return np.array(sorted({round(n[0], 3) for n in notes}))
-
-
-def burst(t, ons, tau, attack=0.03):
-    e = np.zeros_like(t)
-    for o in ons:
-        a = t - o
-        e = np.maximum(e, np.where(a >= 0, smoothstep(0, attack, a) * np.exp(-np.maximum(a, 0) / tau), 0))
-    return e
-
-
-def sounding(t, notes, release=0.25):
-    e = np.zeros_like(t)
-    for n in notes:
-        a = t - n[0]
-        e = np.maximum(e, np.where(a >= 0, np.where(a < n[1], 1.0, np.exp(-(a - n[1]) / release)), 0))
-    return e
-
-
-def in_spans(t, spans):
-    return any(a <= t < b for a, b in spans)
+RED = hexc('#ff0818')
+ORANGE = hexc('#ff5c00')
+GOLD = hexc('#ffb010')
+GREEN = hexc('#08d838')
+TURQ = hexc('#00d0d0')
+BLUE = hexc('#0840ff')
+NAVY = hexc('#0414a8')
+VIOLET = hexc('#8414ff')
+PINK = hexc('#ff1488')
+SUN = hexc('#ffe6a0')
+WHITE = hexc('#fff8ec')
+BLOCKS = [RED, GOLD, GREEN, GOLD, BLUE, GOLD]
+RAINBOW = [RED, ORANGE, GOLD, GREEN, TURQ, BLUE, VIOLET, PINK]
+SHELLS = [GOLD, PINK, TURQ, SUN, GREEN]
+JEWELS = [RED, GREEN, BLUE]
 
 
 def render(G, seed=15):
-    rng = np.random.default_rng(seed)
+    H = House(G)
     F = nframes(D)
-    t = np.arange(F) * DT
     out = np.zeros((F, G.N, 3))
-    d, seg = G.pd, G.seg_of
-    front = (seg == 'Porch Front').astype(float)
-    side = (seg == 'Side').astype(float)
-    pf = G.pd[G.seg['Porch Front']]
-    mid, half = 0.5 * (pf.min() + pf.max()), 0.5 * (pf.max() - pf.min())
-    off = np.abs(d - mid)
-    ends = np.exp(-np.minimum(d, G.length - d) / 120.0)            # the two free ends of the house
-    run_u = np.zeros(G.N)                                            # 0..1 along each run, in path order
-    for name in RUNS + ['Side']:
-        idx = G.seg[name]
-        a, b = G.pd[idx].min(), G.pd[idx].max()
-        run_u[idx] = (G.pd[idx] - a) / (b - a)
-    shimmer = Flicker(rng, G.N, 2.0, 6.0)
-    breathe = Flicker(rng, G.N, 0.1, 0.4)
+    d = H.d
+    dist, far, reach = from_porch(H)
+    glit, sparks, stars = Glitter(G.N, seed, 11.0), Glitter(G.N, seed + 1, 8.0), Twinkle(G.N, seed + 2, 1.0)
+    chords = Onsets(CHORUS)
+    drums = Onsets(PART['Timp'])
+    sop = PART['S']
+    s_on = np.array([n[0] for n in sop])
+    s_lo, s_hi = min(n[2] for n in sop), max(n[2] for n in sop)
+    mask = {r: H.m[r] + (H.m['Side'] if r == 'Left' else 0) for r in RUNS}
+    adagio = Onsets(CHORUS, T_PAUSE_END - 0.05)
 
-    s_notes = PART['S']
-    s_on = onsets(s_notes)
-    # full-house bursts: the chorus's strokes on the strong beats (one and three), in the Hallelujah sections
-    beat = 60 / 84
-    strong = []
-    for o in s_on:
-        if not any(a <= o < b for a, b in HALLELUJAHS):
-            continue
-        nxt = min([tb for tb in BAR.values() if tb > o + 1e-3] or [o + 4 * beat])
-        pos = (o - (nxt - 4 * beat)) / beat                          # beat position in its bar
-        if min(abs(pos - 0), abs(pos - 2)) < 0.05:
-            strong.append(o)
-    strong = np.array(sorted(strong))
-    full = burst(t, strong, 0.45)
-    syl = burst(t, s_on, 0.18)
-    choir = sounding(t, CHORUS, 0.3)
-    tr_on = onsets(PART['Tr1'] + PART['Tr2'])
-    tr = burst(t, tr_on, 0.3)
-    ti = burst(t, onsets(PART['Timp']), 0.22)
-    s_pitch = np.zeros(F)
-    for n in s_notes:
-        s_pitch = np.where(t >= n[0] - 0.02, n[2], s_pitch)
-    answers = onsets([n for n in PART['T'] + PART['B'] if STEPS[0] <= n[0] < T_KINGS_END])
-    ans = burst(t, answers, 0.2)
-    adagio = onsets([n for n in s_notes if n[0] >= T_PAUSE_END - 0.05])
+    def shell(t0, i, reach_=150.0):
+        at01 = [0.0, -0.42, 0.42, -0.75, 0.75, -0.2, 0.2, -0.9, 0.9][i % 9]
+        span = H.porch if at01 < 0 else H.L - H.porch
+        at = H.porch + at01 * span
+        return Firework(t0 - 0.25, at + (0.2 * span if i % 2 else -0.2 * span), at, 0.25, reach_, 430.0, 1.4), SHELLS[i % 5]
+    shows = [shell(t0, i) for i, t0 in enumerate(Onsets(PART['Tr1']).t) if t0 < T_PAUSE and not T_KINGDOM <= t0 < T_KINGDOM_END]
+    shows += [shell(T_LAST + 0.35 * i, 2 * i + 1, 190.0) for i in range(1, 12)]
+
+    def jump(t, colours, width, base):
+        """The house in blocks of colour that move one along and flash on every chord."""
+        q, e = chords.step(t, 0.07), chords.hit(t, 0.2)
+        x = dist / width - q
+        fr = light(cycle(colours, x, 0.10), base + (1 - base) * e)
+        fr = fr * (0.25 + 0.75 * smoothstep(0.0, 0.1, x % 1))[:, None]
+        return fr + light(WHITE, 1.0 * glit(t, 0.05 + 0.3 * e, 1.6)), e
 
     for f in range(F):
-        tt = t[f]
-        fr = np.zeros((G.N, 3))
-        hal = any(a <= tt < b + 0.3 for a, b in HALLELUJAHS)
-        if hal and not (T_PAUSE - 0.05 <= tt):
-            # floor, the strong-beat bursts over the whole house, every syllable on the far porch
-            fr += light(WARM, 0.2 * choir[f] + 0.08)
-            fr += light(GLORY, 1.0 * full[f] * (0.85 + 0.15 * np.exp(-(off / (2 * half)) ** 2)))
-            fr += light(GLORY, 0.4 * syl[f] * front)
-            fr += light(GOLD, 0.45 * tr[f] * (front * (0.6 + 0.4 * np.exp(-(off / half) ** 2))
-                                               + 0.5 * np.exp(-(off / 400.0) ** 2) * (1 - front)))
-            fr += light(AMBER, 0.45 * ti[f] * ends)
-        elif T_UNISON <= tt < T_UNISON_END:
-            # the unison: one steady line along the whole roofline, rising and falling with the tune
-            u = smoothstep(T_UNISON - 0.1, T_UNISON + 0.3, tt)
-            lvl = 0.3 + 0.32 * np.clip((s_pitch[f] - 62) / 12.0, 0, 1)
-            fr += light(GLORY, u * lvl * (0.95 + 0.05 * breathe(tt)))
-        elif T_KINGDOM - 0.3 <= tt < STEPS[0]:
-            # hushed: down to a dim blue with a faint warm line; it swells back through "is become"
-            fall = smoothstep(T_KINGDOM - 0.3, T_KINGDOM + 0.4, tt)
-            rise = smoothstep(T_BECOME, STEPS[0], tt)
-            fr += light(NIGHT, 0.14 * (0.85 + 0.15 * breathe(tt)))
-            fr += light(WARM, (0.12 + 0.12 * choir[f] + 0.35 * rise ** 1.5) * (0.6 + 0.4 * front) * fall)
-            if tt < T_KINGDOM + 0.4:
-                fr += light(WARM, 0.35 * (1 - fall))
-        elif STEPS[0] <= tt < T_KINGS_END:
-            # King of Kings: each held step lights the next run and it stays lit
-            fr += light(NIGHT, 0.1)
-            fr += light(WARM, 0.16 + 0.22 * ans[f])                   # the answers: for ever and ever
-            for k, (t0, name) in enumerate(zip(STEPS, RUNS)):
-                if tt < t0 - 0.05:
+        t = f * DT
+        if T_UNISON - 0.02 <= t < T_UNISON_END - 0.4:
+            # ---- the unison: one river of light, its colour climbing and falling with the tune ----
+            i = int(np.searchsorted(s_on, t + 1e-6, side='right')) - 1
+            a = t - s_on[i]
+            p0, p1 = sop[max(0, i - 1)][2], sop[i][2]
+            m = p0 + (p1 - p0) * min(1.0, a / 0.15)
+            hue = 7.0 * (m - s_lo) / (s_hi - s_lo)
+            flow = dist / 150.0 - 1.6 * t
+            fr = light(cycle(RAINBOW, hue + 0.8 * np.sin(2 * np.pi * dist / 420.0 - 2.0 * t), 1.0),
+                       0.55 + 0.25 * np.sin(2 * np.pi * flow) + 0.2 * np.exp(-a / 0.25))
+            r = a / 0.8
+            fr = over(fr, WHITE, np.exp(-((far - r) / 0.035) ** 2) * np.exp(-a / 0.9), 1.0)
+            fr += light(WHITE, 0.95 * glit(t, 0.08, 1.6))
+        elif T_KINGDOM <= t < T_KINGDOM_END:
+            # ---- the kingdom of this world: midnight and stars; "is become": gold drives the night away ----
+            slow = 0.5 + 0.5 * np.sin(2 * np.pi * (dist / 420.0 - 0.28 * t))
+            fr = light(cycle([NAVY, BLUE, VIOLET, NAVY], d / 330.0 - 0.16 * t, 1.0), 0.28 + 0.22 * slow + 0.12 * chords.hit(t, 0.4))
+            fr = over(fr, WHITE, np.clip(1.4 * stars(t, 0.35), 0, 1), 0.95)
+            a = t - T_BECOME
+            if a >= 0:
+                r = a / (T_KINGDOM_END - T_BECOME - 1.2)
+                ph = dist / 110.0 - 1.2 * t
+                gold = light(cycle([GOLD, ORANGE, SUN, ORANGE], ph, 0.6), 0.6 + 0.2 * np.sin(2 * np.pi * 2 * ph) + 0.2 * chords.hit(t, 0.2))
+                w = smoothstep(r + 0.02, r - 0.02, far)[:, None]
+                fr = fr * (1 - w) + gold * w
+                fr = over(fr, WHITE, np.exp(-((far - r) / 0.04) ** 2), 1.0)
+                fr += light(SUN, 1.0 * sparks(t, 0.2 * w[:, 0], 1.5))
+        elif STEPS[0] - 0.02 <= t < T_KINGS_END:
+            # ---- King of Kings: each held note crowns the next run in gold and jewels ----
+            fr, e = jump(t, [NAVY, BLUE, VIOLET, BLUE], 74.0, 0.34)
+            for i, (ts, r) in enumerate(zip(STEPS, RUNS)):
+                a = t - ts
+                if a < 0:
                     continue
-                a = tt - t0
-                mask = (seg == name).astype(float)
-                fill = smoothstep(-0.05, 0.05, a / 0.7 - run_u) * mask            # sweeps along the run
-                cur = k == max(j for j, s in enumerate(STEPS) if s <= tt + 0.05)
-                lvl = (0.78 if cur else 0.52) + 0.25 * np.exp(-a / 0.4)
-                fr += light(GLORY, lvl * fill)
-                lit = mask
-                fr += light(GLORY, 0.3 * ans[f] * np.maximum(shimmer(tt), 0) * lit)
-            fr += light(GOLD, 0.5 * tr[f] * front * (0.5 + 0.5 * np.exp(-(off / half) ** 2)))
-            fr += light(AMBER, 0.35 * ti[f] * (ends + 0.5 * side))
-        elif T_PAUSE - 0.05 <= tt < T_PAUSE_END:
-            # the grand pause: still and dim, nothing moving
-            a = smoothstep(T_PAUSE - 0.05, T_PAUSE + 0.25, tt)
-            fr += light(WARM, 0.5 * (1 - a) + 0.07 * a)
-            fr += light(BED, 0.05 * a)
+                grow = mask[r] * smoothstep(a / 0.4 + 0.02, a / 0.4 - 0.02, np.abs(d - H.mid(r)) / 420.0)
+                x = d / 22.0 - 2.4 * t
+                bead = x % 3
+                crown = cycle([GOLD, GOLD, JEWELS[(i + int(t / 1.4)) % 3]], x, 0.15)
+                fr = over(fr, crown, grow, 0.62 + 0.38 * e)
+                fr = over(fr, WHITE, grow * (np.abs(bead - 1) < 0.16), 0.9)
+                if a < 1.4:
+                    fr = over(fr, WHITE, mask[r] * np.exp(-a / 0.2), 1.0)
+                    away = np.abs(d - H.mid(r))
+                    fr = over(fr, GOLD, np.exp(-((away - 1400 * a) / 50.0) ** 2), 1.0)
+                    fr += light(WHITE, 1.0 * glit(t, 0.7 * mask[r] * np.exp(-a / 0.5), 1.4))
+        elif T_PAUSE <= t < T_PAUSE_END - 0.02:
+            # ---- the grand pause: black, the last sparks falling ----
+            a = t - T_PAUSE
+            fr = light(GOLD, 1.0 * sparks(t, 0.22 * np.exp(-a / 0.9) + 0.012, 1.3))
+        elif t >= T_PAUSE_END - 0.02:
+            # ---- the Adagio: a ring of fire for each syllable, then everything ----
+            if t < T_LAST:
+                k, a = adagio.count(t), adagio.age(t)
+                c = [RED, GOLD, BLUE, GOLD][(k - 1) % 4]
+                r = a / 1.0
+                fr = light(cycle([c, c * 0.35], dist / 60.0 - 1.1 * t, 0.6), (far < r) * (0.5 + 0.5 * np.exp(-a / 0.8)))
+                fr = over(fr, WHITE, np.exp(-((far - r) / 0.05) ** 2), 1.0)
+                fr += light(SUN, 1.0 * glit(t, 0.35 * np.exp(-a / 0.8) * (far < r), 1.5))
+            else:
+                a = t - T_LAST
+                r = a / 0.8
+                ph = dist / 92.0 - 1.4 * t
+                fr = light(cycle(RAINBOW, ph, 0.45), smoothstep(r + 0.02, r - 0.02, far) * (0.68 + 0.32 * np.sin(2 * np.pi * ph)))
+                fr = over(fr, WHITE, np.exp(-((far - r) / 0.07) ** 2), 1.0)
+                fr = over(fr, WHITE, np.exp(-a / 0.12) * np.ones(G.N), 1.0)
+                fr += light(WHITE, 1.0 * glit(t, 0.14 + 0.4 * np.exp(-a / 1.2), 1.5))
         else:
-            # the Adagio, and the final chord in full warm gold
-            k = int(np.searchsorted(adagio, tt, side='right'))
-            step = k / max(len(adagio), 1)
-            fin = smoothstep(T_LAST - 0.05, T_LAST + 0.5, tt)
-            hit = burst(np.array([tt]), adagio, 0.4)[0]
-            lvl = 0.25 + 0.4 * step + 0.15 * hit
-            lvl = lvl * (1 - fin) + 0.92 * fin
-            fr += light(WARM, lvl)
-            fr += light(GLORY, (0.2 * hit * (1 - fin) + 0.35 * fin) * front)
-            if tt >= T_LAST:
-                fr += light(GOLD, 0.3 * np.exp(-(tt - T_LAST) / 0.6))
-        out[f] = fr
-    return np.clip(out, 0, 1)
+            # ---- the Hallelujahs ----
+            last = t >= T_KINGS_END
+            fr, e = jump(t, BLOCKS if not last else [RED, GOLD, BLUE, GOLD, GREEN, GOLD, VIOLET, GOLD], 88.0 if not last else 56.0, 0.42)
+        # the drums: a thump of orange in from both ends
+        if (t < T_PAUSE) and drums.age(t) < 0.6 and not T_KINGDOM <= t < T_KINGDOM_END:
+            fr = over(fr, ORANGE, smoothstep(0.55, 1.0, far) * np.exp(-drums.age(t) / 0.16), 1.0)
+        # the trumpets: fireworks
+        if not T_PAUSE <= t < T_LAST:
+            for fw, c in shows:
+                if 0 <= t - fw.t0 < 1.7:
+                    sh, rg, em = fw(d, t)
+                    b = t - fw.burst
+                    if b >= 0:
+                        hole = (np.abs(d - fw.at) < min(fw.reach, 430 * b)) * np.exp(-b / 0.35)
+                        fr = fr * (1 - 0.8 * hole)[:, None]
+                    fr = over(fr, WHITE, np.clip(sh, 0, 1), 1.0)
+                    fr = over(fr, c, np.clip(1.5 * rg, 0, 1), 1.0)
+                    fr = over(fr, c, np.minimum(1, 1.6 * sparks(t, np.clip(1.4 * em, 0, 1), 1.4)), 1.0)
+        out[f] = np.clip(fr, 0, 1)
+    return finish(out, G)
 
 
 def score(M, G):
