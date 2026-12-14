@@ -1,22 +1,25 @@
-"""And the Glory of the Lord: the first chorus, glory rising from Porch Front and spreading out run by run.
+"""And the Glory of the Lord: a stained-glass window in jewel colours, dancing in three, blazing gold from the porch.
 
-The house waits in a deep blue night, a little gold already on Porch Front, the far light, where the violins' last
-bars of the ritornello glint. The altos enter alone, "And the glory, the glory of the Lord", and Porch Front lights
-white-gold with every note, a bright point riding out along it as the line climbs. When the whole chorus answers, a
-wave of glory runs out from the middle of Porch Front to both ends of the house, and every voice takes its own run:
-the altos keep Porch Front, the tenors take Porch Left, the basses Porch Right, and the sopranos the two wings, Left and
-Right. "Shall be revealed" comes in one voice at a time, tenors, basses, sopranos, so the light moves outward from the
-porch, run by run, each run keeping a glow once it has sung.
+The house is a stained-glass window: panes of ruby, sapphire, emerald, amethyst and amber all along the roofline, with
+dark lead between them, and the sun comes and goes behind it. It is a dance in three: on every beat the colours move
+one pane along, and the first beat of each bar shines the brightest. The violins' ritornello lights the window pane by
+pane from Porch Front out to the ends.
 
-"And the glory, the glory of the Lord shall be revealed", the full chorus forte: another wave from Porch Front and the
-whole house lit, Side too, every chord a surge. "And all flesh shall see it together": the altos on Porch Front, then
-the tenors on Porch Left, the strings' short answers flashing gold between them. "For the mouth of the Lord hath
-spoken it": the tenors and basses in unison on one long note each, the porch runs held in a steady gold, while the
-sopranos and altos run their figure across the wings and Porch Front.
+Each voice of the choir has its own colour. When the altos sing alone, "And the glory, the glory of the Lord", every
+note sends a ring of gold out from Porch Front through the panes. When the whole chorus answers, a burst of gold runs
+out over the house and every voice takes its own run, altos gold on Porch Front, tenors emerald on Porch Left, basses
+sapphire on Porch Right, sopranos ruby on the two wings, each run flashing with its voice's notes while a bright point
+rides up and down with the tune. "Shall be revealed" passes from voice to voice, so the flashes chase round the house.
 
-The close: "the mouth of the Lord" held by the sopranos and altos on the wings and Porch Front, the tenors and basses
-moving under it on the porch runs. Then Handel's silence: the house drops to its glow. "Hath spoken it", Adagio: the
-whole house rises together into full white-gold, Side included, and holds on the last chord.
+"And the glory", the full chorus: the four colours leave home and march round the whole house, a step to every beat,
+under falling sparks. "And all flesh shall see it together": the voices' rings again, gold and then emerald, and the
+strings answer with glitter. "For the mouth of the Lord hath spoken it": the tenors and basses sing one long note at a
+time, and for each a wall of crimson and gold climbs from both ends of the house to the porch, while the sopranos' and
+altos' figure dances over it in white sparks.
+
+The close marches faster, two steps to a beat. Then Handel's silence: the window goes black but for a few embers.
+"Hath spoken it", Adagio: every chord is a great ring of gold opening over the house, and the last one lights every
+pane at once, gold rays streaming out from the porch through the jewels.
 
 The music is Handel's own: Messiah No. 4, the ritornello's last two bars and the altos' entry to the first round of
 "shall be revealed" (bars 9-24), the tutti "and the glory" (33-38), "and all flesh shall see it together" to the first
@@ -27,14 +30,17 @@ strings with oboes and a bassoon doubling, as Handel doubled it, and the organ u
 
 render() and score() both read the notes from the excerpt."""
 import numpy as np
-from pixelhome.fx import DT, Flicker, hexc, light, nframes, smoothstep
+from pixelhome.carols import House
+from pixelhome.fx import DT, hexc, light, nframes, smoothstep
+from pixelhome.oratorio import Onsets, finish, from_porch, over, rings
 from pixelhome.ring import Orchestra, excerpt
+from pixelhome.sparkle import Glitter
 
 CODE = 'MS04'
 TITLE = 'And the Glory of the Lord'
 KIND = 'show'
-DESCRIPTION = ("The first chorus: glory rises white-gold on Porch Front and spreads out run by run, each voice of the "
-               "choir lighting its own part of the house, until the whole house shines on \"hath spoken it\".")
+DESCRIPTION = ("The house is a stained-glass window dancing in three: every voice of the choir flashes its own jewel "
+               "colour, and the glory bursts out gold from the porch.")
 VOICEOVER = 'And the glory of the Lord shall be revealed, and all flesh shall see it together.'
 
 EX = excerpt(__file__)
@@ -46,7 +52,6 @@ HOLD = 2.0
 D = round(END + HOLD, 2)
 VOICES = ('S', 'A', 'T', 'B')
 PART = {p: sorted(n for n in EX['notes'] if n[5] == p) for p in VOICES + ('Vn1', 'Vn2', 'Va', 'Bassi')}
-ON = {p: np.array([n[0] for n in PART[p]]) for p in PART}
 BEAT = (BAR[10] - BAR[9]) / 3
 SEG = EX['segments']
 T_TUTTI1 = BAR[14] + BEAT                   # the whole chorus answers the altos
@@ -58,133 +63,152 @@ T_PAUSE = BAR[135]                          # the rests before "hath spoken it"
 T_HATH = BAR[135] + 2 * (BAR[136] - BAR[135]) / 3
 T_ADAGIO = BAR[136]
 T_LAST = BAR[138]                           # "it."
-FIRST = {p: float(ON[p][0]) for p in VOICES}
 RANGE = {p: (min(n[2] for n in PART[p]), max(n[2] for n in PART[p])) for p in VOICES}
-
-NIGHT = hexc('#0a1030')
-GLORY = hexc('#fff2c8')                     # the chorus
-GOLD = hexc('#ffb020')
-DEEP = hexc('#d07a10')
 HOME = {'A': ('Porch Front',), 'T': ('Porch Left',), 'B': ('Porch Right',), 'S': ('Left', 'Right')}
 
-
-def places(G):
-    """Each voice's runs as a mask, and every pixel's outwardness: 0 in the middle of Porch Front, rising along the
-    porch runs to the wings and out to the wings' far ends (1)."""
-    seg = G.seg_of
-    x = G.pos[:, 0]
-    pf = G.seg['Porch Front']
-    mid = float(x[pf].mean())
-    half = float(np.abs(x[pf] - mid).max())
-    out = np.zeros(G.N)
-    out[pf] = 0.25 * np.abs(x[pf] - mid) / half
-    for s in ('Porch Left', 'Porch Right'):
-        i = G.seg[s]
-        z = G.pos[i, 2]
-        out[i] = 0.25 + 0.25 * (z - z.min()) / (z.max() - z.min())
-    for s in ('Left', 'Right'):
-        i = G.seg[s]
-        dx = np.abs(x[i] - mid)
-        out[i] = 0.5 + 0.5 * (dx - dx.min()) / (dx.max() - dx.min())
-    i = G.seg['Side']
-    z = G.pos[i, 2]
-    out[i] = 1.0 - 0.3 * (z.max() - z) / (z.max() - z.min())
-    mask = {p: np.isin(seg, HOME[p]).astype(float) for p in VOICES}
-    # within a voice's home, where along it a pitch sits: 0 nearest the porch's middle, 1 farthest out
-    u = {}
-    for p in VOICES:
-        m = mask[p] > 0
-        o = out[m]
-        u[p] = np.zeros(G.N)
-        u[p][m] = (o - o.min()) / max(1e-6, o.max() - o.min())
-    return mask, out, u
+RUBY = hexc('#ff0838')
+SAPPHIRE = hexc('#0838ff')
+EMERALD = hexc('#00d048')
+AMETHYST = hexc('#9410ff')
+AMBER = hexc('#ff8c00')
+GOLD = hexc('#ffb414')
+CRIMSON = hexc('#e00818')
+SUN = hexc('#ffe8a8')
+GLASS = [RUBY, SAPPHIRE, AMBER, EMERALD, AMETHYST]
+COLOUR = {'S': RUBY, 'A': GOLD, 'T': EMERALD, 'B': SAPPHIRE}
+PANE = 78.0                                 # a pane's width along the roofline
 
 
-def sounding(p, t):
-    """The note of voice p sounding at t: (note, seconds since it began) or (None, 0)."""
-    j = int(np.searchsorted(ON[p], t, side='right')) - 1
-    if j < 0:
-        return None, 0.0
-    return PART[p][j], t - PART[p][j][0]
+def note_at(p, t):
+    """(note, seconds since it began) of voice p at t, or (None, 0)."""
+    hit = None
+    for n in PART[p]:
+        if n[0] > t:
+            break
+        hit = n
+    return (hit, t - hit[0]) if hit else (None, 0.0)
 
 
 def render(G, seed=4):
-    rng = np.random.default_rng(seed)
+    H = House(G)
     F = nframes(D)
     out = np.zeros((F, G.N, 3))
-    seg = G.seg_of
-    side = (seg == 'Side').astype(float)
-    front = (seg == 'Porch Front').astype(float)
-    mask, outw, u = places(G)
-    shimmer = Flicker(rng, G.N, 0.4, 1.6)
-    sparkle = Flicker(rng, G.N, 3.0, 8.0)
-    waves = [T_TUTTI1, T_TUTTI2, T_CLOSE, T_ADAGIO]
+    d = H.d
+    dist, far, reach = from_porch(H)
+    pane = np.floor((d - H.porch) / PANE + 0.5).astype(int)
+    inpane = (d - H.porch) / PANE + 0.5 - pane                     # 0..1 across a pane
+    lead = smoothstep(0.0, 0.10, inpane) * smoothstep(1.0, 0.90, inpane)
+    bow = np.sin(np.pi * inpane)                                  # brighter in the middle of the pane
+    outer = np.abs(pane) / np.abs(pane).max()
+    glit, sparks = Glitter(G.N, seed, 11.0), Glitter(G.N, seed + 1, 7.0)
+    on = {p: Onsets(PART[p]) for p in PART}
+    strings = Onsets(PART['Vn1'])
+    mask = {p: sum(H.m[s] for s in HOME[p]) for p in VOICES}
+    mask['S'] = mask['S'] + H.m['Side']                            # Side goes with the wings it joins
+    waves = [T_TUTTI1, T_TUTTI2, T_FLESH, T_CLOSE]
+    long_notes = Onsets([n for n in PART['B'] if T_MOUTH - 0.01 <= n[0] < BAR[55]])
+    adagio = Onsets([n for p in VOICES for n in PART[p] if n[0] >= T_HATH - 0.01] + [T_HATH])
     for f in range(F):
         t = f * DT
-        # the night, warming a little as the glory spreads
-        warm = smoothstep(0.0, T_TUTTI2, t)
-        fr = light(NIGHT, (0.07 + 0.02 * shimmer(t)) * (1 - 0.5 * warm)) + light(DEEP, 0.05 * warm * (1 - side * 0.5))
-        # the far light waits on Porch Front from the start
-        fr += light(GOLD, 0.1 * front * (1 - smoothstep(FIRST['A'], FIRST['A'] + 1.0, t) * 0.3))
-        # the violins: gold glints on Porch Front and its runs, strongest when the voices rest
-        k = int(np.searchsorted(ON['Vn1'], t, side='right')) - 1
-        if k >= 0:
-            a = t - ON['Vn1'][k]
-            singing = 0
-            for p in VOICES:
-                n, b = sounding(p, t)
-                singing += n is not None and b < n[1] + 0.1
-            quiet = 1.0 - min(1.0, singing / 2)
-            g = (0.12 + 0.18 * quiet) * np.exp(-a / 0.18)
-            fr += light(GOLD, g * np.exp(-(outw / 0.35) ** 2) * (0.6 + 0.4 * np.maximum(sparkle(t), 0)))
-        # each voice in its own runs: a glow once it has sung, a surge on every note, a bright point riding its pitch
-        for p in VOICES:
-            m = mask[p]
-            entered = smoothstep(FIRST[p] - 0.1, FIRST[p] + 1.2, t)
-            fr += light(GOLD, 0.16 * entered * m)
-            lvl = 0.0
-            n, a = sounding(p, t)
-            if n is not None:
-                held = a < n[1]
-                env = (0.5 + 0.5 * np.exp(-a / 0.2)) if held else 0.5 * np.exp(-(a - n[1]) / 0.3)
-                env *= smoothstep(0.0, 0.04, a)
-                loud = 0.75 + 0.25 * (n[3] - 70) / 40
-                lvl = 0.72 * env * loud
-                lo, hi = RANGE[p]
-                c = (n[2] - lo) / max(1, hi - lo)
-                spot = np.exp(-((u[p] - c) / 0.12) ** 2)
-                fr += light(GLORY, 0.3 * env * loud * spot * m)
-            fr += light(GLORY, lvl * m)
-        # the waves of glory: out from the middle of Porch Front to the ends of the house
+        beat = t / BEAT
+        k = int(beat + 1e-6)
+        since = (beat - k) * BEAT
+        down = k % 3 == 0
+        # ---- the window: jewel panes, one step along on every beat (two in the close) ----
+        rate = 2 if T_CLOSE <= t < T_PAUSE else 1
+        j = int(beat * rate + 1e-6)
+        col = np.asarray(GLASS)[(np.abs(pane) - j) % 5]
+        pulse = np.exp(-since / 0.2)
+        shine = 0.42 + (0.5 if down else 0.28) * pulse
+        third = ((np.abs(pane) + k) % 3 == 0)                        # every third pane catches the sun on the beat
+        lv = lead * (0.65 + 0.35 * bow) * (shine + 0.25 * third * pulse)
+        # the ritornello lights it pane by pane, outwards from the porch
+        lit = smoothstep(outer - 0.05, outer + 0.05, 1.15 * strings.step(t, 0.1) / max(1, len(strings.t[strings.t < BAR[11]]))) \
+            if t < BAR[11] else 1.0
+        fr = light(col, lv * lit)
+        # ---- the voices ----
+        if t < T_TUTTI2 or T_FLESH <= t < T_MOUTH:
+            solo = 'A' if (t < T_TUTTI1 or T_FLESH <= t < BAR[47]) else ('T' if t >= BAR[47] else None)
+            if solo and t >= PART['A'][0][0] - 0.02:
+                # one voice alone: a ring of its colour out through the panes for every note
+                c = COLOUR[solo]
+                r = rings(dist, t, on[solo], 560.0, 30.0, 2.2, 1.3, tail=45.0)
+                fr = over(fr * 0.75, c, r, 1.0)
+                n, a = note_at(solo, t)
+                if n is not None and a < n[1] + 0.3:
+                    ripple = 0.5 + 0.5 * np.sin(2 * np.pi * (dist / 44.0 - 2.6 * t))      # running outwards under the voice
+                    fr = over(fr, c, H.m['Porch Front'] * (0.45 + 0.55 * np.exp(-a / 0.2)),
+                              0.35 + 0.65 * np.maximum(ripple, np.exp(-a / 0.12)))
+            elif not solo:
+                # each voice flashes its own run, a bright point riding its tune
+                for p in VOICES:
+                    n, a = note_at(p, t)
+                    if n is None:
+                        continue
+                    e = np.exp(-a / 0.22) if a < n[1] + 0.05 else 0.0
+                    held = 1.0 if a < n[1] else np.exp(-(a - n[1]) / 0.12)
+                    lo, hi = RANGE[p]
+                    c = (n[2] - lo) / max(1, hi - lo)
+                    u = np.where(d < H.porch, 1 - H.u, H.u) if p != 'A' else np.abs(2 * H.u - 1)
+                    check = ((np.floor(d / 26.0) + on[p].count(t)) % 2)        # the run's own chequers, swapping each note
+                    fr = over(fr, COLOUR[p], mask[p] * held * (0.35 + 0.65 * check), 0.5 + 0.5 * e)
+                    fr = over(fr, SUN, mask[p] * held * np.exp(-((u - c) / 0.09) ** 2), 0.95)
+        elif t < T_FLESH or T_CLOSE <= t < T_PAUSE:
+            # the full chorus: the four colours march round the house, two panes wide, sparks falling
+            march = np.asarray([COLOUR[p] for p in ('S', 'B', 'A', 'T')])[((np.abs(pane) // 2) - j) % 4]
+            e = on['S'].hit(t, 0.2) if t < T_FLESH else max(on['T'].hit(t, 0.2), on['Vn1'].hit(t, 0.15))
+            fr = light(march, lead * (0.55 + 0.45 * max(e, pulse)))
+            head = ((np.abs(pane) - j) % 8 == 0) * lead
+            fr = over(fr, GOLD, head * np.exp(-since / 0.35), 1.0)
+            fr += light(SUN, 0.95 * glit(t, 0.06 + 0.25 * e, 1.8))
+        elif t < T_CLOSE:
+            # one long note at a time: a wall of crimson and gold climbing from both ends to the porch
+            q, a = long_notes.count(t), long_notes.age(t)
+            rise = min(1.0, a / (2.6 * BEAT))
+            wall = smoothstep(1 - rise - 0.02, 1 - rise + 0.02, far)
+            edge = np.exp(-((far - (1 - rise)) / 0.03) ** 2)
+            c = CRIMSON if q % 2 else GOLD
+            flow = 0.62 + 0.38 * np.sin(2 * np.pi * (dist / 90.0 + 1.5 * t))
+            fr = over(fr, c, wall * 0.95, flow)
+            fr = over(fr, SUN, edge, 1.0)
+            e = on['S'].hit(t, 0.2) if t >= BAR[53] else on['Vn1'].hit(t, 0.12)
+            fr += light(SUN, 1.0 * glit(t, 0.4 * e * (t >= BAR[53] - 0.01), 1.6))
+        # the strings' answers between the voices: glitter
+        if T_FLESH <= t < T_MOUTH:
+            fr += light(SUN, 0.95 * glit(t, 0.28 * on['Vn1'].hit(t, 0.25), 1.6))
+        # ---- the bursts: gold out over the whole house, jewels behind it ----
         for tw in waves:
             a = t - tw
-            if 0 <= a < 3.5:
-                r = a / 1.6
-                front_ = np.exp(-((outw - r) / 0.12) ** 2) * smoothstep(1.25, 1.0, r)
-                trail = smoothstep(r + 0.05, r - 0.3, outw) * np.exp(-a / 1.2)
-                fr += light(GLORY, 0.65 * front_) + light(GOLD, 0.3 * trail)
-        # the tutti forte: the whole house surges with the chords, Side too
-        if T_TUTTI2 - 0.3 <= t < T_FLESH + 0.8:
-            n, a = sounding('S', t)
-            surge = 0.0 if n is None else 0.25 * np.exp(-a / 0.3)
-            fade = smoothstep(T_TUTTI2 - 0.3, T_TUTTI2 + 0.4, t) * (1 - smoothstep(T_FLESH - 0.8, T_FLESH + 0.8, t))
-            fr += light(GOLD, (0.3 + surge) * fade * (0.6 + 0.4 * side))
-        # "For the mouth of the Lord": the porch runs held in a steady gold under the long notes
-        if T_MOUTH - 0.1 <= t < T_CLOSE:
-            g = smoothstep(T_MOUTH - 0.1, T_MOUTH + 0.6, t)
-            fr += light(GOLD, 0.2 * g * (mask['T'] + mask['B']))
-        # Handel's silence: everything falls back to the glow
+            if 0 <= a < 2.2:
+                r = a / 0.9
+                fr = over(fr, GOLD, smoothstep(r + 0.02, r - 0.02, far) * smoothstep(r - 0.5, r - 0.15, far), 1.0)
+                fr = over(fr, SUN, np.exp(-((far - r) / 0.045) ** 2), 1.0)
+                fr += light(GOLD, 0.95 * sparks(t, 0.5 * np.exp(-a / 0.8) * (far < r), 1.6))
+        # ---- Handel's silence: black, a few embers ----
         if T_PAUSE <= t < T_HATH:
-            fr = fr * (0.55 + 0.45 * smoothstep(T_PAUSE + 0.5, T_PAUSE, t))
-        # "hath spoken it": the whole house rises together into white-gold, Side included, and holds
+            go = smoothstep(T_PAUSE + 0.35, T_PAUSE + 0.05, t)
+            fr = fr * go + light(AMBER, 0.6 * sparks(t, 0.05 * (1 - go), 1.2))
+        # ---- "hath spoken it": a great ring for every chord, then every pane at once ----
         if t >= T_HATH:
-            rise = smoothstep(T_HATH, T_LAST, t)
-            full = (0.35 + 0.45 * rise) * smoothstep(T_HATH - 0.05, T_HATH + 0.35, t)
-            fr = fr * (1 - 0.6 * rise) + light(GLORY, full) + light(GOLD, 0.12 * (1 - rise))
-            if t > END:
-                fr = fr * (1 - 0.15 * smoothstep(END, D, t))
-        out[f] = fr
-    return np.clip(out, 0, 1)
+            a, q = adagio.age(t), adagio.count(t)
+            base = smoothstep(T_HATH, T_LAST, t)
+            col = np.asarray(GLASS)[(np.abs(pane) - int(t / (2 * BEAT))) % 5]
+            fr = light(col, lead * (0.3 + 0.45 * base + 0.25 * np.exp(-a / 0.5)))
+            r = a / 0.8
+            cover = smoothstep(r + 0.02, r - 0.02, far) * (np.exp(-a / 1.1))
+            c = [GOLD, AMBER, RUBY][q % 3] if t < T_LAST else GOLD
+            fr = over(fr, c, cover, 1.0)
+            fr = over(fr, SUN, np.exp(-((far - r) / 0.05) ** 2) * np.exp(-a / 1.5), 1.0)
+            if t >= T_LAST:
+                # the last chord: gold rays streaming out through the jewels, under falling sparks
+                b = t - T_LAST
+                ph = dist / 170.0 - 1.15 * t
+                ray = smoothstep(0.1, 0.75, np.sin(2 * np.pi * ph))
+                on_ = smoothstep(0.3, 1.0, b)
+                fr = over(fr, GOLD, ray * on_, 1.0)
+                fr += light(SUN, 1.0 * glit(t, (0.1 + 0.3 * np.exp(-b / 1.5)) * on_, 1.6))
+        out[f] = np.clip(fr, 0, 1)
+    return finish(out, G)
 
 
 def score(M, G):

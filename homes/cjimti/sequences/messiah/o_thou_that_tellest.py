@@ -1,18 +1,21 @@
-"""O Thou That Tellest: the alto's rose light tells its tidings, the house brightens on every "arise", and the chorus joins.
+"""O Thou That Tellest: good tidings run over the hills, and on every "arise" the sunrise climbs another step.
 
-"Behold, a virgin shall conceive": the alto's soft rose-violet voice at the back of the porch, alone in a quiet night
-house, and a small light gathering in the middle of Porch Front as she sings. On "Emmanuel" it grows, and on "God with
-us" it reaches out over the porch to the wings, the people.
+"Behold, a virgin shall conceive": night, deep blue and violet hills rolling slowly along the whole house, and the
+alto's voice at the porch: every note she sings sends a ring of rose out over them. A star burns in the middle of Porch
+Front, its rays longer with every phrase. "Emmanuel" sets it flaring, and on "God with us" its gold dissolves outwards
+over the house, spark by spark, to the ends of the wings.
 
-Then the air, a gentle lilt in six-eight: the whole house sways in slow warm waves rolling out from the porch, two to
-a bar, the alto's rose voice breathing on Porch Front, "O thou that tellest good tidings to Zion", and the strings'
-answer warming the wings. "Arise, shine, for thy light is come": on every "arise" a wave of bright gold-white rises
-from the porch over the whole house, and the house stays brighter after it, a step at a time; "shine" glitters, and
-"thy light is come" spreads to the ends of the wings.
+Then the air, a dance in six-eight. The sky before sunrise streams outwards from the porch in wide bands of violet and
+magenta, swaying with the lilt, two to the bar, and the messenger runs over it: a gold light with a glittering tail that
+leaps forward on every note the alto sings, and back along the house when the violins answer. "Arise, shine, for thy
+light is come": each "arise" sends a wall of gold from the porch out to both ends, and behind it the sky has turned,
+magenta to coral, coral to orange, orange to gold. "Shine" glitters over the whole house, and the violins' little runs
+climb the wings as sparks.
 
-The chorus joins in white-gold, the whole house's colour: the sopranos on the porch, then the basses lighting Left
-and the tenors Right; their "arise, arise" flares the whole house twice, and "the glory of the Lord is risen upon
-thee" fills it with warm gold to the last chord.
+The chorus joins as a round, each voice a colour that chases along its own run and steps on every note: the sopranos
+rose on the porch, the basses orange on Left, the tenors gold on Right. Their two "arise"s together are two
+sunbursts over the whole house. "The glory of the Lord is risen upon thee": the sun is up, gold and orange rays wheeling
+out from the porch, every chord a flash, and the last chord a blaze of sparks.
 
 The music is Handel's own: Messiah No. 8 whole, and from No. 9 the voice's first "O thou that tellest good tidings to
 Zion" with the strings' answer, "Arise, shine, for thy light is come" with its three "arise"s, the chorus's entry and
@@ -24,14 +27,17 @@ and the air.
 
 render() and score() both read the notes from the excerpt."""
 import numpy as np
-from pixelhome.fx import DT, Flicker, hexc, light, nframes, smoothstep
+from pixelhome.carols import House
+from pixelhome.fx import DT, hexc, light, nframes, smoothstep
+from pixelhome.oratorio import Onsets, cycle, finish, from_porch, over, rings
 from pixelhome.ring import Orchestra, excerpt
+from pixelhome.sparkle import Glitter, Twinkle, rank
 
 CODE = 'MS07'
 TITLE = 'O Thou That Tellest'
 KIND = 'show'
-DESCRIPTION = ("The alto's rose light tells good tidings in a gentle lilt; on every \"arise, shine\" the house brightens "
-               "another step, and the chorus joins in white-gold.")
+DESCRIPTION = ("A messenger of gold light runs over the hills, and on every \"arise, shine\" the sunrise climbs another "
+               "step, from violet to magenta to blazing gold.")
 VOICEOVER = 'Arise, shine, for thy light is come.'
 
 EX = excerpt(__file__)
@@ -42,7 +48,6 @@ D = round(END + HOLD, 2)
 CHOIR = ('S', 'A', 'T', 'B')
 PART = {p: sorted(n for n in EX['notes'] if n[5] == p) for p in ('Alto', 'Vn1', 'Vn2', 'Va', 'Bassi') + CHOIR}
 ALTO = PART['Alto']
-A_ON = np.array([n[0] for n in ALTO])
 SEG = EX['segments']
 T_AIR = SEG[1]['start']                     # No. 9
 T_ARISE = SEG[2]['start']                   # "arise, shine"
@@ -54,136 +59,144 @@ T_GODWITH = BAR[6]
 ARISES = [BAR[86], BAR[90], BAR[91], BAR[92]]                     # "-rise" in the air
 TUTTI = [BAR[125], BAR[126]]                                      # the chorus's two
 SHINE = [BAR[86] + 0.5 * (BAR[87] - BAR[86]), BAR[92] + 0.5 * (BAR[93] - BAR[92])]
-COME = [BAR[87], BAR[93]]                                          # "thy light is come"
-ECHO = BAR[25]                                                     # the strings' answer
 DOTTED = (BAR[23] - BAR[22]) / 2                                   # a dotted crotchet, the lilt's beat
 ENTRY = {'S': T_CHORUS, 'B': BAR[117] + (BAR[118] - BAR[117]) * 5 / 6, 'T': BAR[118] + (BAR[119] - BAR[118]) * 5 / 6}
 
-ROSE = hexc('#c890d8')                      # the alto
-NIGHT = hexc('#1a1838')
-WARM = hexc('#ffc890')
-LIGHT = hexc('#fff0d0')
-GLORY = hexc('#fff2c8')                     # the chorus
-GOLD = hexc('#ffb84a')
-
-
-def onsets(part, t0=0.0, t1=1e9):
-    return np.array([n[0] for n in PART[part] if t0 - 0.01 <= n[0] < t1])
+NAVY = hexc('#0820b8')
+INDIGO = hexc('#3010d8')
+VIOLET = hexc('#8410f0')
+MAGENTA = hexc('#f010a0')
+ROSE = hexc('#ff2070')                      # the alto, then the sopranos
+CORAL = hexc('#ff3818')
+ORANGE = hexc('#ff6c00')
+GOLD = hexc('#ffb010')
+SUN = hexc('#ffe6a0')
+# the sky, a step further into the sunrise after every "arise"
+SKY = [[INDIGO, VIOLET, MAGENTA, VIOLET], [VIOLET, MAGENTA, ROSE, MAGENTA], [MAGENTA, CORAL, VIOLET, CORAL],
+       [CORAL, ORANGE, MAGENTA, ORANGE], [ORANGE, GOLD, CORAL, GOLD]]
 
 
 def render(G, seed=7):
-    rng = np.random.default_rng(seed)
+    H = House(G)
     F = nframes(D)
     out = np.zeros((F, G.N, 3))
-    d, seg = G.pd, G.seg_of
-    side = seg == 'Side'
-    left, right = seg == 'Left', seg == 'Right'
-    wings = left | right
-    front = seg == 'Porch Front'
-    porch = np.isin(seg, ['Porch Left', 'Porch Front', 'Porch Right'])
-    pf = G.pd[G.seg['Porch Front']]
-    mid, half = 0.5 * (float(pf.min()) + float(pf.max())), 0.5 * (float(pf.max()) - float(pf.min()))
-    off = np.abs(d - mid) / half
-    far = np.abs(d - mid) / max(mid - float(G.pd[G.seg['Left']].min()), float(G.pd[G.seg['Right']].max()) - mid)
-    glit = Flicker(rng, G.N, 2.0, 6.0)
-    slow = Flicker(rng, G.N, 0.1, 0.3)
-    v1 = onsets('Vn1', T_AIR, T_CHORUS)
-    choir_on = {p: onsets(p) for p in CHOIR}
+    d = H.d
+    dist, far, reach = from_porch(H)
+    glit, sparks, stars = Glitter(G.N, seed, 11.0), Glitter(G.N, seed + 1, 7.0), Twinkle(G.N, seed + 2, 1.2)
+    order = rank(G.N, seed + 3)
+    night = Onsets(ALTO, 0, T_AIR)
+    alto = Onsets(ALTO, T_AIR, T_CHORUS)
+    v1 = Onsets(PART['Vn1'], T_AIR, T_CHORUS)
+    sky_notes = PART['Vn1']
+    on = {p: Onsets(PART[p]) for p in CHOIR}
+    final = Onsets([n for p in CHOIR for n in PART[p] if n[0] >= T_GLORY - 0.01])
+    home = {'S': H.m['Porch Left'] + H.m['Porch Front'] + H.m['Porch Right'], 'B': H.m['Left'] + H.m['Side'],
+            'T': H.m['Right']}
+    tint = {'S': (ROSE, VIOLET), 'B': (ORANGE, CORAL), 'T': (GOLD, MAGENTA)}
+    # where the messenger is: a run along the house from the far end of Side to the end of Right and back, forward on
+    # every note of the alto, and of the violins when she rests
+    run = Onsets([n for n in ALTO if n[0] >= T_AIR - 0.01] +
+                 [n for n in sky_notes if T_AIR <= n[0] < T_CHORUS and (n[0] < BAR[22] + 2.0 or BAR[25] <= n[0] < BAR[86]
+                                                                     or BAR[88] - 0.7 <= n[0] < BAR[89] + 1.9)])
     for f in range(F):
         t = f * DT
-        fr = np.zeros((G.N, 3))
         if t < T_AIR:
-            # ---- No. 8: a quiet night house, the alto's rose voice at the back of the porch ----
-            fr += light(NIGHT, (0.2 + 0.02 * slow(t)) * np.where(side, 0.7, 1.0)) + light(ROSE, 0.1 * wings)
-            j = int(np.searchsorted(A_ON, t, side='right')) - 1
-            if j >= 0:
-                n = ALTO[j]
-                a = t - n[0]
-                on = 1.0 if a < n[1] else np.exp(-(a - n[1]) / 0.4)
-                fr += light(ROSE, (0.3 + 0.2 * smoothstep(0, 0.1, a)) * on * np.exp(-(off / 0.7) ** 2) * front)
-            # the promise: a small light gathering in the middle of Porch Front, growing on "Emmanuel"
-            grow = 0.12 + 0.4 * smoothstep(1.0, T_EMMANUEL, t) + 0.3 * smoothstep(T_EMMANUEL, T_GODWITH, t)
-            fr += light(WARM, (0.25 + 0.35 * grow) * np.exp(-(off / max(0.1, 0.35 * grow)) ** 2) * front
-                        * smoothstep(0.5, 3.0, t))
-            # "God with us": it reaches out over the porch to the wings
-            if t >= T_GODWITH - 0.1:
-                r = smoothstep(T_GODWITH - 0.1, T_AIR, t)
-                fr += light(WARM, 0.4 * smoothstep(r * 1.05 + 0.05, r * 1.05 - 0.15, far) * (1 - side))
-        else:
-            # ---- No. 9: the lilt, slow warm waves rolling out from the porch two to a bar ----
+            # ---- night: hills of blue and violet rolling along the house, a rose ring for every note ----
+            hill = 0.5 + 0.5 * np.sin(2 * np.pi * (d / 330.0 - 0.16 * t)) * np.sin(2 * np.pi * (d / 210.0 + 0.11 * t))
+            fr = light(cycle([NAVY, INDIGO, VIOLET, INDIGO], d / 240.0 - 0.22 * t, 1.0),
+                       smoothstep(0, 0.5, t) * (0.22 + 0.42 * hill))
+            fr += light(hexc('#a0b4ff'), 0.9 * stars(t, 0.16))
+            fr = over(fr, ROSE, rings(dist, t, night, 520.0, 34.0, 2.6, 1.3, tail=70.0), 1.0)
+            # the star on the porch, its rays longer with every phrase
+            grow = 0.06 + 0.16 * smoothstep(0.5, T_EMMANUEL, t) + 0.2 * smoothstep(T_EMMANUEL, T_EMMANUEL + 0.5, t)
+            beam = 0.5 + 0.5 * np.sin(2 * np.pi * (dist / 60.0 - 1.6 * t))
+            fr = over(fr, GOLD, smoothstep(grow + 0.04, grow - 0.04, far) * (0.35 + 0.65 * beam), 1.0)
+            fr = over(fr, SUN, np.exp(-(dist / (16 + 14 * night.hit(t, 0.3))) ** 2), 1.0)
+            a = t - T_EMMANUEL
+            if 0 <= a < 2.5:
+                fr = over(fr, GOLD, np.exp(-((far - a / 1.4) / 0.06) ** 2) * np.exp(-a / 1.6), 1.0)
+            # "God with us": gold dissolving outwards, spark by spark
+            if t >= T_GODWITH:
+                u = (t - T_GODWITH) / (T_AIR - T_GODWITH)
+                gone = np.clip((1.5 * u - 0.75 * far - 0.4 * order) / 0.12, 0, 1)
+                fr = over(fr, cycle([GOLD, ORANGE, GOLD, ROSE], dist / 90.0 - 1.4 * t, 0.8), gone, 0.95)
+                fr += light(SUN, 0.95 * glit(t, 0.25 * gone, 1.8))
+        elif t < T_CHORUS:
+            # ---- the air: the sky streaming out from the porch with the lilt ----
             u = (t - T_AIR) / DOTTED
-            wave = 0.5 + 0.5 * np.cos(2 * np.pi * (u - 1.4 * far))
-            # how bright the house is: a step up on every "arise", the chorus brighter still
-            k = sum(1 for ta in ARISES if t >= ta)
-            step = sum(smoothstep(ta - 0.25, ta + 0.6, t) for ta in ARISES)
-            base = 0.22 + 0.09 * step
-            chorus = smoothstep(T_CHORUS - 0.2, T_CHORUS + 0.6, t)
-            col = (1 - chorus) * ((1 - 0.1 * step) * ROSE + 0.1 * step * GOLD) + chorus * GLORY
-            col = (1 - chorus) * np.clip(col, 0, 1) + chorus * GLORY
-            lvl = (base + 0.1 * wave + 0.02 * slow(t)) * (1 - chorus) + chorus * (0.2 + 0.06 * wave)
-            fr += light(col, lvl * np.where(side, 0.6, 1.0))
-            if t < T_CHORUS:
-                # the alto's voice, breathing on Porch Front
-                j = int(np.searchsorted(A_ON, t, side='right')) - 1
-                if j >= 0 and ALTO[j][0] >= T_AIR - 0.01:
-                    n = ALTO[j]
-                    a = t - n[0]
-                    on = 1.0 if a < n[1] else np.exp(-(a - n[1]) / 0.35)
-                    g = np.exp(-(off / (0.6 + 0.04 * k)) ** 2) * front
-                    fr += light(ROSE, (0.32 + 0.25 * smoothstep(0, 0.1, a)) * on * g)
-                    fr += light(LIGHT, 0.1 * on * g * np.exp(-a / 0.25))
-                # the strings' figures warm the wings, a glint a note
-                i = int(np.searchsorted(v1, t, side='right')) - 1
-                if i >= 0:
-                    a = t - v1[i]
-                    amt = 0.24 if ECHO <= t < BAR[26] or BAR[88] <= t < BAR[89] else 0.1
-                    fr += light(WARM, amt * np.exp(-a / 0.2) * wings)
-            # every "arise": a wave of bright gold-white rising from the porch over the whole house
-            for ta in ARISES + TUTTI:
-                a = t - (ta - 0.25)
-                if 0 <= a < 2.5:
-                    r = a / 0.7
-                    front_edge = smoothstep(r + 0.05, r - 0.25, far)
-                    crest = np.exp(-((far - r) / 0.12) ** 2)
-                    fade = np.exp(-max(0.0, a - 0.8) / 1.0)
-                    big = 1.25 if ta in TUTTI else 1.0
-                    fr += light(LIGHT, (0.45 * front_edge + 0.35 * crest) * big * fade * (1 - 0.4 * side))
-                    fr += light(GOLD, 0.25 * big * front_edge * fade * np.exp(-a / 0.4))
-            # "shine": a glitter
+            lilt = u + 0.16 * np.sin(2 * np.pi * u)                  # it leans into every beat
+            k = sum(t >= ta for ta in ARISES)
+            swell = np.exp(-(u % 1.0) * DOTTED / 0.3)
+            ph = dist / 170.0 - 0.5 * lilt
+            band = 0.5 + 0.5 * np.cos(2 * np.pi * (dist / 170.0 - 0.5 * lilt) * 2)
+
+            def sky(i):
+                return light(cycle(SKY[i], ph, 0.8), 0.28 + 0.36 * band + 0.22 * swell + 0.05 * i)
+            fr = sky(k)
+            if k:                                                      # the sky turns behind the wall of gold
+                a = t - (ARISES[k - 1] - 0.05)
+                new = smoothstep(a / 0.75 + 0.02, a / 0.75 - 0.02, far)[:, None]
+                fr = sky(k - 1) * (1 - new) + fr * new
+            # the violins' little runs: sparks climbing the wings
+            fr += light(SUN, 0.95 * glit(t, 0.22 * v1.hit(t, 0.1), 1.8))
+            # the singer: rose at the porch, a ring a note
+            e = alto.hit(t, 0.25)
+            ripple = 0.5 + 0.5 * np.sin(2 * np.pi * (dist / 50.0 - 2.2 * t))
+            fr = over(fr, hexc('#ff50c0') if k < 3 else SUN, H.m['Porch Front'] * (0.15 + 0.75 * e), 0.4 + 0.6 * ripple)
+            # the messenger: gold, leaping on every note, a glittering tail behind
+            s = run.step(t, 0.14) / 3.0
+            x = (s * 0.31) % 2.0
+            way = 1 if x < 1 else -1
+            head = H.L * (x if x < 1 else 2 - x)
+            behind = (head - d) * way
+            tail = np.where(behind > 0, np.exp(-behind / 130.0), 0.0)
+            fr = over(fr, GOLD, 0.9 * tail, 0.95)
+            fr += light(SUN, 1.0 * sparks(t, 0.7 * tail, 1.3))
+            fr = over(fr, SUN, np.exp(-(behind / (20 + 12 * run.hit(t, 0.15))) ** 2), 1.0)
             for ts in SHINE:
-                if 0 <= t - ts < 1.4:
-                    e = smoothstep(0, 0.1, t - ts) * np.exp(-(t - ts) / 0.5)
-                    fr += light(LIGHT, 0.25 * e * np.maximum(glit(t), 0) * (1 - side))
-            # "thy light is come": the light spreads to the ends of the wings
-            for tc in COME:
-                if 0 <= t - tc < 3.0:
-                    a = t - tc
-                    reach = smoothstep(0.2, 1.0, far) * smoothstep(0, 1.2, a) * np.exp(-max(0.0, a - 1.5) / 0.8)
-                    fr += light(WARM, 0.22 * reach * (1 - side))
-            # the chorus: sopranos on the porch, basses on Left, tenors on Right, each from its entry
-            if t >= T_CHORUS - 0.05 and t < T_GLORY:
-                places = {'S': porch, 'B': left, 'T': right, 'A': porch}
-                for p in ('S', 'B', 'T'):
-                    if t < ENTRY[p] - 0.02:
-                        continue
-                    on_ = choir_on[p]
-                    j = int(np.searchsorted(on_, t, side='right')) - 1
-                    if j < 0:
-                        continue
-                    a = t - on_[j]
-                    lit = smoothstep(ENTRY[p] - 0.02, ENTRY[p] + 0.25, t)
-                    fr += light(GLORY, (0.48 + 0.22 * np.exp(-a / 0.2)) * lit * places[p])
-            # "the glory of the Lord is risen upon thee": warm gold filling the house to the last chord
-            if t >= T_GLORY - 0.3:
-                g = smoothstep(T_GLORY - 0.3, BAR[147], t)
-                last = smoothstep(BAR[148] - 0.05, BAR[148] + 0.3, t)
-                settle = smoothstep(END, D, t)
-                lvl = (0.35 + 0.2 * g + 0.15 * last - 0.12 * settle) * (0.95 + 0.05 * wave)
-                fr = fr * (1 - 0.6 * g) + light((1 - g) * GLORY + g * GOLD, lvl * np.where(side, 0.75, 1.0))
-                fr += light(LIGHT, 0.25 * last * np.exp(-max(0.0, t - BAR[148]) / 0.8) * np.exp(-(off / 0.8) ** 2)
-                            * front)
-        out[f] = fr
-    return np.clip(out, 0, 1)
+                if 0 <= t - ts < 1.8:
+                    fr += light(SUN, 1.0 * glit(t, 0.55 * np.exp(-(t - ts) / 0.8), 1.6))
+        elif t < T_TUTTI:
+            # ---- the chorus: a round, each voice chasing along its own run, a step to every note ----
+            u = (t - T_AIR) / DOTTED
+            swell = np.exp(-(u % 1.0) * DOTTED / 0.3)
+            fr = light(cycle([VIOLET, MAGENTA, INDIGO, MAGENTA], dist / 170.0 - 0.5 * u, 0.8), 0.3 + 0.3 * swell)
+            for p in ('S', 'B', 'T'):
+                if t < ENTRY[p] - 0.02:
+                    continue
+                e, q = on[p].hit(t, 0.2), on[p].step(t, 0.12)
+                c1, c2 = tint[p]
+                chase = cycle([c1, c1, c2], dist / 34.0 - q, 0.25)
+                fresh = smoothstep(ENTRY[p] - 0.02, ENTRY[p] + 0.1, t)
+                fr = over(fr, chase, home[p] * fresh, 0.55 + 0.45 * e)
+                fr = over(fr, SUN, home[p] * fresh * (((dist / 34.0 - q) % 3) < 0.5) * e, 1.0)
+                a = t - ENTRY[p]
+                if a < 1.2:
+                    fr += light(SUN, 1.0 * glit(t, 0.6 * home[p] * np.exp(-a / 0.4), 1.6))
+        else:
+            # ---- sunburst, and the sun is up: rays wheeling out from the porch ----
+            risen = t >= T_GLORY - 0.02
+            spin = 1.35 if risen else 0.9
+            ph = dist / 150.0 - spin * t
+            e = final.hit(t, 0.25) if risen else max(on['S'].hit(t, 0.2), on['B'].hit(t, 0.2))
+            col = cycle([GOLD, ORANGE, CORAL, ORANGE] if risen else [ORANGE, MAGENTA, GOLD, CORAL], ph, 0.6)
+            ray = 0.5 + 0.5 * np.sin(2 * np.pi * ph * 2)
+            fr = light(col, 0.42 + 0.33 * ray + 0.25 * e)
+            fr += light(SUN, 0.95 * glit(t, 0.05 + 0.2 * e, 1.8))
+            if t >= BAR[148]:
+                b = t - BAR[148]
+                fr = over(fr, SUN, np.exp(-((far - b / 0.7) / 0.07) ** 2), 1.0)
+                fr += light(SUN, 1.0 * glit(t, 0.6 * np.exp(-b / 1.4), 1.6))
+        # every "arise": a wall of gold from the porch out to both ends
+        for ta in ARISES + TUTTI + [T_GLORY]:
+            a = t - (ta - 0.05)
+            if 0 <= a < 2.0:
+                r = a / 0.75
+                fr = over(fr, GOLD, smoothstep(r + 0.02, r - 0.02, far) * smoothstep(r - 0.62, r - 0.2, far), 1.0)
+                fr = over(fr, SUN, np.exp(-((far - r) / 0.05) ** 2), 1.0)
+                fr += light(SUN, 1.0 * sparks(t, 0.5 * (far < r) * np.exp(-a / 0.6), 1.5))
+        out[f] = np.clip(fr, 0, 1)
+    return finish(out, G)
 
 
 def score(M, G):

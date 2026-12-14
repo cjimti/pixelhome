@@ -1,21 +1,18 @@
-"""For Unto Us a Child Is Born: light running figures, then the five great names, each a full blaze on its own run.
+"""For Unto Us a Child Is Born: a birthday party in pink and blue, and five great names that each light up the house.
 
-The violins' last bars of the ritornello run as quick gold lights along the wings. The sopranos sing "For unto us a
-Child is born" alone, and a soft white-gold glow grows in the middle of Porch Front, the far light, a little brighter
-with every note, while the strings' answering figures hop gold along Left and Right.
+The house is dressed for a birthday: bunting in pink, blue, yellow and white all along the roofline, every flag
+swinging, every other one flashing on each note of the violins. The sopranos sing "For unto us a Child is born" and a
+balloon of light goes up from the porch for every note, out along the house to both ends. When the sopranos, altos and
+basses run in semiquavers, "upon His shoulder", the bunting runs with them, candy stripes chasing round the house a
+step to every note, and the violins' rush upwards fires two streaks of gold from the far ends in to the porch.
 
-"And the government shall be upon His shoulder": the sopranos' line on Porch Front, the altos and basses joining on
-the porch runs, the whole chorus building, the house warming toward gold. On "and His Name shall be called" the violins
-rush upward and a gold streak runs the length of the house from Left to Right.
-
-Then the five names, each a full white-gold blaze on its own run, left to right: "Wonderful" on Left, "Counsellor"
-on Porch Left, "The Mighty God" on Porch Front, "The Everlasting Father" on Porch Right, "The Prince of Peace" on
-Right. Each blaze settles to a glow that stays, so by the Prince of Peace the whole front of the house is lit, while
-the violins' running semiquavers chase a gold light back and forth across it.
-
-The names come back at the end, and the same runs answer them in the same order, Left round to Right, with
-"The Everlasting Father, the Prince of Peace" answered once more by Porch Right and Right at the cadence. In the
-strings' last bars the whole house, Side included, settles into one warm gold and holds.
+Then the five names, each one a blaze on its own run in its own colour, left to right: "Wonderful" ruby on Left,
+"Counsellor" orange on Porch Left, "The Mighty God" gold on Porch Front, "The Everlasting Father" green on Porch
+Right, "The Prince of Peace" blue on Right. Each bursts in white, sends a ring over the whole house, and stays lit as a
+theatre chase of its colour, so by the Prince of Peace every run is spinning its own colour, while the violins'
+running semiquavers are confetti over everything. The names come back at the end and the same runs answer them, all
+five colours at once, two steps to a beat. In the last bars the colours run together, out from the porch to both ends,
+and the whole party goes up in confetti.
 
 The music is Handel's own: Messiah No. 12, the ritornello's last bar and the sopranos' first "For unto us a Child is
 born, unto us a Son is given" (bars 6-10), "upon His shoulder" to the first names (29-37), the last names to the
@@ -25,15 +22,17 @@ the chorus; the chorus sung on strings with oboes and a bassoon doubling, the or
 
 render() and score() both read the notes from the excerpt."""
 import numpy as np
-from pixelhome.fx import DT, Flicker, hexc, light, nframes, smoothstep
+from pixelhome.carols import House
+from pixelhome.fx import DT, hexc, light, nframes, smoothstep
+from pixelhome.oratorio import Onsets, cycle, finish, from_porch, over
 from pixelhome.ring import Orchestra, excerpt
+from pixelhome.sparkle import Glitter
 
 CODE = 'MS09'
 TITLE = 'For Unto Us a Child Is Born'
 KIND = 'show'
-DESCRIPTION = ("Light running figures for \"unto us a Child is born\", then the five great names, each a full blaze "
-               "on its own run, Wonderful on Left round to the Prince of Peace on Right, and the same runs answer "
-               "every time the names return.")
+DESCRIPTION = ("A birthday party in pink and blue bunting, and the five great names, each bursting on its own run in its "
+               "own colour, Wonderful on Left round to the Prince of Peace on Right.")
 VOICEOVER = 'For unto us a Child is born, unto us a Son is given.'
 
 EX = excerpt(__file__)
@@ -45,11 +44,8 @@ HOLD = 2.5
 D = round(END + HOLD, 2)
 VOICES = ('S', 'A', 'T', 'B')
 PART = {p: sorted(n for n in EX['notes'] if n[5] == p) for p in VOICES + ('Vn1', 'Vn2', 'Va', 'Bassi')}
-ON = {p: np.array([n[0] for n in PART[p]]) for p in PART}
-BEAT = BAR[7] - BAR[6]
-BEAT = BEAT / 4
+BEAT = (BAR[7] - BAR[6]) / 4
 SEG = EX['segments']
-T_SOP = BAR[7]                              # "For unto us a Child is born"
 T_GOV = SEG[1]['start']                     # "upon His shoulder"
 T_RUSH = BAR[32] + 2 * BEAT                 # the violins rush up: "and His Name shall be called"
 T_GAP = BAR[37] + 3 * BEAT                  # the first names are over
@@ -60,116 +56,115 @@ RUNS = ('Left', 'Porch Left', 'Porch Front', 'Porch Right', 'Right')
 NAMES = [(BAR[33], 0), (BAR[34], 1), (BAR[35] + BEAT, 2), (BAR[36], 3), (BAR[37], 4),
          (BAR[85], 0), (BAR[86], 1), (BAR[87] + BEAT, 2), (BAR[88], 3), (BAR[89], 4),
          (BAR[90], 3), (BAR[91], 4)]
-SURGE = [BAR[35] + 2 * BEAT, BAR[87] + 2 * BEAT]  # "God"
 
-NIGHT = hexc('#0a1030')
-GLORY = hexc('#fff2c8')                     # the chorus
-GOLD = hexc('#ffb020')
-WHITE = hexc('#ffffff')
+PINK = hexc('#ff1c88')
+BLUE = hexc('#0c50ff')
+CYAN = hexc('#10c0ff')
+YELLOW = hexc('#ffc008')
+CREAM = hexc('#fff0d0')
+RUBY = hexc('#ff0830')
+ORANGE = hexc('#ff6000')
+GREEN = hexc('#08d840')
+VIOLET = hexc('#8818ff')
+SUN = hexc('#ffe6a0')
+BUNTING = np.array([PINK, CYAN, YELLOW, BLUE])
+NAME_COLOUR = [RUBY, ORANGE, YELLOW, GREEN, BLUE]
+CONFETTI = np.array([PINK, CYAN, YELLOW, CREAM, GREEN])
+FLAG = 40.0
 
 
 def render(G, seed=12):
-    rng = np.random.default_rng(seed)
+    H = House(G)
     F = nframes(D)
     out = np.zeros((F, G.N, 3))
-    seg = G.seg_of
-    d = G.pd
-    run = {s: (seg == s).astype(float) for s in RUNS}
-    side = (seg == 'Side').astype(float)
-    front = run['Porch Front']
-    wings = run['Left'] + run['Right']
-    porch = run['Porch Left'] + run['Porch Right']
-    pf = G.pd[G.seg['Porch Front']]
-    mid = 0.5 * (pf.min() + pf.max())
-    half = 0.5 * (pf.max() - pf.min())
-    d0, d1 = float(G.pd[G.seg['Left']].min()), float(G.length)
-    shimmer = Flicker(rng, G.N, 0.4, 1.5)
-    # the violins' running figure: a gold light chasing back and forth, one step a note
-    v1 = PART['Vn1']
-    chase = np.zeros(len(v1))
-    x, s = 0.1, 1
-    for k in range(1, len(v1)):
-        x += s * (0.012 + 0.004 * abs(v1[k][2] - v1[k - 1][2]))
-        if x > 1 or x < 0:
-            s = -s
-            x = 2 - x if x > 1 else -x
-        chase[k] = x
+    d = H.d
+    dist, far, reach = from_porch(H)
+    paper, glit = Glitter(G.N, seed, 8.0), Glitter(G.N, seed + 1, 11.0)
+    violins, sop = Onsets(PART['Vn1']), Onsets(PART['S'])
+    runs = Onsets([n for p in ('S', 'A', 'B') for n in PART[p]])
+    chords = Onsets([n for n in PART['T'] if n[0] >= BAR[32]])
+    k0 = np.floor(d / FLAG)
+    u0 = d / FLAG - k0
+    mask = [H.m[r] for r in RUNS]
+    mask[0] = mask[0] + H.m['Side']                                  # Side goes with Left, the wing it joins
+    centre = [H.mid(r) for r in RUNS]
     for f in range(F):
         t = f * DT
-        fr = light(NIGHT, (0.07 + 0.02 * shimmer(t)) * (1 - side * 0.3))
-        # the house warms as the chorus builds, and cools in the gap before the names return
-        warm = (smoothstep(T_GOV, BAR[33], t) * (1 - smoothstep(T_GAP, T_GOV2, t)) + smoothstep(T_GOV2, BAR[85], t))
-        fr += light(GOLD, 0.06 * warm * (1 - side))
-        # the sopranos' first line: a glow growing in the middle of Porch Front with every note
-        if T_SOP - 0.2 <= t < T_GOV + 0.5:
-            k = int(np.searchsorted(ON['S'], t, side='right')) - 1
-            if k >= 0:
-                n = PART['S'][k]
-                a = t - n[0]
-                grow = smoothstep(T_SOP, T_GOV - 1.0, t)
-                lvl = (0.25 + 0.3 * grow) * (0.7 + 0.3 * np.exp(-a / 0.25)) * (1 if a < n[1] + 0.2 else
-                                                                                 np.exp(-(a - n[1] - 0.2) / 0.5))
-                w = 0.35 + 0.45 * grow
-                fr += light(GLORY, lvl * np.exp(-(np.abs(d - mid) / half / w) ** 2) * front)
-        # the government: the voices on the porch, building
-        if T_GOV <= t < BAR[33]:
-            for p, where, wt in (('S', front, 1.0), ('A', run['Porch Left'], 0.8), ('B', run['Porch Right'], 0.8),
-                                 ('T', porch, 0.5)):
-                k = int(np.searchsorted(ON[p], t, side='right')) - 1
-                if k >= 0 and ON[p][k] >= T_GOV - 0.01:
-                    n = PART[p][k]
-                    a = t - n[0]
-                    env = (0.55 + 0.45 * np.exp(-a / 0.2)) if a < n[1] else 0.55 * np.exp(-(a - n[1]) / 0.3)
-                    fr += light(GLORY, 0.42 * wt * env * where)
-        # the strings' figures: quick gold lights hopping on the wings (the opening) or chasing across the house
-        k = int(np.searchsorted(ON['Vn1'], t, side='right')) - 1
-        if k >= 0:
-            n = v1[k]
-            a = t - n[0]
-            if t < T_GOV:
-                pos = (n[2] - 62) / 26
-                cl = float(G.pd[G.seg['Left']].min()) + pos * 380
-                cr = float(G.pd[G.seg['Right']].max()) - pos * 450
-                g = 0.6 * np.exp(-a / 0.16)
-                fr += light(GOLD, g * (np.exp(-((d - cl) / 18) ** 2) + np.exp(-((d - cr) / 18) ** 2)) * wings)
-            else:
-                prev = chase[max(0, k - 1)]
-                x = prev + (chase[k] - prev) * min(1.0, a / 0.05)
-                c = d0 + x * (d1 - d0)
-                g = 0.7 * (0.6 + 0.4 * np.exp(-a / 0.1)) * (a < n[1] + 0.15)
-                fr += light(GOLD, g * np.exp(-((d - c) / 22) ** 2) * (1 - side))
-        # the rush: a gold streak the length of the house
-        a = t - T_RUSH
-        if 0 <= a < 2.2:
-            c = d0 + (d1 - d0) * min(1.0, a / 1.5)
-            fr += light(GOLD, 0.7 * np.exp(-((d - c) / 40) ** 2) * (1 - side) * (a < 1.6))
-            fr += light(GOLD, 0.2 * smoothstep(c + 10, c - 200, d) * np.exp(-a / 1.0) * (1 - side))
-        # the names: a full blaze on each run, settling to a glow that stays until the names are done
-        for i, (tn, r) in enumerate(NAMES):
+        # ---- the bunting: flags swinging, every other one flashing on the violins' notes ----
+        swing = 0.16 * np.sin(2 * np.pi * t / (2 * BEAT) + 0.9 * k0)
+        flag = smoothstep(0.0, 0.14, u0 + swing) * smoothstep(1.0, 0.86, u0 + swing)
+        band = t < T_GOV
+        singing = T_GOV <= t < BAR[33] or T_GOV2 <= t < BAR[85]
+        if singing:
+            # candy stripes chasing round the house, a step to every note of the running voices
+            q = runs.step(t, 0.08)
+            e = runs.hit(t, 0.16)
+            c1, c2 = (PINK, CREAM) if t < T_GOV2 else (CYAN, CREAM)
+            stripes = cycle([c1, c1, BLUE if t < T_GOV2 else PINK, c2], d / 30.0 - 0.5 * q, 0.2)
+            fr = light(stripes, 0.42 + 0.48 * e)
+        else:
+            q = violins.count(t)
+            hit = violins.hit(t, 0.22)
+            own = ((k0 + q) % 2 == 0)
+            fr = light(BUNTING[(k0.astype(int) + int(t / (2 * BEAT))) % 4], flag * (0.34 + np.where(own, 0.6, 0.1) * hit + 0.1 * np.sin(2 * np.pi * t / BEAT + k0)))
+        if band:
+            # a balloon of light goes up from the porch for every note of the sopranos
+            if t >= BAR[7] - 0.02:
+                for i, a in sop.recent(t, 2.6):
+                    at = 330.0 * a * (1 + 0.25 * a)
+                    c = CONFETTI[i % 5]
+                    ball = smoothstep(27.0, 19.0, np.abs(dist - at))
+                    fr = over(fr, c, ball * np.exp(-max(0, a - 1.6) / 0.4), 1.0)
+                    fr = over(fr, CREAM, np.exp(-((dist - at - 8) / 5.0) ** 2) * (a < 2.0), 1.0)
+                fr = over(fr, PINK, H.m['Porch Front'] * sop.hit(t, 0.22) * 0.9, 0.4 + 0.6 * np.sin(np.pi * (dist / 46.0 - 2.4 * t)) ** 2)
+        # the violins rush up: two streaks of gold from the far ends in to the porch
+        for tr in (T_RUSH, BAR[85] - 2 * BEAT):
+            a = t - tr
+            if 0 <= a < 2 * BEAT + 0.25:
+                head = 1 - a / (2 * BEAT)
+                tail = np.where(far > head, np.exp(-(far - head) / 0.22), 0.0)
+                fr = over(fr, YELLOW, tail, 1.0)
+                fr = over(fr, CREAM, np.exp(-((far - head) / 0.03) ** 2), 1.0)
+                fr += light(SUN, 1.0 * glit(t, 0.6 * tail, 1.4))
+        # ---- the names ----
+        names = [n for n in NAMES if n[0] <= t and ((n[0] < BAR[38] - 1 and t < T_GOV2) or (n[0] >= BAR[85] and t < T_CODA))]
+        if names:
+            step = t / BEAT * (1 if t < T_GOV2 else 2)
+            e = max(chords.hit(t, 0.2), 0.5 * violins.hit(t, 0.1))
+            lit_runs = {}
+            for tn, r in names:
+                lit_runs[r] = tn
+            for r, tn in lit_runs.items():
+                a = t - tn
+                grow = smoothstep(a / 0.35 + 0.02, a / 0.35 - 0.02, np.abs(d - centre[r]) / 420.0)
+                spin = ((np.abs(d - centre[r]) / 19.0 - 2 * step) % 4)
+                body = cycle([NAME_COLOUR[r], NAME_COLOUR[r], NAME_COLOUR[r] * 0.12, SUN], spin, 0.3)
+                fr = over(fr, body, mask[r] * grow, 0.72 + 0.28 * e)
+            tn, r = names[-1]
             a = t - tn
-            if a < -0.03:
-                continue
-            first = i < 5
-            gone = T_GAP if first else D + 1
-            fade = 1 - smoothstep(gone, gone + 1.6, t) if first else 1.0
-            later = [b for b, rr in NAMES[i + 1:] if rr == r and (b < T_GAP) == first]
-            if later and t >= later[0] - 0.03:
-                continue                    # a later blaze on the same run takes over
-            blaze = 0.95 * np.exp(-a / 0.45) + 0.32
-            core = np.exp(-a / 0.12)
-            fr += light(GLORY, blaze * fade * run[RUNS[r]]) + light(WHITE, 0.35 * core * fade * run[RUNS[r]])
-        for ts in SURGE:
-            a = t - ts
-            if 0 <= a < 1.0:
-                fr += light(WHITE, 0.3 * np.exp(-a / 0.2) * front)
-        # the close: the whole house settles into one warm gold, Side included
-        if t >= BAR[91]:
-            settle = smoothstep(BAR[91], T_CODA + 2.0, t)
-            fr = fr * (1 - 0.35 * settle) + light(GOLD, 0.32 * settle) + light(GLORY, 0.12 * settle)
-            if t > END:
-                fr = fr * (1 - 0.15 * smoothstep(END, D, t))
-        out[f] = fr
-    return np.clip(out, 0, 1)
+            if a < 1.6:
+                # the name's burst: white on its run, then a ring of its colour over the whole house
+                fr = over(fr, CREAM, mask[r] * np.exp(-a / 0.16), 1.0)
+                away = np.abs(d - centre[r])
+                fr = over(fr, NAME_COLOUR[r], np.exp(-((away - 1500 * a) / 60.0) ** 2) * np.exp(-a / 1.2), 1.0)
+                fr += light(CREAM, 1.0 * glit(t, 0.7 * mask[r] * np.exp(-a / 0.5), 1.4))
+            # confetti with the violins' semiquavers
+            g = paper(t, 0.10 + 0.22 * violins.hit(t, 0.12), 1.4)
+            fr = over(fr, CONFETTI[paper.pick(t, 5)], np.minimum(1, 1.8 * g), 1.0)
+        # ---- the coda: the colours run together, out from the porch, and the party goes up ----
+        if t >= T_CODA:
+            a = t - T_CODA
+            e = violins.hit(t, 0.18)
+            ph = dist / 85.0 - 1.5 * t
+            col = cycle([RUBY, ORANGE, YELLOW, GREEN, BLUE, VIOLET], ph, 0.35)
+            cover = smoothstep(a / 0.7 + 0.02, a / 0.7 - 0.02, far)
+            fr = over(fr, col, cover, 0.62 + 0.38 * e)
+            fr = over(fr, CREAM, np.exp(-((far - a / 0.7) / 0.05) ** 2), 1.0)
+            many = 0.15 + 0.2 * e + (0.5 * np.exp(-(t - BAR[99] - 2 * BEAT) / 1.2) if t >= BAR[99] + 2 * BEAT else 0)
+            g = paper(t, many, 1.4)
+            fr = over(fr, CONFETTI[paper.pick(t, 5)], np.minimum(1, 1.8 * g), 1.0)
+        out[f] = np.clip(fr, 0, 1)
+    return finish(out, G)
 
 
 def score(M, G):

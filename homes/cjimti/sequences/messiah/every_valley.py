@@ -1,20 +1,20 @@
-"""Ev'ry Valley: the roofline as a landscape, and the tenor's air levels it, valleys lifted and hills made low.
+"""Ev'ry Valley: green hills, snowy peaks and deep blue valleys along the roofline, and the tenor moves them all.
 
-The house is a country of hills and valleys. Brightness along the roofline rises and falls: white-gold hills on Side,
-Left and Right, dark twilight valleys between them, and the porch, which really is set back from the wings, the
-deepest valley of all. Through the strings' opening bars the hills shimmer with the violins' figures.
+The house is a relief map. Height is colour: the valleys deep blue and violet, the slopes green, the tops gold, the
+peaks snow white; and the whole country bounces with the strings, rolling past the house. The tenor enters on the
+porch, "Ev'ry valley", a ring of gold for every note. Then "exalted", and the land starts to lift: with every note of
+the long run a wave of light leaves the porch and raises the ground behind it, blue to green, green to gold,
+until even the porch, the deepest valley of all, is up.
 
-The tenor's warm white voice enters in the porch valley, "Ev'ry valley". On the long run of "exalted" the voice
-travels the valley floor from Porch Left round to Porch Right, and the floor rises behind it, note by note: the
-porch is the first valley to lift. When the strings answer forte, the valleys on the wings rise too, and by the end
-of "exalted" every valley is up. "And ev'ry mountain and hill": the hills flare once, then sink through "made low"
-to the level of the valleys. "The crooked": the land zig-zags, its kinks flipping with each crooked note, and on
-"straight" the zig-zag pulls out flat. "And the rough places plain": the whole house glitters, rough, and the
-glitter dies away through the long held "plain", leaving one level light.
+"And ev'ry mountain and hill made low": the peaks shoot up, red and white like volcanoes, and on "low" they come down
+in four great drops with the dust flying. "The crooked": the country breaks into zig-zags, red against yellow,
+jumping from side to side twice a beat, and on "straight" they snap into one straight beam that shoots out to
+both ends. "And the rough places": boulders of every colour clatter along the whole house, and through the long held
+"plain" they are rolled out into smooth stripes of green and gold streaming away from the porch.
 
-Then the air's Adagio close. "The crooked straight": the strings' two hammered chords kink the land a last time, and
-the fermata straightens it. "And the rough places plain", slow and free: the whole house brightens evenly, one level
-white-gold from end to end, and the closing ritornello's cadence settles it, even and still.
+Then the air's Adagio close. "The crooked straight": the strings' hammered chords break it once more in red and yellow,
+and the fermata pulls it straight. "And the rough places plain", slow and free: gold opens out from the porch note by
+note over the green, and the closing ritornello sends the whole country rolling home in full colour.
 
 The music is Handel's own: Messiah No. 3, the ritornello's opening, the tenor's first statement to the first
 "exalted" (the second long run left out), "and ev'ry mountain" to the first long "plain", and the Adagio close with
@@ -24,15 +24,17 @@ it; the tenor's line on violins and an oboe.
 
 render() and score() both read the notes from the excerpt."""
 import numpy as np
-from pixelhome.fx import DT, Flicker, hexc, keys, light, nframes, smoothstep
+from pixelhome.carols import House
+from pixelhome.fx import DT, hexc, light, nframes, smoothstep
+from pixelhome.oratorio import Onsets, cycle, finish, from_porch, over, rings
 from pixelhome.ring import Orchestra, excerpt
+from pixelhome.sparkle import Glitter, hash01
 
 CODE = 'MS03'
 TITLE = "Ev'ry Valley"
 KIND = 'show'
-DESCRIPTION = ("The roofline as a landscape of bright hills and dark valleys. The tenor sings, and the porch valley "
-               "rises behind his voice, the hills sink, the crooked land straightens, until the house is one level "
-               "light.")
+DESCRIPTION = ("The roofline as a relief map: blue valleys rise to green and gold behind the tenor's voice, peaks come "
+               "crashing down, zig-zags snap straight, and boulders are rolled out flat.")
 VOICEOVER = "Ev'ry valley shall be exalted, and ev'ry mountain and hill made low."
 
 EX = excerpt(__file__)
@@ -42,11 +44,9 @@ HOLD = 2.0                                  # the last chord rings
 D = round(END + HOLD, 2)
 PART = {p: sorted(n for n in EX['notes'] if n[5] == p) for p in ('Tenor', 'Vn1', 'Vn2', 'Va', 'Bassi')}
 TEN = PART['Tenor']
-T_ON = np.array([n[0] for n in TEN])
-V1_ON = np.array([n[0] for n in PART['Vn1']])
 SEG = EX['segments']
-T_MELISMA0, T_MELISMA1 = BAR[14] + 0.5 * (BAR[15] - BAR[14]), BAR[19]       # "exalt-----ed"
-T_WINGS = BAR[19]                           # the strings' forte answer: the wings' valleys rise
+BEAT = (BAR[2] - BAR[1]) / 4
+T_MELISMA0, T_MELISMA1 = BAR[15], BAR[19]                                   # "exalt-----ed"
 T_MOUNTAIN = SEG[2]['start'] + 0.5 * (BAR[25] - SEG[2]['start'])            # "and ev'ry moun-tain"
 T_LOW = BAR[26]                             # "low"
 T_CROOK = BAR[27] + 0.5 * (BAR[28] - BAR[27])                               # "the crook-ed"
@@ -59,113 +59,127 @@ T_ADAGIO = BAR[74]
 T_LAST = BAR[76]                            # "plain." and the ritornello
 T_CODA = SEG[4]['start']
 
-WARM = hexc('#fff0d8')                      # the tenor
-WHITEGOLD = hexc('#fff2c8')
-GOLD = hexc('#ff9a18')
-DUSK = hexc('#1a2a5c')                      # the valleys' twilight
+VIOLET = hexc('#5010e8')
+BLUE = hexc('#0830ff')
+TEAL = hexc('#00a0a0')
+GREEN = hexc('#08c830')
+LIME = hexc('#80e000')
+GOLD = hexc('#ffac08')
+ORANGE = hexc('#ff5c00')
+RED = hexc('#ff0c10')
+SNOW = hexc('#f0f6ff')
+SUN = hexc('#ffe6a0')
+MAP = np.array([VIOLET, BLUE, TEAL, GREEN, LIME, GOLD, SNOW])               # by height, 0..1
+ROCKS = np.array([ORANGE, LIME, BLUE, GOLD, hexc('#ff1080')])
 
 
-def notes_between(t0, t1):
-    return [n for n in TEN if t0 - 0.01 <= n[0] < t1 - 0.01]
-
-
-def staircase(t, onsets, t1):
-    """0..1: the share of onsets passed by t, each step eased, reaching 1 at t1."""
-    if t <= onsets[0]:
-        return 0.0
-    if t >= t1:
-        return 1.0
-    k = np.searchsorted(onsets, t, side='right')
-    a = smoothstep(0.0, 0.25, t - onsets[k - 1])
-    return min(1.0, (k - 1 + a) / len(onsets))
+def ground(h):
+    """The map's colour at height h."""
+    x = np.clip(h, 0, 1) * (len(MAP) - 1)
+    i = np.minimum(x.astype(int), len(MAP) - 2)
+    w = (x - i)[:, None]
+    return MAP[i] * (1 - w) + MAP[i + 1] * w
 
 
 def render(G, seed=3):
-    rng = np.random.default_rng(seed)
+    H = House(G)
     F = nframes(D)
     out = np.zeros((F, G.N, 3))
-    d, seg = G.pd, G.seg_of
-    porch = np.isin(seg, ['Porch Left', 'Porch Front', 'Porch Right'])
-    wings = ~porch
-    pl = G.pd[G.seg['Porch Left']]
-    pr = G.pd[G.seg['Porch Right']]
-    p0, p1 = float(pl.min()), float(pr.max())
-    # the land: hills on the wings, a broad valley in the porch; terrain -1 (valley floor) .. +1 (hilltop)
-    hills = ((120, 95), (370, 95), (600, 85), (800, 70), (2120, 85), (2300, 80), (2470, 75))
-    terr = -0.6 + sum(1.6 * np.exp(-((d - c) / w) ** 2) for c, w in hills)
-    terr = np.where(porch, -1.0 + 0.12 * np.cos(2 * np.pi * (d - p0) / (p1 - p0)), terr)
-    terr = np.clip(terr, -1, 1)
-    hill = np.clip(terr, 0, 1)
-    vale = np.clip(-terr, 0, 1)
-    crest = smoothstep(0.75, 1.0, terr)
-    zig = np.sign(np.sin(2 * np.pi * d / 70.0)) * (1 - np.abs(np.sin(2 * np.pi * d / 70.0)) ** 6)
-    rough = Flicker(rng, G.N, 2.0, 7.0)
-    shimmer = Flicker(rng, G.N, 0.3, 1.0)
-    mel = np.array([n[0] for n in notes_between(T_MELISMA0, T_MELISMA1 + 0.3)])
-    crook = np.array([n[0] for n in notes_between(T_CROOK - 0.6, T_STRAIGHT)])
-    u_porch = np.clip((d - p0) / (p1 - p0), 0, 1)
+    d = H.d
+    dist, far, reach = from_porch(H)
+    glit = Glitter(G.N, seed, 10.0)
+    voice, violins, bass = Onsets(TEN), Onsets(PART['Vn1']), Onsets(PART['Bassi'])
+    run = Onsets(TEN, T_MELISMA0, T_MELISMA1 + 0.1)
+    slow = Onsets(TEN, T_ADAGIO)
+    inland = smoothstep(0.55, 0.0, far)                            # the porch really is set back: the deepest valley
+    stone = np.floor(d / 17.0).astype(int)
     for f in range(F):
         t = f * DT
-        # how the land is shaped now
-        sweep = staircase(t, mel, T_MELISMA1)                       # the voice's run along the porch valley
-        lift_p = np.clip(0.15 * smoothstep(BAR[13], BAR[14], t) + 0.85 * smoothstep(-0.06, 0.0, sweep - u_porch)
-                         * smoothstep(T_MELISMA0, T_MELISMA0 + 0.3, t), 0, 1)
-        lift_w = smoothstep(T_WINGS, BAR[20], t) * 0.7 + smoothstep(BAR[20], BAR[20] + 2.0, t) * 0.3
-        lift = np.where(porch, lift_p, lift_w)
-        flare = 0.35 * np.exp(-max(0.0, t - T_MOUNTAIN) / 1.2) * smoothstep(T_MOUNTAIN - 0.3, T_MOUNTAIN, t)
-        hs = 1.0 - 0.85 * smoothstep(T_MOUNTAIN + 0.8, T_LOW + 0.6, t)            # hills made low
-        floor = 0.03 + 0.5 * lift                                   # a valley floor, lifted toward the hills' foot
-        top = 0.5 + 0.35 * hs + flare                                # a hilltop, made low to the lifted floor
-        h = np.maximum(floor, 0.03 + hill ** 0.8 * (top - 0.03))
-        # the crooked: a zig-zag whose kinks flip with each crooked note, pulled straight on "straight"
-        j = 0.0
-        if T_CROOK - 0.6 <= t < T_STRAIGHT + 1.2:
-            k = int(np.searchsorted(crook, t, side='right'))
-            j = 0.28 * (1 - smoothstep(T_STRAIGHT, T_STRAIGHT + 1.0, t)) * smoothstep(T_CROOK - 0.6, T_CROOK - 0.3, t)
-            h = h + j * zig * (1 if k % 2 else -1)
-        if T_CHORDS - 0.1 <= t < T_ADAGIO:                                         # the hammered chords
-            a1, a2 = t - T_CHORDS, t - (T_CHORDS + (T_ADAGIO - T_CHORDS) * 0.4)
-            kink = 0.3 * np.exp(-max(a1, 0) / 0.5) * (a1 >= 0) - 0.3 * np.exp(-max(a2, 0) / 0.5) * (a2 >= 0)
-            h = h + kink * zig * (1 - smoothstep(T_ADAGIO - 1.0, T_ADAGIO, t))
-        # the rough places: glitter that dies through the held "plain"; gone for good in the Adagio
-        r = 0.32 * smoothstep(T_ROUGH - 0.4, T_ROUGH, t) * (1 - 0.75 * smoothstep(T_PLAIN, BAR[33], t))
-        r *= 1 - smoothstep(T_ADAGIO, T_ADAGIO + 4.0, t)
-        h = h + r * rough(t) * (t >= T_ROUGH - 0.4)
-        # the plain: one level light, brightening evenly in the Adagio and settling on the cadence
-        even = 0.46 + 0.22 * smoothstep(T_ADAGIO, T_LAST, t)
-        flat = smoothstep(T_PLAIN, BAR[33], t) * 0.85 + 0.15 * smoothstep(T_SPLICE, T_ADAGIO, t)
-        h = (1 - flat) * h + flat * even
-        h = np.clip(h, 0.0, 1.1)
-        # the strings: the violins' figures glint on the hilltops, while there are hills
-        i = int(np.searchsorted(V1_ON, t, side='right')) - 1
-        glint = 0.0
-        if i >= 0:
-            glint = 0.22 * np.exp(-(t - V1_ON[i]) / 0.12) * hs * (1 - flat)
-        tone = np.clip((h - 0.03) / 0.85, 0, 1)[:, None]
-        lo, hi = np.clip(tone * 2, 0, 1), np.clip(tone * 2 - 1, 0, 1)
-        col = np.where(tone < 0.5, (1 - lo) * DUSK + lo * GOLD, (1 - hi) * GOLD + hi * WHITEGOLD)
-        lvl = 0.04 + 0.62 * h * (0.93 + 0.07 * shimmer(t))
-        fr = light(col, lvl) + light(WHITEGOLD, glint * crest)
-        # the tenor: a warm white light in the porch valley, travelling its floor on the long "exalted"
-        j = int(np.searchsorted(T_ON, t, side='right')) - 1
-        if j >= 0:
-            n = TEN[j]
-            a = t - n[0]
-            on = 1.0 if a < n[1] else np.exp(-(a - n[1]) / 0.35)
-            if on > 0.01:
-                if T_MELISMA0 - 0.05 <= t < T_MELISMA1 + 0.4:
-                    c = p0 + sweep * (p1 - p0)
-                    w = 26.0
-                elif t >= T_SPLICE:
-                    c, w = 0.5 * (p0 + p1), 140.0 + 300 * smoothstep(T_ADAGIO, T_LAST, t)
-                else:
-                    c, w = 0.5 * (p0 + p1), 60.0 + 20 * (n[2] - 52) / 12
-                g = np.exp(-((d - c) / w) ** 2)
-                fr += light(WARM, (0.25 + 0.45 * smoothstep(0, 0.08, a)) * on * g * (1 - 0.5 * flat))
-        if t > END:                                                    # the last chord rings, then rests
-            fr = fr * (1 - 0.25 * smoothstep(END, D, t))
-        out[f] = fr
-    return np.clip(out, 0, 1)
+        e = max(violins.hit(t, 0.16), 0.8 * bass.hit(t, 0.18))
+        # ---- the country: hills rolling past, bouncing with the strings ----
+        hills = 0.5 + 0.5 * np.sin(2 * np.pi * (d / 265.0 - 0.17 * t)) * np.cos(2 * np.pi * (d / 620.0 + 0.05 * t))
+        lift = min(1.0, run.step(t, 0.12) / max(1, len(run.t) - 1)) if t >= T_MELISMA0 else 0.0
+        height = hills * (0.82 + 0.28 * e) * (1 - 0.75 * inland * (1 - lift))
+        if lift > 0:
+            rise = smoothstep(1.25 * lift + 0.05, 1.25 * lift - 0.25, far)           # the ground comes up behind the run
+            height = np.maximum(height, rise * (0.56 + 0.24 * hills + 0.12 * e))
+        level = 0.34 + 0.5 * height + 0.16 * e
+        if T_MOUNTAIN <= t < T_CROOK:
+            # the peaks shoot up, and come down in four drops
+            a, z = t - T_MOUNTAIN, t - T_LOW
+            up = smoothstep(0, 0.5 * (T_LOW - T_MOUNTAIN), a)
+            drop = 0.0 if z < 0 else min(4, int(z / BEAT) + 1) - 1 + smoothstep(0, 0.14, z % BEAT if z < 4 * BEAT else 1.0)
+            peak = np.abs(np.sin(np.pi * d / 190.0)) ** 1.5
+            tall = up * (1 - 0.24 * drop)
+            height = np.maximum(0.12 + 0.25 * hills, peak * 1.1 * tall)
+            level = 0.4 + 0.6 * height
+        fr = light(ground(height), level)
+        if T_MOUNTAIN <= t < T_CROOK:
+            hot = np.clip((height - 0.62) / 0.3, 0, 1)
+            fr = over(fr, RED, hot * (0.5 + 0.5 * np.sin(2 * np.pi * (3.0 * t + d / 40.0))), 1.0)
+            if z >= 0:
+                for q in range(4):
+                    y = z - q * BEAT
+                    if 0 <= y < 0.7:
+                        fr += light(SUN, 1.0 * glit(t, 0.6 * np.exp(-y / 0.2) * (peak > 0.4), 1.3))
+                        fr = over(fr, ORANGE, np.exp(-((peak - (1 - 0.24 * (q + y / 0.2))) / 0.09) ** 2) * np.exp(-y / 0.25), 1.0)
+        # the tenor: gold rings from the porch, and in the run a wave for every note
+        if t < T_CROOK or T_SPLICE <= t < T_CHORDS:
+            lv = 1.0 if t < T_MELISMA0 or t > T_MELISMA1 + 0.3 else 0.75
+            fr = over(fr, GOLD, lv * rings(dist, t, voice, 700.0, 24.0, 2.0, 1.0, tail=40.0), 1.0)
+            ripple = 0.5 + 0.5 * np.sin(2 * np.pi * (dist / 46.0 - 2.4 * t))
+            fr = over(fr, GOLD, 0.9 * lv * H.m['Porch Front'] * voice.hit(t, 0.25), 0.4 + 0.6 * ripple)
+        # ---- the crooked, and the straight ----
+        bent = (T_CROOK <= t < T_STRAIGHT) or (T_CHORDS - 0.36 * (T_ADAGIO - T_CHORDS) <= t < T_CHORDS + 0.25 * (T_ADAGIO - T_CHORDS))
+        if bent:
+            q = int(t / (BEAT / 2))
+            tri = np.abs(((d / 62.0) % 2) - 1)                       # a zig-zag along the house
+            side = (tri > 0.5) ^ (q % 2 == 1)
+            fr = light(np.where(side[:, None], RED, GOLD), np.where(side, 0.95, 0.75) * (0.6 + 0.4 * np.exp(-voice.age(t) / 0.2)))
+            fr = fr * smoothstep(0.02, 0.12, np.abs(tri - 0.5))[:, None]
+        for ts, dur in ((T_STRAIGHT, T_ROUGH - T_STRAIGHT), (T_CHORDS + 0.25 * (T_ADAGIO - T_CHORDS), 0.75 * (T_ADAGIO - T_CHORDS))):
+            a = t - ts
+            if 0 <= a < dur:
+                r = a / 0.45
+                beam = smoothstep(r + 0.02, r - 0.02, far)
+                flow = 0.6 + 0.4 * np.sin(2 * np.pi * (dist / 90.0 - 2.2 * t))
+                fr = over(fr, cycle([GOLD, SUN, LIME], dist / 180.0 - 1.1 * t, 1.0), beam, flow)
+                fr = over(fr, SNOW, np.exp(-((far - r) / 0.05) ** 2), 1.0)
+        # ---- the rough places, and plain ----
+        if T_ROUGH <= t < T_SPLICE:
+            a = t - T_PLAIN
+            smooth = smoothstep(0.0, 4.5, a)
+            q = int(t / (BEAT / 2))
+            c = ROCKS[(hash01(stone, q, seed) * 5).astype(int) % 5]
+            size = hash01(stone, q, seed + 1)
+            rough = light(c, np.where(size > 0.35, 0.45 + 0.55 * size, 0.04) * (0.7 + 0.3 * np.exp(-(t % (BEAT / 2)) / 0.12)))
+            ph = dist / 115.0 - 0.75 * t
+            plain = light(cycle([GREEN, GOLD, LIME, TEAL], ph, 0.5), 0.6 + 0.2 * e + 0.15 * np.sin(2 * np.pi * ph))
+            w = smoothstep(1.2 * smooth + 0.05, 1.2 * smooth - 0.05, far)[:, None]       # rolled flat, out from the porch
+            fr = rough * (1 - w) + plain * w
+            if 0 < smooth < 1:
+                fr = over(fr, SNOW, np.exp(-((far - 1.2 * smooth) / 0.025) ** 2), 1.0)
+        # ---- the Adagio: gold opening from the porch note by note, then the country rolling home ----
+        if T_ADAGIO <= t < T_CODA:
+            s = min(1.0, slow.step(t, 0.5) / max(1, len(slow.t) - 1))
+            r = 0.15 + 0.95 * s
+            ph = dist / 130.0 - 0.45 * t
+            under = light(cycle([GREEN, TEAL, BLUE, TEAL], dist / 200.0 - 0.3 * t, 1.0), 0.5 + 0.15 * np.sin(2 * np.pi * (dist / 90.0 + 0.5 * t)))
+            over_ = light(cycle([GOLD, ORANGE, SUN, LIME], ph, 0.7), 0.62 + 0.22 * np.sin(2 * np.pi * 2 * ph) + 0.16 * slow.hit(t, 0.4))
+            w = smoothstep(r + 0.02, r - 0.02, far)[:, None]
+            fr = under * (1 - w) + over_ * w
+            fr = over(fr, SNOW, np.exp(-((far - r) / 0.03) ** 2) * (r < 1.05), 1.0)
+            fr += light(SUN, 1.0 * glit(t, 0.06 + 0.3 * slow.hit(t, 0.3), 1.6))
+        if t >= T_CODA:
+            ph = dist / 95.0 - 1.1 * t
+            fr = light(cycle([GREEN, GOLD, BLUE, ORANGE], ph, 0.35), 0.5 + 0.5 * e)
+            if t >= END - 0.1:
+                a = t - END + 0.1
+                fr = over(fr, SUN, np.exp(-((far - a / 0.6) / 0.07) ** 2), 1.0)
+            fr += light(SUN, 1.0 * glit(t, 0.1 + 0.25 * e, 1.5))
+        out[f] = np.clip(fr, 0, 1)
+    out *= smoothstep(0, 0.3, np.arange(F) * DT)[:, None, None]
+    return finish(out, G)
 
 
 def score(M, G):

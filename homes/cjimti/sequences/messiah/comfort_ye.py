@@ -1,16 +1,16 @@
-"""Comfort Ye: the tenor's warm white alone on Porch Front, each "comfort ye" opening outward, then the road lit.
+"""Comfort Ye: a bright patchwork quilt spreads over a snowy blue house, then a highway runs out through the desert.
 
-The house waits in a soft dusk, Left and Right gently lit, and the strings' quiet repeated chords breathe through them.
-Porch Front, the far light, holds only an ember. The tenor's voice is warm white on Porch Front, unhurried: each
-"comfort ye" begins as a small light in the middle of the porch and opens slowly outward, wider each time, and the
-strings' soft answering chords swell once on Left and Right. On the last "Comfort ye", sung alone and free while
-the strings are silent, the light opens across the whole of Porch Front.
+The house is out in the cold: deep blue and ice, snow blowing along the whole roofline, and the strings' quiet repeated
+chords are gusts that pile it brighter. The tenor sings "Comfort ye" from the porch, and with every long note a quilt
+spreads out from the middle of Porch Front over the cold: patches of red, orange, gold and pink, stitched with white,
+plumping up on every chord of the strings. The first "comfort ye" covers the porch, the second, "comfort ye my people",
+reaches out along the wings, and on the last one, sung alone, it covers the whole house to both ends, fold after fold.
 
-Then the recitative. "The voice of him that crieth in the wilderness": from the ends of Porch Front the light finds
-the road, travelling down Porch Left and Porch Right toward the street a step with every syllable, and the strings'
-chords pulse along it. "Prepare ye the way of the Lord": the road fills with light. "Make straight in the desert a
-highway": a bright line runs the length of both roads, straight from the porch to the street. "For our God": the
-porch and the road hold in warm white, Left and Right warm beside them.
+Then the recitative. "The voice of him that crieth in the wilderness": the desert at sunset, dunes of magenta, purple
+and orange drifting past, and every syllable he cries is a shock of light running out from the porch across them.
+"Prepare ye the way of the Lord": the road appears, its white dashes coming on one by one from the porch to the ends.
+"Make straight in the desert a highway": it starts to move, the dashes racing, red and white lights streaming along it,
+faster with every word, and "for our God" turns the whole road to gold, rushing in to the porch under a shower of sparks.
 
 The music is Handel's own: Messiah No. 2, the strings' opening and the tenor's first "Comfort ye" to the ad lib.
 "Comfort ye" (bars 1-8), and the recitative from "The voice of him that crieth" to "for our God" (bars 30-37),
@@ -20,14 +20,17 @@ an oboe, a harpsichord continuo in the recitative.
 
 render() and score() both read the notes from the excerpt."""
 import numpy as np
-from pixelhome.fx import DT, Flicker, hexc, light, nframes, smoothstep
+from pixelhome.carols import House
+from pixelhome.fx import DT, hexc, light, nframes, smoothstep
+from pixelhome.oratorio import Onsets, cycle, finish, from_porch, over, rings
 from pixelhome.ring import Orchestra, excerpt
+from pixelhome.sparkle import Glitter, hash01
 
 CODE = 'MS02'
 TITLE = 'Comfort Ye'
 KIND = 'show'
-DESCRIPTION = ("The tenor's warm white light alone on Porch Front, opening a little wider with each \"comfort ye\"; "
-               "then \"the voice of him that crieth in the wilderness\", and the light finds the road.")
+DESCRIPTION = ("A patchwork quilt of red, orange and gold spreads over a snowy blue house with every \"comfort ye\", then "
+               "a highway of racing lights runs through a desert sunset.")
 VOICEOVER = 'Comfort ye, comfort ye my people, saith your God.'
 
 EX = excerpt(__file__)
@@ -37,117 +40,128 @@ HOLD = 2.5                                  # the last chord rings
 D = round(END + HOLD, 2)
 PART = {p: sorted(n for n in EX['notes'] if n[5] == p) for p in ('Tenor', 'Vn1', 'Vn2', 'Va', 'Bassi')}
 TEN = PART['Tenor']
-T_ON = np.array([n[0] for n in TEN])
 STRINGS = sorted({round(n[0], 3) for p in ('Vn1', 'Vn2', 'Va', 'Bassi') for n in PART[p]})
 S_ON = np.array(STRINGS)
 T_ADLIB = BAR[8]                            # "Comfort ye," ad lib., the strings silent
 T_RECIT = BAR[30]
 SING = EX['singing']
-PHRASES = [(s[0], s[1]) for s in SING]
 T_COMFORT = [BAR[4], TEN[[i for i, n in enumerate(TEN) if n[0] >= BAR[5]][0]][0], T_ADLIB]    # each "comfort ye"
-T_VOICE = [s[0] for s in SING if s[3].startswith('The voice')][0]
 T_PREPARE = [s[0] for s in SING if s[3].startswith('Prepare')][0] - 0.4      # its upbeat "Pre-" is in the bar before
 T_STRAIGHT = [s[0] for s in SING if s[3].startswith('make straight')][0]
+T_HIGHWAY = [s[0] for s in SING if s[3].startswith('a highway')][0]
 T_GOD = [s[0] for s in SING if s[3].startswith('for our God')][0]
-FP = [BAR[4] + 0.5 * (BAR[5] - BAR[4]), BAR[7] + 0.5 * (BAR[8] - BAR[7])]   # the strings' soft answering chords
 
-WARM = hexc('#fff0d8')                      # the tenor
-DUSK = hexc('#1a2a5c')
-AMBER = hexc('#ff9a48')
+NAVY = hexc('#0424b0')
+BLUE = hexc('#0858ff')
+ICE = hexc('#30b0ff')
+SNOW = hexc('#e8f4ff')
+RED = hexc('#ff1428')
+ORANGE = hexc('#ff6400')
+GOLD = hexc('#ffb010')
+PINK = hexc('#ff2880')
+MAGENTA = hexc('#e00890')
+PURPLE = hexc('#7010e0')
+SUN = hexc('#ffe6a0')
+QUILT = np.array([RED, GOLD, PINK, ORANGE, MAGENTA, GOLD])
+DUNES = [MAGENTA, ORANGE, PURPLE, hexc('#ff3040')]
+PATCH = 58.0                                # a patch's width
 
 
 def render(G, seed=2):
-    rng = np.random.default_rng(seed)
+    H = House(G)
     F = nframes(D)
     out = np.zeros((F, G.N, 3))
-    d, seg = G.pd, G.seg_of
-    front = seg == 'Porch Front'
-    wings = np.isin(seg, ['Left', 'Right'])
-    side = seg == 'Side'
-    roads = np.isin(seg, ['Porch Left', 'Porch Right'])
-    pf = G.pd[G.seg['Porch Front']]
-    pf0, pf1 = float(pf.min()), float(pf.max())
-    mid, half = 0.5 * (pf0 + pf1), 0.5 * (pf1 - pf0)
-    off = np.abs(d - mid)
-    # the road: 0 at the porch's back corners, 1 at the street end of each porch run
-    road = np.zeros(G.N)
-    for nm in ('Porch Left', 'Porch Right'):
-        idx = G.seg[nm]
-        s = G.pd[idx]
-        road[idx] = (s - s.min()) / (s.max() - s.min())
-        if nm == 'Porch Left':
-            road[idx] = 1 - road[idx]
-    outward = np.zeros(G.N)                                     # Left and Right: 0 at the porch, 1 at the free ends
-    for nm in ('Left', 'Right'):
-        idx = G.seg[nm]
-        s = G.pd[idx]
-        outward[idx] = (s.max() - s) / (s.max() - s.min()) if nm == 'Left' else (s - s.min()) / (s.max() - s.min())
-    recit_notes = np.array([n[0] for n in TEN if n[0] >= T_RECIT])
-    to_prepare = recit_notes[recit_notes < T_PREPARE]
-    breathe = Flicker(rng, G.N, 0.1, 0.35)
+    d = H.d
+    dist, far, reach = from_porch(H)
+    glit, flakes = Glitter(G.N, seed, 10.0), Glitter(G.N, seed + 1, 5.0)
+    strings = Onsets(STRINGS)
+    voice = Onsets(TEN)
+    # how far the quilt reaches: a fold farther on every note of each "comfort ye"
+    goals = [(T_COMFORT[0], T_COMFORT[1], 0.0, 0.34), (T_COMFORT[1], T_ADLIB, 0.34, 0.68), (T_ADLIB, T_RECIT, 0.68, 1.06)]
+    folds = []
+    for a, b, r0, r1 in goals:
+        ts = [n[0] for n in TEN if a - 0.01 <= n[0] < b - 0.01]
+        folds += [(x, r0 + (r1 - r0) * (i + 1) / len(ts)) for i, x in enumerate(ts)]
+    pk = np.floor(dist / PATCH).astype(int)
+    pu = dist / PATCH - pk
+    way = np.where(d < H.porch, 0, 3)
+    stitch = np.exp(-(np.minimum(pu, 1 - pu) / 0.055) ** 2)
+    weave = 0.5 + 0.5 * np.sin(2 * np.pi * dist / 11.0)
     for f in range(F):
         t = f * DT
-        # the dusk: Left and Right gently lit, breathing with the strings' quiet chords
-        i = int(np.searchsorted(S_ON, t, side='right')) - 1
-        pulse = 0.07 * np.exp(-(t - S_ON[i]) / 0.25) if i >= 0 and t - S_ON[i] < 1.5 else 0.0
-        alone = smoothstep(T_ADLIB - 0.3, T_ADLIB + 1.5, t) * (1 - smoothstep(T_RECIT - 0.6, T_RECIT, t))
-        swell = sum(0.22 * np.exp(-max(0.0, t - tf) / 1.4) * smoothstep(tf - 0.1, tf + 0.1, t) for tf in FP)
-        lw = (0.34 + pulse + swell) * (1 - 0.4 * alone) * (0.92 + 0.08 * breathe(t))
-        ripple = np.zeros(G.N)
-        for k in range(max(0, i - 3), i + 1):                   # each soft chord a ripple out along Left and Right
-            a = t - S_ON[k]
-            if 0 <= a < 2.0 and S_ON[k] < T_ADLIB:
-                ripple += np.exp(-((outward - a / 1.6) / 0.12) ** 2) * np.exp(-a / 0.9)
-        fr = light(DUSK, (0.16 + 0.06 * (1 - alone)) * (side | roads)) + light(DUSK, 0.6 * lw * wings)
-        fr += light(AMBER, (lw + 0.12 * np.minimum(ripple, 1.5)) * wings)
-        ember = 0.12 + 0.14 * smoothstep(0.0, BAR[4], t)
-        fr += light(WARM, ember * np.exp(-(off / 40.0) ** 2) * front)              # the ember on Porch Front
-        # the tenor: warm white on Porch Front, each "comfort ye" opening outward a little wider
-        j = int(np.searchsorted(T_ON, t, side='right')) - 1
-        if j >= 0:
-            n = TEN[j]
-            a = t - n[0]
-            on = 1.0 if a < n[1] else np.exp(-(a - n[1]) / 0.6)
-            if t < T_RECIT:
-                k = max(i for i, tc in enumerate(T_COMFORT) if tc <= t + 0.01)
-                widest = (0.45, 0.8, 1.15)[k] * half
-                op = smoothstep(T_COMFORT[k], T_COMFORT[k] + 3.0, t)
-                w = 25.0 + (widest - 25.0) * op
-                g = smoothstep(w + 25.0, w - 25.0, off) * front
-                lv = (0.58 + 0.12 * smoothstep(0, 0.12, a) + 0.08 * (n[2] - 52) / 12) * on
-                fr += light(WARM, lv * g)
-                if k == 2:                                          # alone: it spills down the porch runs
-                    fr += light(WARM, 0.35 * lv * op * np.exp(-road / 0.15) * roads)
-            else:
-                lv = max(0.4 * smoothstep(T_RECIT, T_VOICE, t), (0.6 + 0.15 * np.exp(-a / 0.15)) * on)
-                fr += light(WARM, lv * front)
-        # the recitative: the light finds the road, a step down Porch Left and Porch Right with every syllable
-        if t >= T_RECIT:
-            k = int(np.searchsorted(to_prepare, t, side='right'))
-            step = k / max(1, len(to_prepare))
-            if k < len(to_prepare) and k > 0:
-                step = (k - 1 + smoothstep(0, 0.25, t - to_prepare[k - 1])) / len(to_prepare)
-            reach = 0.08 + 0.92 * step if t >= T_VOICE else 0.08 * smoothstep(T_RECIT, T_VOICE, t)
-            fill = smoothstep(T_PREPARE, T_PREPARE + 2.5, t)
-            along = smoothstep(reach + 0.05, reach - 0.05, road)
-            head = np.exp(-((road - reach) / 0.05) ** 2) * (1 - fill)
-            lv = (0.35 + 0.25 * fill) * along + 0.35 * head
-            # "make straight in the desert a highway": a bright line runs the length of both roads
-            if t >= T_STRAIGHT:
-                u = (t - T_STRAIGHT) / 3.0
-                lv = lv + 0.45 * np.exp(-((road - u) / 0.08) ** 2) * (u < 1.2)
-                lv = lv + 0.15 * smoothstep(T_STRAIGHT, T_STRAIGHT + 3.0, t)
-            # the strings' chords pulse along the road
-            if i >= 0 and S_ON[i] >= T_RECIT - 0.01:
-                lv = lv + 0.25 * np.exp(-(t - S_ON[i]) / 0.3) * along
-            fr += light(WARM, lv * roads)
-            # for our God: the porch, the road and the wings hold warm
-            god = smoothstep(T_GOD, END, t)
-            fr += light(WARM, 0.25 * god * front) + light(AMBER, 0.2 * god * wings)
-        if t > END:
-            fr = fr * (1 - 0.2 * smoothstep(END, D, t))
-        out[f] = fr
-    return np.clip(out, 0, 1)
+        if t < T_RECIT:
+            # ---- the cold: snow blowing along a blue house, gusting on every chord ----
+            gust = strings.hit(t, 0.35)
+            drift = cycle([NAVY, BLUE, ICE, BLUE], d / 200.0 - 0.3 * t, 1.0)
+            fr = light(drift, smoothstep(0, 0.6, t) * (0.28 + 0.2 * np.sin(2 * np.pi * (d / 150.0 - 0.4 * t)) + 0.3 * gust))
+            for i in range(5):                                        # flakes blowing past, each at its own speed
+                sp = 60.0 + 34.0 * i
+                x = (d - sp * t + 77.0 * i) / 120.0
+                lane = np.exp(-(((x % 1) - 0.5) * 120.0 / 5.0) ** 2)
+                fr = over(fr, SNOW, lane * (hash01(np.floor(x), i, seed) < 0.6), 0.9)
+            fr += light(SNOW, 0.8 * flakes(t, 0.05 + 0.25 * gust, 1.6))
+            # ---- the quilt ----
+            r = 0.0
+            for j, (ta, ra) in enumerate(folds):
+                if t >= ta:
+                    prev = folds[j - 1][1] if j else 0.0
+                    u = min(1.0, (t - ta) / 0.7)
+                    r = prev + (ra - prev) * (1 - (1 - u) ** 3)
+            if r > 0:
+                plump = 0.62 + 0.38 * np.exp(-strings.age(t) / 0.4) if t < T_ADLIB else 0.62 + 0.38 * np.exp(-voice.age(t) / 1.0)
+                turn = strings.count(t) if t < T_ADLIB else len(S_ON[S_ON < T_ADLIB]) + int((t - T_ADLIB) / 0.5)
+                lit = ((pk + turn) % 2 == 0)                        # patches take turns to plump up
+                col = QUILT[(pk * 5 + way) % 6]
+                lv = np.where(lit, plump, 0.5) * (0.82 + 0.18 * weave) * (0.7 + 0.3 * np.sin(np.pi * pu))
+                cover = smoothstep(r + 0.008, r - 0.008, far)
+                q = light(col, lv + 0.08)
+                q = over(q, SUN, stitch * 0.85 * (0.5 + 0.5 * weave), 0.9)
+                fr = fr * (1 - cover)[:, None] + q * cover[:, None]
+                fr = over(fr, SUN, np.exp(-((far - r) / 0.018) ** 2) * (r < 1.03), 1.0)
+                # the voice: a warm ripple over the quilt for every note
+                fr = over(fr, SUN, 0.8 * rings(dist, t, voice, 420.0, 20.0, 2.4, 1.3) * cover, 1.0)
+                if t >= T_ADLIB:
+                    fr += light(SUN, 0.95 * glit(t, 0.12 * cover, 1.6))
+        else:
+            # ---- the desert at sunset, every syllable a shock of light across it ----
+            a = t - T_RECIT
+            ph = d / 230.0 + 0.28 * t
+            dune = 0.5 + 0.5 * np.sin(2 * np.pi * (d / 310.0 + 0.2 * t) + 1.2 * np.sin(2 * np.pi * d / 540.0))
+            fr = light(cycle(DUNES, ph, 1.0), smoothstep(0, 0.4, a) * (0.28 + 0.4 * dune + 0.25 * strings.hit(t, 0.4)))
+            road = smoothstep(T_PREPARE, T_STRAIGHT - 0.4, t)
+            on = smoothstep(road * 1.1 + 0.02, road * 1.1 - 0.02, far + 0.05) if t >= T_PREPARE else 0 * far
+            if t < T_STRAIGHT + 1.0:
+                fr = over(fr, SUN, rings(dist, t, voice, 900.0, 34.0, 1.6, 0.8, tail=80.0) * (1 - 0.5 * on), 1.0)
+            if t >= T_PREPARE:
+                # the road: black, white dashes; then racing, with red and white lights streaming along it
+                go = max(0.0, t - T_STRAIGHT)
+                run = 0.5 * 1.1 * go ** 2 if go < 3 else 4.95 + 3.3 * (go - 3)
+                gold = smoothstep(T_GOD, T_GOD + 0.5, t)
+                mark = (((dist / 46.0 + run) % 1) < 0.42).astype(float)
+                lane = light(PURPLE, 0.22 * np.ones(G.N))
+                lane = over(lane, SUN * (1 - gold) + GOLD * gold, mark, 0.95)
+                if go > 0:
+                    cars = smoothstep(0, 1.5, go)
+                    for i, c in enumerate((RED, SNOW, RED, ORANGE)):
+                        x = (far + (0.23 + 0.05 * i) * (run / 5 + go * 0.4) + 0.25 * i) % 1.0
+                        away = x * reach
+                        beam = np.where(away < 120, np.exp(-away / 45.0), 0.0)
+                        lane = over(lane, c * (1 - gold) + SUN * gold, cars * beam, 1.0)
+                fr = fr * (1 - on)[:, None] + lane * on[:, None]
+                if t >= T_HIGHWAY:
+                    fr += light(SUN, 0.95 * glit(t, 0.1 + 0.25 * voice.hit(t, 0.3), 1.6))
+                if t >= T_GOD:
+                    b = t - T_GOD
+                    stream = cycle([GOLD, ORANGE, GOLD, RED], dist / 100.0 + 2.2 * t, 0.7)
+                    cover = smoothstep(1 - b / 0.8 - 0.02, 1 - b / 0.8 + 0.02, far)
+                    fr = over(fr, stream, cover, 0.6 + 0.4 * np.sin(2 * np.pi * (dist / 50.0 + 2.2 * t)))
+                    for tl in [T_GOD] + [x for x in voice.t if x > T_GOD + 0.2]:
+                        z = t - tl
+                        if 0 <= z < 1.2:
+                            fr = over(fr, SUN, np.exp(-((far - z / 0.8) / 0.05) ** 2), 1.0)
+                    fr += light(SUN, 1.0 * glit(t, 0.22 * cover, 1.6))
+        out[f] = np.clip(fr, 0, 1)
+    return finish(out, G)
 
 
 def score(M, G):

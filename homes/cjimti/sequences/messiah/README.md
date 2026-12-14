@@ -31,29 +31,32 @@ the notes.
 
 ## The stage
 
-From the street the porch is the back of the scene, as on the house's other oratorio and opera stages.
+The whole house plays in every scene: no run waits in the dark for its turn. From the street the porch is the back of
+the scene, as on the house's other oratorio and opera stages, and most things start there or end there.
 
 | place on the house | what it is |
 |--------------------|------------|
-| **Porch Front** | the far light: where the glory appears, where the angel speaks from, where the trumpets sound from afar. |
-| **Left and Right** | the land and the people, and in the nativity scenes the fields with the shepherds. |
-| **Porch Left / Porch Right** | the way between: the road, the highway in the desert. |
-| **Side** | the bed and the full-house moments. |
+| **Porch Front** | where the voices sing from: each note leaves it as a ring of light. Where the glory breaks out, the sun comes up and the star hangs. |
+| **Porch Left / Porch Right** | the way between: what leaves the porch crosses them, and so do the sheep, the torches and the lambs coming home. |
+| **Left and Right** | the land: hills, fields, the desert, campfires. |
+| **Side** | carries on from Left, so what runs along the house runs all the way to its end. |
 
 Any star in the set hangs where the Christmas playlist's star does, over the middle of Porch Front.
 
 ## Who is who
 
+A voice has a colour where it sings alone; the world it sings in has its own in every scene.
+
 | voice | colour | played on |
 |-------|--------|-----------|
-| tenor (Comfort ye, Ev'ry valley) | warm white `#fff0d8` | violins and oboe |
-| bass (Thus saith the Lord, The people that walked in darkness) | deep amber `#e08a20` | cellos and bassoon |
-| alto (But who may abide, O thou that tellest, He shall feed His flock) | soft rose-violet `#c890d8` | violas, clarinet |
-| soprano (the angel's narration, Rejoice greatly) | silver `#e6f0ff` | flute and oboe |
-| chorus | the whole house, white-gold `#fff2c8` | strings, winds doubling, organ |
-| trumpets | bright gold `#ffd040` | trumpets |
-| darkness | deep blue-black `#06081a` | |
-| the refiner's fire | white `#ffffff` and gold `#ffb020` | |
+| tenor (Comfort ye, Ev'ry valley) | gold `#ffac08`; in Comfort ye a quilt of red, orange, gold and pink | violins and oboe |
+| bass (Thus saith the Lord, The people that walked in darkness) | amber `#ff8c00` | cellos and bassoon |
+| alto (But who may abide, O thou that tellest, He shall feed His flock) | rose and pink `#ff2070` | violas, clarinet |
+| soprano | silver `#c8e0ff` as the angel and in Come unto Him; gold with a rainbow tail in Rejoice greatly | flute and oboe |
+| chorus | the whole house, a colour for every voice | strings, winds doubling, organ |
+| trumpets | fireworks | trumpets |
+| darkness | black shadows over a storm of violet `#8a12ff` and blue `#0648ff` | |
+| the refiner's fire | flames, red through orange and gold to white | |
 
 ## Where the music comes from
 
@@ -246,21 +249,21 @@ uv run python scripts/score_excerpt.py homes/cjimti/sequences/messiah/hallelujah
 
 | code | title | length | what happens on the house |
 |------|-------|-------:|---------------------------|
-| MS01 | Sinfony | 1:28 | The overture: the Grave's heavy dotted pulses roll along the house in deep blue, then the fugue's four voices enter one run at a time, each string part its own light. |
-| MS02 | Comfort Ye | 1:21 | The tenor's warm white light alone on Porch Front, opening a little wider with each "comfort ye"; then "the voice of him that crieth in the wilderness", and the light finds the road. |
-| MS03 | Ev'ry Valley | 1:28 | The roofline as a landscape of bright hills and dark valleys. The tenor sings, and the porch valley rises behind his voice, the hills sink, the crooked land straightens, until the house is one level light. |
-| MS04 | And the Glory of the Lord | 1:27 | The first chorus: glory rises white-gold on Porch Front and spreads out run by run, each voice of the choir lighting its own part of the house, until the whole house shines on "hath spoken it". |
-| MS05 | But Who May Abide | 1:27 | "I will shake the heavens": the bass's amber makes the house tremble. Then the alto's calm rose light alternates with the refiner's fire, white-hot and fast, sparks thrown off along the roofline. |
-| MS06 | And He Shall Purify | 1:22 | The chorus's running semiquavers race along the roofline as fine bright lines, burning off the dark impurities in sparks, until the whole house shines clean gold. |
-| MS07 | O Thou That Tellest | 1:20 | The alto's rose light tells good tidings in a gentle lilt; on every "arise, shine" the house brightens another step, and the chorus joins in white-gold. |
-| MS08 | The People That Walked in Darkness | 1:22 | Darkness covers the earth: the house sinks to its deepest blue-black, one dim light wanders the roofline feeling its way, and on "a great light" Porch Front opens. |
-| MS09 | For Unto Us a Child Is Born | 1:20 | Light running figures for "unto us a Child is born", then the five great names, each a full blaze on its own run, Wonderful on Left round to the Prince of Peace on Right, and the same runs answer every time the names return. |
-| MS10 | Pifa | 1:27 | The Pastoral Symphony: night fields on Left and Right, small soft lanterns swaying to the siciliano, and a low warm drone glowing on the porch. |
-| MS11 | There Were Shepherds | 1:12 | Shepherds' lanterns in the night fields on the wings; the angel's silver climbs the porch with the strings' rising figures, the glory of the Lord pours over the fields, and the angel says: fear not. |
-| MS12 | Glory to God | 1:22 | A multitude of the heavenly host: silver multiplies across the house, the trumpets sound for the first time from the far porch in bright gold, and peace on earth glows warm on the fields. |
-| MS13 | Rejoice Greatly | 1:18 | The soprano's coloratura as quick silver runs racing along the roofline, the violins throwing gold sparkles, four bursts of silver on "shout", and the house landing in full gold. |
-| MS14 | He Shall Feed His Flock | 1:28 | Slow, wide, warm waves roll in toward the porch to the siciliano, and the house's lights gather there like a flock: first to the alto's rose, then around the soprano's silver, "Come unto Him". |
-| MS15 | Hallelujah | 1:26 | The finale: full-house bursts on every Hallelujah, the unison "For the Lord God omnipotent reigneth" as one steady line, the sopranos' King of Kings climbing round the house run by run, and after Handel's grand pause the last chord in full warm gold. |
+| MS01 | Sinfony | 1:28 | The overture: thunder rolls out from the porch and lightning snaps after it, then the fugue's four voices chase round the house in gold, pink, turquoise and green. |
+| MS02 | Comfort Ye | 1:21 | A patchwork quilt of red, orange and gold spreads over a snowy blue house with every "comfort ye", then a highway of racing lights runs through a desert sunset. |
+| MS03 | Ev'ry Valley | 1:28 | The roofline as a relief map: blue valleys rise to green and gold behind the tenor's voice, peaks come crashing down, zig-zags snap straight, and boulders are rolled out flat. |
+| MS04 | And the Glory of the Lord | 1:27 | The house is a stained-glass window dancing in three: every voice of the choir flashes its own jewel colour, and the glory bursts out gold from the porch. |
+| MS05 | But Who May Abide | 1:27 | "I will shake the heavens": an earthquake in red and blue. Then a violet calm, and the refiner's fire: the whole house in flames, white-hot comets racing through it. |
+| MS06 | And He Shall Purify | 1:22 | Molten rock churns along the roofline, and the four voices of the choir race over it in pink, gold, green and blue, burning off the crust until the whole house shines. |
+| MS07 | O Thou That Tellest | 1:20 | A messenger of gold light runs over the hills, and on every "arise, shine" the sunrise climbs another step, from violet to magenta to blazing gold. |
+| MS08 | The People That Walked in Darkness | 1:22 | Black shadows roll over a violet storm, a crowd of torches walks the roofline a step to every note, and on "a great light" the sun bursts over the whole house. |
+| MS09 | For Unto Us a Child Is Born | 1:20 | A birthday party in pink and blue bunting, and the five great names, each bursting on its own run in its own colour, Wonderful on Left round to the Prince of Peace on Right. |
+| MS10 | Pifa | 1:27 | The Pastoral Symphony: a flock of woolly sheep skips along glowing green hills to the siciliano, with fireflies for the violins and the shepherds' fire on the porch. |
+| MS11 | There Were Shepherds | 1:12 | Campfires burn in the fields, the angel's wings beat up the whole house in blue and white, the glory breaks out in gold, and the star comes out over the town. |
+| MS12 | Glory to God | 1:22 | A multitude of the heavenly host: sparks multiply until the whole house crackles, and every trumpet note sets off a firework over scarlet and gold. |
+| MS13 | Rejoice Greatly | 1:18 | A carnival in pink, orange and turquoise: the soprano's runs tear round the house as rainbow comets, and every "shout" is an explosion of colour. |
+| MS14 | He Shall Feed His Flock | 1:28 | Eyes open along the roofline, a stag leaps the length of the house, and woolly lambs trot home to the porch through a rolling sunset that turns to starlight. |
+| MS15 | Hallelujah | 1:26 | The finale: the whole house jumps in every colour on every Hallelujah, the trumpets set off fireworks, the King of Kings is crowned run by run, and after the grand pause it all goes up at once. |
 | MS16 | Intermission | 5:00 | The house waits in night blue under a small star over the porch, and warm gold fills it from both wings over five minutes, until the gold meets under the star and Messiah begins again. |
 
 Fifteen shows, about 21 minutes, and the five-minute intermission: the house waits in night blue under a small star
