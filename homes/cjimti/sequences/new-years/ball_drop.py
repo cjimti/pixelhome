@@ -35,7 +35,7 @@ def render(G, seed=22):
     R = 205.0
     # pole "height" seen from the street: 0 at the front (bottom), 1 at the back (top)
     h = np.zeros(G.N)
-    h[poles] = (P[poles, 2] - (-150)) / (-565 - (-150))
+    h[poles] = (P[poles, 2] - (-150)) / (-548 - (-150))
     facet_tw = rng.uniform(0, 2 * np.pi, 96)
     shimmer = Flicker(rng, G.N, 0.3, 1.2)
     # inner ends of the wings: where the crowd presses toward the tower

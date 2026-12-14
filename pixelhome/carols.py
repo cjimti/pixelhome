@@ -46,7 +46,13 @@ class House:
         self.end = self.L                           # the free end of Right (the free end of Side is 0)
         order = np.argsort(G.pd)
         self._ds, self._xs = G.pd[order], self.x[order]
-        self.back = 1 - self.street                 # 0 at the street, 1 at the back of the porch
+        # how far back toward the door: 0 on the wings, 0 to 1 along each porch run from its street end (the two runs are
+        # not the same length, and this keeps them in step), 1 on Porch Front; Side by its depth
+        self.back = 1 - self.street
+        self.back[G.seg['Left']] = self.back[G.seg['Right']] = 0.0
+        self.back[G.seg['Porch Left']] = self.u[G.seg['Porch Left']]
+        self.back[G.seg['Porch Front']] = 1.0
+        self.back[G.seg['Porch Right']] = 1 - self.u[G.seg['Porch Right']]
         # the way in to the door: 0 at the outer end of each wing (where Left meets Side, and the free end of Right),
         # rising along the wing, up the porch run, to 1 at the middle of Porch Front; Side sits below 0
         a0 = self.a['Left']

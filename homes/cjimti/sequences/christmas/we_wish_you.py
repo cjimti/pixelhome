@@ -192,7 +192,7 @@ def render(G, seed=4):
                 fr += light(WHITE, 0.8 * gl(t, 0.4 * strike * m['Porch Front']))
             elif kind == 'carry' and age < 1.0:      # the good tidings march up the porch runs to the door
                 steps_in = (a['p'] - 8) * 3 + a['i']
-                grp = np.floor(H.back * 36).astype(int) - steps_in        # bands of the chase, moving to the door
+                grp = np.floor((1 - H.street) * 36).astype(int) - steps_in        # bands of the chase, moving to the door
                 runs = m['Porch Left'] + m['Porch Right']
                 cols = np.stack([RED, GREEN, np.zeros(3)])[grp % 3]
                 fr += cols * ((0.6 + 0.4 * strike) * runs)[:, None]

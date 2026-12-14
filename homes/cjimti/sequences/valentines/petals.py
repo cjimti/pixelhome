@@ -37,8 +37,8 @@ def render(G, seed=28):
         # petals: spawn time, start point, fall speed, sway, tumble, colour
         n = int(D * 1.8)
         t0 = np.sort(rng.uniform(-12, D, n))
-        x0 = rng.uniform(-720, 760, n)
-        z0 = rng.uniform(-700, -100, n)
+        x0 = rng.uniform(-820, 910, n)
+        z0 = rng.uniform(-610, -100, n)
         H = rng.uniform(150, 260, n)
         v = rng.uniform(16, 26, n)
         sw_a = rng.uniform(15, 40, n)

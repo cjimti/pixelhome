@@ -55,12 +55,12 @@ CS = 1.6                                    # crow scale: about 50 units beak to
 # perching crows: (side, arrival time, landing spot, goal, small), spots in units from the wing's reference
 # (Right: from the porch corner dR0; Left: from the left corner dL0). Index 0 pecks; index 4 is the small one.
 SPEC = [('R', 6.0, 250.0, 173.0, False),
-        ('L', 8.6, 180.0, 300.0, False),
+        ('L', 8.6, 270.0, 390.0, False),
         ('R', 11.0, 330.0, 250.0, False),
-        ('L', 13.4, 110.0, 205.0, False),
+        ('L', 13.4, 200.0, 295.0, False),
         ('R', 20.6, 452.0, 390.0, True),
         ('R', 15.8, 395.0, 318.0, False),
-        ('L', 18.0, 42.0, 128.0, False)]
+        ('L', 18.0, 132.0, 218.0, False)]
 NC = len(SPEC)
 ARRIVE_CAWS = [(i, SPEC[i][1] + FLY + 0.3, 2 if i in (0, 2) else 1) for i in range(NC)]
 BRAVE_CAW = (0, TT0 + B * 27, 2)
@@ -99,7 +99,7 @@ def _geo(G):
     g = dict(L=float(G.length), dL0=rng['Left'][0], dL1=rng['Left'][1], dR0=rng['Right'][0],
              PL=rng['Porch Left'], PF=rng['Porch Front'], PR=rng['Porch Right'], S=rng['Side'])
     g['eyeL'] = g['PL'][1] - 105.0
-    g['eyeR'] = g['PR'][0] + 105.0
+    g['eyeR'] = g['PR'][0] + 72.0           # Porch Right is the shorter run: its face is shorter too
     g['hat'] = (g['PF'][0] + g['PF'][1]) / 2
     return g
 
@@ -294,12 +294,12 @@ def render(G, seed=15):
     pedge = hat & (np.abs(np.abs(pdp - pc) - 18) < 3)
     col[pedge], I0[pedge] = STITCH, 0.45
     hair = ((seg == 'Porch Left') & (pdp > PL[1] - 26)) | ((seg == 'Porch Right') & (pdp < PR[0] + 26))
-    face = (((seg == 'Porch Left') & (pdp > PL[0] + 190)) | ((seg == 'Porch Right') & (pdp < PR[0] + 180))) & ~hair
+    face = (((seg == 'Porch Left') & (pdp > PL[0] + 190)) | ((seg == 'Porch Right') & (pdp < PR[0] + 119))) & ~hair
     col[face] = STRAW
     I0[face] = 0.56 * (1 + 0.1 * rng.uniform(-1, 1, face.sum()))
     straw[face] = 0.5
     col[hair], I0[hair], straw[hair] = HAIR, 0.68, 1.0
-    shirt = ((seg == 'Porch Left') & (pdp <= PL[0] + 190)) | ((seg == 'Porch Right') & (pdp >= PR[0] + 180))
+    shirt = ((seg == 'Porch Left') & (pdp <= PL[0] + 190)) | ((seg == 'Porch Right') & (pdp >= PR[0] + 119))
     sleeve = ((seg == 'Left') & (pdp > dL1 - ARM + HAND)) | ((seg == 'Right') & (pdp < dR0 + ARM - HAND))
     hands = (((seg == 'Left') & (pdp > dL1 - ARM)) | ((seg == 'Right') & (pdp < dR0 + ARM))) & ~sleeve
     cloth = shirt | sleeve
@@ -313,7 +313,7 @@ def render(G, seed=15):
     straw[hands] = 1.0
     figure = hat | face | hair | cloth | hands
     side = seg == 'Side'
-    wheat = side & (pdp > S[0] + 290)
+    wheat = side & (pdp > S[0] + 233)
     field_sky = side & ~wheat
     sky = ~figure & ~side
     u_sky = np.zeros(n)                     # 0 by the arms .. 1 at the outer ends
@@ -322,7 +322,7 @@ def render(G, seed=15):
     m = sky & (seg == 'Left')
     u_sky[m] = np.clip(((dL1 - ARM) - pdp[m]) / (dL1 - ARM - dL0), 0, 1)
     u_sky[field_sky] = 0.85
-    SUNX, MOONX = S[0] + 140.0, S[0] + 200.0
+    SUNX, MOONX = S[0] + 113.0, S[0] + 161.0
 
     def lattice(k, spacing):
         lat = rng.uniform(-1, 1, k)

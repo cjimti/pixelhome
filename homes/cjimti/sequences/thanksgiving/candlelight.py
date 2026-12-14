@@ -19,9 +19,9 @@ FLOOR_COLOR = hexc('#ff4206')
 FLOOR = 0.1
 LOOP = 160.0
 LOOP_FADE = 12.0                    # looped()'s default head/tail blend
-TABLE = list(1335 + 39 * np.arange(9))                                      # Porch Front: the table
-WINDOWS = [560, 600, 760, 800, 2120, 2160, 2330, 2370, 2470]               # wing fronts, in pairs
-SIDES = [960, 1120, 1250, 1720, 1860, 1990, 90, 230, 370]                   # porch sides and the Side
+TABLE = list(1312 + 39 * np.arange(9))                                      # Porch Front: the table
+WINDOWS = [486, 526, 731, 771, 2008, 2048, 2282, 2322, 2458]               # wing fronts, in pairs
+SIDES = [954, 1108, 1233, 1686, 1778, 1863, 72, 185, 298]                   # porch sides and the Side
 
 
 def _drafts(rng, G, Dt):
@@ -30,7 +30,7 @@ def _drafts(rng, G, Dt):
     t = rng.uniform(6, 14)
     while t < Dt:
         kind = rng.integers(0, 3)
-        start, d = [(0.0, 1), (G.length, -1), (1486.0, 0)][kind]
+        start, d = [(0.0, 1), (G.length, -1), (1468.0, 0)][kind]
         drafts.append((t, start, d, rng.uniform(0.6, 1.0)))
         t += rng.uniform(16, 30)
     return drafts
@@ -242,5 +242,5 @@ def score(M, G):
             k = min(a.shape[1], buf.shape[1] - s)
             buf[:, s:s + k] += a[:, :k]
         buf = soften(buf.astype(np.float32), SR)
-        put('piano', panned(buf.mean(0), float(pan_pd(1486 + rng.uniform(-120, 120)))), t0)
+        put('piano', panned(buf.mean(0), float(pan_pd(1468 + rng.uniform(-120, 120)))), t0)
 

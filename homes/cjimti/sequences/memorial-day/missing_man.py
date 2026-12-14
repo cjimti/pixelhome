@@ -30,10 +30,11 @@ def render(G, seed=5):
     pr = G.seg['Porch Right']
 
     # pass 1: east to west across the house; (dx behind the lead, z). Flying west, right is away from
-    # the street: number two rides the wing fronts, three and four step back toward the porch front
-    p1 = [(0, -300), (90, -165), (90, -440), (180, -575)]
+    # the street: the lead rides the front of Right, number two
+    # the front of Left, three and four step back toward the porch front
+    p1 = [(0, -300), (90, -165), (90, -440), (180, -556)]
     # pass 2: from the street toward the back; (x, dz behind the lead)
-    p2 = [(-196, 0), (-596, 90), (152, 90), (430, 180)]
+    p2 = [(-200, 0), (-695, 90), (156, 90), (467, 180)]
 
     def planes(t):
         """[(x, z, altitude, colour weight gold 0..1, strength)] for the four aircraft at time t."""
@@ -42,18 +43,18 @@ def render(G, seed=5):
             xl = lerp(1000, -1250, (t - 4) / 16)
             for dx, z in p1:
                 res.append((xl + dx, z, 40.0, 0.0, 1.0))
-        if 25 < t < 46:
+        if 25 < t < 47:
             zl = lerp(260, -1100, (t - 25) / 21)
             for k, (x, dz) in enumerate(p2):
                 z = zl + dz
                 alt, gold, s = 40.0, 0.0, 1.0
-                if k == 2 and t > 35.0:             # number three pulls up and away, climbing right
-                    u = smoothstep(35.0, 44.0, t)
-                    z0 = lerp(260, -1100, 10 / 21) + dz
-                    z = lerp(z0, -200, smoothstep(35.0, 40.0, t)) + (z - z0) * (1 - smoothstep(35, 37, t))
-                    x = x + 760 * u ** 1.3
+                if k == 2 and t > 36.0:             # number three pulls up and away, climbing right
+                    u = smoothstep(36.0, 45.0, t)
+                    z0 = lerp(260, -1100, 11 / 21) + dz
+                    z = lerp(z0, -200, smoothstep(36.0, 41.0, t)) + (z - z0) * (1 - smoothstep(36, 38, t))
+                    x = x + 910 * u ** 1.3
                     alt = 40 + 700 * u ** 1.5
-                    gold = smoothstep(36, 40, t)
+                    gold = smoothstep(37, 41, t)
                 res.append((x, z, alt, gold, s))
         return res
 
@@ -77,7 +78,7 @@ def render(G, seed=5):
         I = np.maximum(now, trail)
         fr += perc(0.85 * I)[:, None] * SILVER + perc(0.85 * np.maximum(now_g, trail_g))[:, None] * GOLD
         # the run the missing aircraft left keeps a faint gold glow until the end
-        mem = keys(t, [(38, 0), (44, 0.22), (D - 8, 0.22), (D - 1, 0)])
-        u = (G.pos[pr, 2] + 196) / (-565 + 196)
+        mem = keys(t, [(39, 0), (45, 0.22), (D - 8, 0.22), (D - 1, 0)])
+        u = (G.pos[pr, 2].max() - G.pos[pr, 2]) / np.ptp(G.pos[pr, 2])
         fr[pr] += perc(mem * (0.6 + 0.4 * (1 - u)))[:, None] * GOLD
     return out

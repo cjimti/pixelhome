@@ -31,8 +31,8 @@ D = 76.5
 # ---- motion: nose position s(t) in path distance; the house is 0..L, laps are L + 2*OFF ----
 OFF = 180.0                  # hidden run beyond each free end (the "tunnel" between laps)
 V0 = 280.0                   # arrival speed
-TE = 9.0                     # the nose reaches path 0 (back end of Side)
-S_STOP = 2015.0              # nose stops just short of the Porch Right / Right corner
+TE = 9.5                     # the nose reaches path 0 (back end of Side)
+S_STOP = 1874.0              # nose stops just short of the Porch Right / Right corner
 DBR = 700.0                  # braking distance
 A = 26.0                     # departure acceleration
 CHUFF = 90.0                 # travel per chuff (four per wheel turn)
@@ -135,12 +135,12 @@ def _plan(G):
         xs = np.linspace(x0, x1, n + 1)
         return [(sb(k0 + j), xs[j], xs[j + 1]) for j in range(n)]
 
-    for j, (w, home) in enumerate(((14, 640.0), (7, 760.0), (17, 560.0))):   # alighting: out the back, home along Left
+    for j, (w, home) in enumerate(((14, 579.0), (7, 726.0), (17, 481.0))):   # alighting: out the back, home along Left
         x0 = S_STOP - wins[w]
         hp = hops(x0, home, 4 + 2 * j, 72.0)
         leave_t[w] = hp[0][0]
         ghosts.append(dict(c=int(colour[w]), hops=hp, fade=(hp[-4][0], hp[-1][0] + 0.6), off=True))
-    boarders = [(2150.0, 1), (2228.0, 4), (2306.0, 5), (2384.0, 8)]           # waiting on Right, under the lamps
+    boarders = [(2009.0, 1), (2087.0, 4), (2165.0, 5), (2243.0, 8)]           # waiting on Right, under the lamps
     for j, (x0, w) in enumerate(boarders):
         hp = hops(x0, S_STOP - wins[w], 9 + j, 70.0)
         seat_t[w] = hp[-1][0] + HOP
@@ -154,7 +154,7 @@ def _plan(G):
                  (sb(24), cab + 170, cab + 85), (sb(25), cab + 85, cab)]
 
     # ---- the late ghost: runs from the back of the house to the platform; laps bowl him along ----
-    TW, PLAT = 35.0, 1485.0
+    TW, PLAT = 35.0, 1468.0
     F = nframes(D)
     t = np.arange(F) * DT
     s = nose(t)
@@ -227,7 +227,7 @@ TRAIL = hexc('#5a48c0')
 COLS = [HEAD, BOILER, BRASS, FIRE, CAR, CABOOSE, TAIL, LAMP, LANT, WISP, WLANT, SPARK] + GHOSTC
 (cHEAD, cBOIL, cBRASS, cFIRE, cCAR, cCAB, cTAIL, cLAMP, cLANT, cWISP, cWLANT, cSPARK) = range(12)
 cGHOST = 12
-LAMPS = [2160.0, 2300.0, 2440.0]
+LAMPS = [2054.0, 2236.0, 2419.0]
 LAMP_OUT = [75.0, 74.5, 74.0]
 
 

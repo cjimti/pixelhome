@@ -33,7 +33,7 @@ def render(G, seed=28):
     h = np.diff(pdp) / np.mean(np.diff(pdp))          # true spacing, so spots keep their size on every run
     hl = np.concatenate([[h[0]], h])
     hr = np.concatenate([h, [h[-1]]])
-    depth = smoothstep(-150, -640, z)
+    depth = smoothstep(-150, -550, z)
     k_rate = 0.06
     steps = 7
 

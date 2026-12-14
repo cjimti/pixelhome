@@ -164,7 +164,7 @@ def ripple_times():
 def stars(seed=SEED):
     rng = np.random.default_rng(seed + 5)
     t = T_DUSK + np.arange(18) * BEAT
-    return list(zip(t, rng.uniform(520, 2480, 18), rng.uniform(0, 2 * np.pi, 18)))
+    return list(zip(t, rng.uniform(432, 2471, 18), rng.uniform(0, 2 * np.pi, 18)))
 
 
 def render(G, seed=SEED):
@@ -173,7 +173,7 @@ def render(G, seed=SEED):
     pdp = G.pd[G.path]
     xp = G.pos[G.path, 0]
     u = np.clip((xp - xp.min()) / (xp.max() - xp.min()), 0, 1)
-    u = np.where(pdp < 490, -0.1 * (490 - pdp) / 490, u)          # the Side: deeper violet toward the back
+    u = np.where(pdp < 396, -0.1 * (396 - pdp) / 396, u)          # the Side: deeper violet toward the back
     sky_early, sky_late = EARLY(u), LATE(u)
     jf, jp = birds(seed)
     honks = calls(seed)
@@ -198,8 +198,8 @@ def render(G, seed=SEED):
         gust = 0.0
         if T_WIND <= t < T_CALM:                                     # a gust slams through on every bar
             ub = ((t - T_WIND) / BAR) % 1.0
-            head = 492 + 2600 * ub
-            gust = 0.45 * np.exp(-((pdp - head) / 160) ** 2) * (pdp > 400)
+            head = 396 + 2600 * ub
+            gust = 0.45 * np.exp(-((pdp - head) / 160) ** 2) * (pdp > 322)
 
         p, hd, L = positions(t, jf, jp)
         d = pdp[None, :] - p[:, None]                                 # (birds, pixels)
@@ -302,7 +302,7 @@ def render(G, seed=SEED):
                     buf += light(STAR, 0.3 * np.exp(-a / 0.2) * np.exp(-((np.abs(pdp - ps) - 250 * a) / 15) ** 2))
         if T_SHOOT <= t < T_SHOOT + 1.4:
             uu = t - T_SHOOT
-            hp = 600 + 2100 * uu
+            hp = 530 + 2100 * uu
             tr = pdp - hp
             buf += light(STAR, np.where(tr < 0, 0.95 * np.exp(tr / 160), np.exp(-(tr / 6) ** 2)) * (1 - uu / 1.4)
                          * (pdp < 2512))
@@ -498,7 +498,7 @@ def score(M, G):
     wind *= 1 + 1.4 * gusts
     M.add('air', np.vstack([wind, np.roll(wind, 2400)]), 0.0)
 
-    gR = pan_at(2400)
+    gR = pan_at(2367)
     # ---- 0-6: sunset; the flock heard before it's seen ----
     waltz(0.0, ['D', 'D', 'G', 'A'], 66, harp_on=False)
     for k, m in enumerate(('D3', 'A3', 'D4', 'F#4', 'A4', 'D5', 'A4', 'F#4', 'D4', 'A3', 'F#4', 'A4')):
@@ -514,12 +514,12 @@ def score(M, G):
 
     # ---- 18-30: the headwind: the tune in B minor on oboe over a tremolo storm, timpani on every gust ----
     t0 = T_WIND
-    M.add('drums', crash.play(100), t0, 0.6, pan_at(1500))
+    M.add('drums', crash.play(100), t0, 0.6, pan_at(1483))
     for rep in range(2):
         waltz(t0 + rep * 4 * BAR, TIRED_CH, 84, harp_on=False)
         tune(t0 + rep * 4 * BAR, TIRED, oboe if rep == 0 else vln, 'winds' if rep == 0 else 'melody', 96)
     for b in range(8):
-        M.add('drums', timp.play(95 + 3 * b), t0 + b * BAR, 0.6, pan_at(500 + 300 * b))
+        M.add('drums', timp.play(95 + 3 * b), t0 + b * BAR, 0.6, pan_at(408 + 300 * b))
         c = (TIRED_CH * 2)[b]
         for m in tones(c, 55, 66)[:2]:
             M.add('strings', trem.play(m, 70 + 3 * b, dur=BAR, release=0.1), t0 + b * BAR, 0.6)

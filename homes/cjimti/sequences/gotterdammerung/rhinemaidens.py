@@ -339,7 +339,7 @@ def render(G, seed=22):
                     g = (0.9 if part != 'echo' else 0.5) * np.exp(-a / 0.5)
                     dist = np.abs(d - p)
                     fr += light(MAIDENS[who], g * river * np.exp(-((dist - 900 * a) / 70) ** 2))
-                    side = np.abs((d - S['L'] * 0.0) - (490 - 600 * a))
+                    side = np.abs(d - (at(G, 'Side', 1.0) - 600 * a))
                     fr += light(MAIDENS[who], 0.7 * g * (G.seg_of == 'Side') * np.exp(-(side / 70) ** 2))
                     shore = S['land'] * np.exp(-((d - (at(G, 'Right', 0.0) - 1400 * a)) / 160) ** 2)
                     fr += light(MAIDENS[who], 0.55 * g * shore)

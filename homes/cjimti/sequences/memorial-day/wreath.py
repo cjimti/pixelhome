@@ -20,7 +20,7 @@ NAVY = hexc('#0b1d4a')
 CANDLE = hexc('#ffd690')
 
 STEP_T = 0.95      # seconds per step
-STEP_L = 25.0      # layout units per step
+STEP_L = 33.0      # layout units per step
 
 
 def render(G, seed=6):
@@ -39,9 +39,9 @@ def render(G, seed=6):
     leaf = 1 + 0.12 * (rng.random(len(ring)) - 0.5)
     shimmer = Flicker(rng, len(ring), 0.08, 0.3)
     XM = 16.0                                  # the facade's mirror line
-    x_start = 596.0                            # bearer distance from the mirror line at the start
-    x_end = {-1: XM + 215.0, 1: 173.0 - XM}    # where each stops, just short of the porch mouth
-    n_steps = int(np.ceil((x_start - min(x_end.values())) / STEP_L))
+    x_start = {-1: XM + 680.0, 1: 763.0 - XM}  # bearer distances from the mirror line at the start, at the outer ends
+    x_end = {-1: XM + 219.0, 1: 177.0 - XM}    # where each stops, just short of the porch mouth
+    n_steps = int(np.ceil(max(x_start[s] - x_end[s] for s in (-1, 1)) / STEP_L))
     T_WALK = 5.0
     T_ARRIVE = T_WALK + n_steps * STEP_T
     T_LAY0, T_LAY1 = T_ARRIVE + 1.5, T_ARRIVE + 8.5
@@ -50,13 +50,13 @@ def render(G, seed=6):
 
     def bearer_offset(t, side):
         # both bearers take the same number of steps, so the left one's are a touch shorter
-        sl = (x_start - x_end[side]) / n_steps
+        sl = (x_start[side] - x_end[side]) / n_steps
         k = max(0.0, (t - T_WALK) / STEP_T)
         i = np.floor(k)
         stepped = min(n_steps, i + smoothstep(0.05, 0.7, k - i))
         # after the bow, two slow steps back, then hold
         back = 2 * sl * smoothstep(0, 1.6, t - T_BACK) if t > T_BACK else 0.0
-        return x_start - sl * stepped + back
+        return x_start[side] - sl * stepped + back
 
     for f in range(len(out)):
         t = f * DT

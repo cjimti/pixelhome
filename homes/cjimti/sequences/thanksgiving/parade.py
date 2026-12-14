@@ -50,7 +50,8 @@ T_HIC, T_FAST, T_HOLD, T_LAST, T_BANG = at(35.5), at(35.75), at(37.25), at(37.75
 T_FIN, T_SWEEP, T_CHORD = at(41), at(43), at(44)
 GOBBLES = (at(31, 1), at(32, 1))            # he gobbles, the band answers a beat and a half later
 ANSWERS = (at(31, 3), at(32, 3))
-MID = 1486.0                                # middle of the Porch Front on the path
+MID = 1468.0                                # middle of the Porch Front on the path
+COB, COB_HALF = 1390.0, 492.0               # the corn: the middle of the porch along the path, and how far it grows
 R0, RMAX = 110.0, 800.0                     # turkey body radius walking, and at the pop
 
 
@@ -75,8 +76,8 @@ def radius(t):
 
 def pumpkin_c(t):
     """The pumpkin's centre on the path: in from Right, blown back by the gust, hauled on, away up the Side."""
-    return keys(t, [(T_PUMP, 2800), (at(7.5), 1450), (T_GUST, 1420), (at(9), 1950), (at(9.5), 1880),
-                    (T_GUST1, 1700), (at(11), 1250), (T_PGONE, -320)])
+    return keys(t, [(T_PUMP, 2800), (at(7.5), 1432), (T_GUST, 1402), (at(9), 1837), (at(9.5), 1791),
+                    (T_GUST1, 1672), (at(11), 1233), (T_PGONE, -320)])
 
 
 def turkey_c(t):
@@ -90,8 +91,8 @@ def turkey_c(t):
 
 def head_track():
     """(time, path distance) of the untied head after the pop: zigzag the house, then out the end of Right."""
-    return [(T_BANG, MID - RMAX - 40), (at(38.6), 2250), (at(39.1), 760), (at(39.55), 2050), (at(39.95), 1050),
-            (at(40.3), 1750), (at(40.55), 1350), (at(41), 2700)]
+    return [(T_BANG, MID - RMAX - 40), (at(38.6), 2171), (at(39.1), 727), (at(39.55), 1911), (at(39.95), 1042),
+            (at(40.3), 1705), (at(40.55), 1330), (at(41), 2700)]
 
 
 HEAD = head_track()
@@ -108,7 +109,7 @@ def popcorn(rng):
     ts += list(T_COBGONE - BEAT + np.arange(8) * BEAT / 8)                    # the last flurry
     ts = np.array(sorted(ts))
     n = len(ts)
-    where = rng.uniform(-430, 430, n)
+    where = rng.uniform(-378, 378, n)
     vel = np.sign(where + rng.normal(0, 150, n)) * rng.uniform(500, 1600, n)
     col = rng.integers(0, 3, n)
     return ts, where, vel, col
@@ -133,8 +134,8 @@ def render(G, seed=SEED):
     right = np.arange(n) >= r0
     porch = (np.arange(n) >= pl0) & (np.arange(n) < r0)
     wings = left | right
-    m = np.abs(X - 16.0)                                     # distance out from the facade's mirror line
-    m[side] = 612 + (d[G.last('Side')] - d[side])
+    m = np.abs(X - (X.min() + X.max()) / 2)                                     # distance out from the facade's mirror line
+    m[side] = m[G.last('Side')] + (d[G.last('Side')] - d[side])
     crowd = Flicker(rng, n, 0.2, 1.0)
     shimmer = Flicker(rng, n, 2.0, 7.0)
     pt, pw, pv, pc = popcorn(rng)
@@ -219,10 +220,10 @@ def render(G, seed=SEED):
         # ---- 26-44: the corn grows out of the porch, sways, heats up, pops ----
         if T_CORN <= t < T_COBGONE:
             k = (t - T_CORN) / BEAT
-            half = 560 * min(1.0, (np.floor(k) + smoothstep(0, 0.4, k % 1)) / 8)     # a chunk per beat
+            half = COB_HALF * min(1.0, (np.floor(k) + smoothstep(0, 0.4, k % 1)) / 8)     # a chunk per beat
             sway = 90 * np.sin(2 * np.pi * (t - T_SWAY) / (2 * BAR)) * smoothstep(T_SWAY - 1, T_SWAY, t)
             heat = smoothstep(T_POPC, T_COBGONE, t)
-            c = MID - 24 + sway + rng.normal(0, 6 * heat)
+            c = COB + sway + rng.normal(0, 6 * heat)
             inside, u = blob(c, half + 1, 8)
             roll = 40 * t
             kern = (0.5 + 0.5 * np.cos(2 * np.pi * (d - c + roll) / 22)) ** 0.6
@@ -237,14 +238,14 @@ def render(G, seed=SEED):
             for b in range(int((T_POPC - T_SWAY) / BEAT)):
                 if b % 2 == 1:
                     tb = T_SWAY + b * BEAT
-                    buf += ripple(t, tb, 892, -1, GOLD, 1.0, 1100, 900)
-                    buf += ripple(t, tb, 2036, 1, GOLD, 1.0, 1100, 520)
-                    buf += ripple(t, tb, 892, 1, AMBER, 0.4, 600, 120) + ripple(t, tb, 2036, -1, AMBER, 0.4, 600, 120)
+                    buf += ripple(t, tb, 890, -1, GOLD, 1.0, 1100, 900)
+                    buf += ripple(t, tb, 1893, 1, GOLD, 1.0, 1100, 664)
+                    buf += ripple(t, tb, 890, 1, AMBER, 0.4, 600, 120) + ripple(t, tb, 1893, -1, AMBER, 0.4, 600, 120)
         if T_POPC <= t < T_COBGONE + 2.5:                    # popcorn: a flash, and a kernel flying out
             live = (t >= pt) & (t < T_COBGONE + 1.2 + 0.0 * pt)
             if live.any():
                 a = t - pt[live]
-                x0 = MID - 24 + pw[live]
+                x0 = COB + pw[live]
                 x = x0 + pv[live] * 0.7 * (1 - np.exp(-a / 0.7))
                 lv = 0.55 + 0.45 * np.exp(-a / 0.4)
                 fl = np.exp(-a / 0.07)
@@ -549,10 +550,10 @@ def score(M, G):
         ch = CH[CHORDS_A[k]] if 0 <= k < 8 else CH['Bb']
         M.add('motif', mar.play(ch[spin[i % 4]] + 12 * ((i // 4) % 2), 96), t, 0.8, pan_at(c))
     M.add('fx', whoosh(3.0, 400, 2500, 0.9, seed=3), T_GUST - 0.2, 0.45, 0.3)      # the gust
-    M.add('fx', slide(0.0, at(1), 500, 1300, at(1) + 0.1, 0.5), T_GUST, 0.9, pan_at(1700))
-    M.add('fx', slide(0.0, at(1), 1300, 600, at(1) + 0.1, 0.5), at(9), 0.8, pan_at(1900))
-    M.add('perc', slap.play(110), at(9.5), 0.8, pan_at(1880))                     # the handlers haul
-    M.add('fx', slide(0.0, 1.3, 1100, 350, 1.4, 0.5), at(11.75), 0.7, pan_at(300))   # away up the Side
+    M.add('fx', slide(0.0, at(1), 500, 1300, at(1) + 0.1, 0.5), T_GUST, 0.9, pan_at(1672))
+    M.add('fx', slide(0.0, at(1), 1300, 600, at(1) + 0.1, 0.5), at(9), 0.8, pan_at(1804))
+    M.add('perc', slap.play(110), at(9.5), 0.8, pan_at(1791))                     # the handlers haul
+    M.add('fx', slide(0.0, 1.3, 1100, 350, 1.4, 0.5), at(11.75), 0.7, pan_at(241))   # away up the Side
     fill(12, 95)
 
     # ---- 26-44: the corn grows, sways, pops ----
@@ -568,7 +569,7 @@ def score(M, G):
     tune(TUNE_B, 15, xylo, 'motif', 80, 0.0, gain=0.4)
     tune(TUNE_B[4:7], 19, tpt, 'tune', 104, 0.0, long=tpt_s, gain=0.7)
     for t, w, v in zip(pt, pw, pv):          # every kernel: a click where it pops, a little bloop
-        p = float(pan_at(MID - 24 + w))
+        p = float(pan_at(COB + w))
         M.add('perc', click.play(int(rng.integers(85, 120)), pitch=float(rng.uniform(4, 12))), t, 1.6, p)
         M.add('fx', slide(0.0, 0.06, 500, 1400, 0.09, 0.4), t, 0.4, p)
     r = ccresc.play(100, dur=T_COBGONE - T_POPC)
@@ -631,7 +632,7 @@ def score(M, G):
         r = radius(tp + e)
         M.add('bass', tuba.play(n('Bb1') + min(12, i // 2), 104), tp, 0.9)
         M.add('drums', timp.play(100 + min(25, i)), tp, 0.5, pan_at(MID))
-        M.add('fx', whoosh(0.22, 2500, 5000, 0.5, seed=50 + i), tp - 0.18, 0.5, pan_at(2300))
+        M.add('fx', whoosh(0.22, 2500, 5000, 0.5, seed=50 + i), tp - 0.18, 0.5, pan_at(2237))
     t1 = T_PUMPUP
     tt = t1 + np.arange(int((T_HOLD - t1) * SR)) / SR
     rr = np.interp(tt, np.arange(t1, T_HOLD, 0.01), [radius(t) for t in np.arange(t1, T_HOLD, 0.01)])

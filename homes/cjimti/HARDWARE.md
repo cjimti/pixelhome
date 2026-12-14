@@ -258,7 +258,11 @@ is well inside the 800-pixel port rating.
 
 ## Re-stringing a run
 
-A run re-strung at 2" keeps its ends, so lengths and distances don't change and neither do the pieces: they place
+The layout is to scale: (pixels - 1) x 2 inches of rail is the length of every run in `home.json`, at 1.657 units an
+inch. This section is for a new spacing on the same rail. A run that gets longer or shorter needs its ends moved in
+`home.json` too (and the runs after it), and `house.obj` with them.
+
+A run re-strung at a new spacing keeps its ends, so lengths and distances don't change and neither do the pieces: they place
 things by run name, distance and `G.first/last/mid/corners`, and fill in the new pixels on the next build. A few
 soundtracks take timings from pixel counts (a scan that laps `G.N` pixels, or a score that replays render()'s draws
 sized by `G.N`), so those MP3s are re-rendered. In order:

@@ -61,21 +61,21 @@ T_LAND = float(BT[K_LAND])                # everything lands on the table
 T_RUN = float(BT[K_LAND - 8])             # the dishes leave their pots
 T_HUSH = float(BT[K_LAND - 1])           # the held breath
 T_TURKEY = snap(62.0, 4)
-PF0, PF1, MID = 1314.0, 1658.0, 1486.0
+PF0, PF1, MID = 1293.0, 1644.0, 1468.0
 # name, run (lo, hi), colour, lit at, boils over at, slot on the table
-POTS = [('potatoes', 492.0, 892.0, CREAM, snap(1.5), snap(20.0, 4), 1345.0),
-        ('gravy', 896.0, 1309.0, GRAVY, snap(3.0), snap(36.0, 4), 1412.0),
-        ('cranberries', 1662.0, 2030.0, CRAN, snap(4.5), snap(28.0, 4), 1560.0),
-        ('beans', 2036.0, 2512.0, BEAN, snap(6.0), snap(44.0, 4), 1627.0)]
-TIMERS = [(snap(24.0, 2), 245.0, 260.0), (snap(32.0, 2), MID, 200.0), (snap(40.0, 2), 2420.0, 140.0)]
+POTS = [('potatoes', 398.0, 889.0, CREAM, snap(1.5), snap(20.0, 4), 1327.0),
+        ('gravy', 892.0, 1290.0, GRAVY, snap(3.0), snap(36.0, 4), 1394.0),
+        ('cranberries', 1647.0, 1890.0, CRAN, snap(4.5), snap(28.0, 4), 1542.0),
+        ('beans', 1893.0, 2512.0, BEAN, snap(6.0), snap(44.0, 4), 1609.0)]
+TIMERS = [(snap(24.0, 2), 197.0, 210.0), (snap(32.0, 2), MID, 200.0), (snap(40.0, 2), 2393.0, 140.0)]
 DING = 0.22
 MIX0, MIX1 = snap(48.0, 4), snap(54.5, 4)
 SMOKE0 = 50.0
 ALARM0 = snap(56.0)
 ALARM_FLASHES = [ALARM0 + 0.4 * k for k in range(13)]
 TOWEL0, TOWEL1 = ALARM0 + 2.6, ALARM0 + 5.4
-ALARM_AT = 893.0
-TURKEY_AT = 560.0
+ALARM_AT = 890.0
+TURKEY_AT = 481.0
 LID = 1.0                                 # the lid clangs this long after a boil-over
 
 
@@ -139,7 +139,7 @@ def render(G, seed=SEED):
         # ---- the oven on Side: heat, timers, smoke ----
         if not landed:
             shimmer = 0.7 + 0.3 * np.cos(2 * np.pi * (pdp / 90 - 0.7 * t))      # heat rolling out of the oven
-            buf += light(OVEN, (0.3 + 0.05 * slow(t)) * shimmer * band(0, 490, 8) * fade)
+            buf += light(OVEN, (0.3 + 0.05 * slow(t)) * shimmer * band(0, 396, 8) * fade)
 
         # ---- the burners ----
         for k, (name, lo, hi, col, ign, boil, slot) in enumerate(POTS):
@@ -229,7 +229,7 @@ def render(G, seed=SEED):
         # smoke out of the oven, the alarm, the towel
         smoke = smoothstep(SMOKE0, ALARM0, t) * (1 - smoothstep(TOWEL1 - 0.5, TOWEL1 + 1.5, t))
         if smoke > 0:
-            reach = 490 + 300 * smoothstep(SMOKE0, ALARM0 + 1, t)
+            reach = 396 + 300 * smoothstep(SMOKE0, ALARM0 + 1, t)
             buf += light(SMOKE, 0.38 * smoke * np.clip((reach - pdp) / 80, 0, 1) * (1 + 0.3 * slow(t)))
         for ta in ALARM_FLASHES:
             ua = t - ta
@@ -237,7 +237,7 @@ def render(G, seed=SEED):
                 buf += light(ALARM, 0.95 * g(ALARM_AT, 130)) + light(WHITE, 0.8 * g(ALARM_AT, 8))
         if TOWEL0 <= t < TOWEL1:
             ut = t - TOWEL0
-            tx = 450 + 380 * np.sin(2 * np.pi * 0.9 * ut)
+            tx = 434 + 378 * np.sin(2 * np.pi * 0.9 * ut)
             buf += light(WHITE, 0.55 * g(tx, 40) * smoothstep(0, 0.3, ut))
         # the turkey: pops up on Left out of the oven, sizzling, then runs to the table with the rest
         if T_TURKEY <= t < T_LAND:
@@ -279,7 +279,7 @@ def render(G, seed=SEED):
             pulse = 0.75 + 0.5 * np.exp(-((k_b % 2) + ph) * (BT[k_b + 1] - BT[k_b]) / 0.15)
             feast = 0.42 * smoothstep(1.2, 2.6, u) * fade * pulse * (1 - band(PF0, PF1, 20))
             buf += light(1.0, feast) * cols
-            for c in (1380.0, 1593.0):                             # two candles
+            for c in (1362.0, 1575.0):                             # two candles
                 buf += light(CLOCK, (0.6 + 0.12 * flick(t)[int(c) % n]) * fade * smoothstep(1.0, 2.5, u) * g(c, 4))
         out[f][G.path] = buf
     return out
@@ -472,7 +472,7 @@ def score(M, G):
             M.add('perc', tri.play(100), tt + j * DING, 0.6, pan_at(c))
 
     # ---- the mixer ----
-    pl = pan_at(692)
+    pl = pan_at((POTS[0][1] + POTS[0][2]) / 2)
     M.add('fx', whir(MIX1 - MIX0), MIX0, 1.6, pl)
     for k in range(beat_at(MIX0), beat_at(MIX1), 4):
         M.add('vln', trem.play(n('A4'), 80, dur=BT[k + 4] - BT[k], release=0.1), BT[k], 0.8, 0.2)
@@ -484,7 +484,7 @@ def score(M, G):
     for ta in ALARM_FLASHES:
         M.add('fx', beep(), ta, 1.0, pan_at(ALARM_AT))
     for i in range(int((TOWEL1 - TOWEL0) / (1 / 1.8))):
-        M.add('fx', whoosh(0.4, 400, 2200, 0.5, seed=30 + i), TOWEL0 + 0.1 + i / 1.8, 1.0, pan_at(450))
+        M.add('fx', whoosh(0.4, 400, 2200, 0.5, seed=30 + i), TOWEL0 + 0.1 + i / 1.8, 1.0, pan_at(434))
 
     # ---- the turkey: ta-da ----
     pt = pan_at(TURKEY_AT)

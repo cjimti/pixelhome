@@ -34,18 +34,18 @@ def render(G, seed=24):
     height = rng.uniform(0.75, 1.25, n)
 
     # passes: row centres stepping back from the street; direction alternates
-    rows = [-120.0 - 64 * k for k in range(9)]
-    X0, X1 = -720.0, 720.0
-    speed, turn = 380.0, 0.7
+    rows = [-148.0 - 50.25 * k for k in range(9)]    # Left is the first row, the Porch Front the last
+    X0, X1 = -800.0, 880.0
+    speed, turn = 443.0, 0.7
     plan = []                                          # (t0, t1, row, direction)
     t = 5.6
     for k, zc in enumerate(rows):
         d = 1 if k % 2 == 0 else -1
-        dur = (X1 - X0) / (speed + 25 * k)          # he gets into a groove
+        dur = (X1 - X0) / (speed + 29 * k)          # he gets into a groove
         plan.append((t, t + dur, k, d))
         t += dur + turn
     done = t - turn
-    miss = (-70.0, 20.0)                               # the deck rides up over something here, row 7
+    miss = (-70.0, 20.0)                               # the deck rides up over something here, row 8
 
     def mower_at(t):
         """(x, z, mowing?, row, dir) of the mower at time t."""
@@ -59,18 +59,18 @@ def render(G, seed=24):
             if i + 1 < len(plan) and t1 <= t < plan[i + 1][0]:
                 u = (t - t1) / turn                    # U-turn: a half circle into the next row
                 ang = np.pi * u
-                r = 32.0
+                r = 25.0
                 xe = X1 if d > 0 else X0
                 return xe + d * r * np.sin(ang) * 0.8, rows[k] - r + r * np.cos(ang), False, k, d
         return None
 
-    # the return trip for the missed spot (on the Porch Front, z = -569)
+    # the return trip for the missed spot (on the Porch Front, z = -550)
     back = [(done, (X0 if plan[-1][3] < 0 else X1, rows[-1])), (done + 3.5, (X0 + 40, rows[-1])),
-            (46.0, (-400.0, -569.0)), (48.6, (-60.0, -569.0)), (49.6, (20.0, -569.0)), (50.4, (60.0, -569.0)),
-            (53.0, (60.0, -569.0)), (55.5, (400.0, -191.0)), (57.4, (400.0, -191.0)), (58.6, (420, -191.0))]
+            (46.0, (-400.0, -550.0)), (48.6, (-60.0, -550.0)), (49.6, (20.0, -550.0)), (50.4, (60.0, -550.0)),
+            (53.0, (60.0, -550.0)), (55.5, (485.0, -303.0)), (57.4, (485.0, -303.0)), (58.6, (510, -303.0))]
     dand_t = 54.6
-    dand_x = 300.0                                     # on the Right wing
-    stalk = np.exp(-((px - dand_x) / 6) ** 2) * (np.abs(pz + 191) < 5)
+    dand_x = 354.0                                     # on the Right wing
+    stalk = np.exp(-((px - dand_x) / 6) ** 2) * (G.seg_of == 'Right')
 
     state = np.zeros(n)                                # 0 shaggy, +1 light, -1 dark
     cut_t = np.full(n, -99.0)
@@ -88,17 +88,17 @@ def render(G, seed=24):
             else:
                 xm, zm = keys(t, pts)
             mowing = 48.4 <= t < 50.4
-            k, d = 7, 1
+            k, d = 8, 1
         else:
             xm, zm, mowing, k, d = m
 
         if mowing:
-            deck = (np.abs(pz - zm) < 32) & (np.abs(px - xm) < 22)
-            if k == 7 and t < done and miss[0] < xm < miss[1]:
+            deck = (np.abs(pz - zm) < 25.2) & (np.abs(px - xm) < 22)
+            if k == 8 and t < done and miss[0] < xm < miss[1]:
                 deck[:] = False
             if t >= done:                              # the do-over, carefully, in the porch direction
-                deck = deck & (np.abs(pz + 569) < 6)
-                d = plan[7][3]
+                deck = deck & (G.seg_of == 'Porch Front')
+                d = plan[8][3]
             newly = deck & (state == 0)
             state[newly] = d
             cut_t[newly] = t
@@ -109,7 +109,7 @@ def render(G, seed=24):
         I_light, I_dark = 0.42, 0.15
         sheen = 0.0
         if 50.6 <= t < 54:                             # a sheen runs over the finished lawn
-            sweep = keys(t, [(50.6, -800), (53.6, 800)])
+            sweep = keys(t, [(50.6, -890), (53.6, 970)])
             sheen = 0.18 * np.exp(-((px - sweep) / 90) ** 2)
         col = np.where((state > 0)[:, None], light(LIGHT_STRIPE, (I_light + sheen) * np.ones(n)),
                        light(DARK_STRIPE, (I_dark + sheen) * np.ones(n)))

@@ -56,7 +56,7 @@ def render(G, seed=33):
             sx += vx * DT; sz += vz * DT
             ox[f], oz[f] = sx, sz
         # sawdust motes: drift down slowly through the space under the lamp, wrapping to the top
-        m0 = np.column_stack([rng.uniform(-650, 650, M), rng.uniform(0, 1, M), rng.uniform(-680, -80, M)])
+        m0 = np.column_stack([rng.uniform(-750, 830, M), rng.uniform(0, 1, M), rng.uniform(-600, -80, M)])
         fall = rng.uniform(6, 14, M)
         drift = rng.uniform(-6, 6, (M, 2))
         spin = rng.uniform(0.3, 1.2, M)

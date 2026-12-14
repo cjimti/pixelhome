@@ -30,8 +30,8 @@ def render(G, seed=61):
     n = G.N
     x = G.pd[G.path]
     L = G.length
-    corners = np.array([491.0, 894.0, 1311.0, 1660.0, 2033.0])
-    pfc = (1311.0 + 1660.0) / 2
+    corners = np.array([float(0.5 * (x[i] + x[i + 1])) for i in G.corners])
+    pfc = (corners[2] + corners[3]) / 2
 
     dx = 4.0
     g = np.arange(0, L + dx, dx)

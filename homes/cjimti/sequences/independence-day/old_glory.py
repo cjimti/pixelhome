@@ -31,8 +31,8 @@ def render(G, seed=24):
     out = np.zeros((F, G.N, 3))
     P = G.pos
     side = G.seg['Side']
-    X0, X1 = -596.0, 640.0                    # hoist (the pole) to fly
-    Z0, Z1 = -650.0, -105.0                   # top of the flag (back of the house) to bottom (street side)
+    X0, X1 = -695.0, 790.0                    # hoist (the pole) to fly
+    Z0, Z1 = -590.0, -105.0                   # top of the flag (back of the house) to bottom (street side)
     u0 = (P[:, 0] - X0) / (X1 - X0)
     v0 = (P[:, 2] - Z0) / (Z1 - Z0)
     u0 = np.where(G.seg_of == 'Side', 0.012, u0)  # the hoist edge hangs right on the pole
@@ -101,7 +101,7 @@ def render(G, seed=24):
         pole = np.zeros(G.N)
         pole[side] = 0.16 * fade
         if t < 12.0:
-            zt = keys(t, [(2.5, -140.0), (11.0, -630.0)])
+            zt = keys(t, [(2.5, -140.0), (11.0, -538.0)])
             dz = P[side, 2] - zt
             bundle = np.exp(-(dz / 22) ** 2) * smoothstep(2.0, 3.0, t)
             below = (dz > 0) * 0.12 * smoothstep(2.0, 3.0, t)      # the halyard
@@ -113,7 +113,7 @@ def render(G, seed=24):
         else:
             k = smoothstep(11.0, 13.0, t)
             buf[side] += light(POLE, (1 - k) * 0.16)
-            top = np.exp(-((P[side, 2] - (-637)) / 10) ** 2)              # the finial
+            top = np.exp(-((P[side, 2] - (-544)) / 10) ** 2)              # the finial
             buf[side] += light(POLE, 0.6 * top * fade)
         out[f] = np.clip(buf, 0, 1)
     return out

@@ -75,7 +75,7 @@ def render(G, seed=21):
     last_spark = -1.0
     last_trail = [-1.0]
     P = G.pos[G.path]
-    grill = np.array([(-22.0, 150.0, -569.0)])
+    grill = np.array([(-22.0, 150.0, -550.0)])
     dist = np.linalg.norm(P - grill[0], axis=1)
     yard = 1 / (1 + (dist / 260) ** 2)
     WING = ~(PF | SIDES)

@@ -72,7 +72,7 @@ WIND = hexc('#cfe2ff')                      # the first breath of its wind
 GRIT = hexc('#6a6058')                      # and the dust it lifts
 WIND0 = 0.15 + 0.35 * 0.2756                # EL20's wind level at its first frame (its orchestra's loudness there)
 
-ELIJAH0, ELIJAH1 = 12.0, 330.0              # asleep at the free end of Side; where the walk ends
+ELIJAH0, ELIJAH1 = 12.0, 265.0              # asleep at the free end of Side; where the walk ends
 RESTS = (44.0, 74.0, 104.0)                 # EL18's three angels; the middle one is the Angel
 
 

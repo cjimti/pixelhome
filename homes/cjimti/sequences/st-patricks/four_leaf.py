@@ -29,7 +29,7 @@ def render(G, seed=31):
     n = G.N
     x = G.pd[G.path]
     L = G.length
-    C1, C2, C3, C4, C5 = 491.0, 894.0, 1311.0, 1660.0, 2033.0
+    C1, C2, C3, C4, C5 = [float(0.5 * (x[i] + x[i + 1])) for i in G.corners]
 
     seeds = [((C3 + C4) / 2, 2.0), (C1, 4.5), ((C5 + L) / 2, 6.5)]
     V = 75.0

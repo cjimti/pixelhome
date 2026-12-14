@@ -62,58 +62,59 @@ gtag('config', 'G-KQYBQLRBMP');
       <a href="https://github.com/FalconChristmas/fpp">FPP</a> on a Kulp K8-PB. Data leaves the controller at the
       back-left corner of the porch on two ports, each a chain of three runs. Every pixel sits at the same height, so
       from above the roofline is a flat outline: two wings come forward toward the street with the porch set back
-      between them.</p>
+      between them, and the garage on the left stands about 8 feet farther forward than the right wing.</p>
     <p>Each port is fed 12V at the controller end, and an injection line runs to its far end so the last pixels can
       stay as bright and as white as the first. Both have been on
       since the last run went to 2 inches.</p>
 
     <figure class="diagram hw" aria-labelledby="d3">
-      <figcaption id="d3">The roofline from above, street at the bottom</figcaption>
+      <figcaption id="d3">The roofline from above, to scale, street at the bottom</figcaption>
       <div class="hwscroll">
-        <svg viewBox="-720 -700 1480 660" role="img" aria-label="Plan of the roofline. The controller at the back-left corner of the porch sends port 1 down Porch Left, along Left and up Side, and port 2 along Porch Front, down Porch Right and out along Right. Every run has pixels every 2 inches. A 12V supply powers the controller, and an injection line runs to the far end of each port: the back end of Side and the free end of Right.">
+        <svg viewBox="-790 -675 1680 635" role="img" aria-label="Plan of the roofline. The controller at the back-left corner of the porch sends port 1 down Porch Left, along Left and up Side, and port 2 along Porch Front, down Porch Right and out along Right. Every run has pixels every 2 inches. A 12V supply powers the controller, and an injection line runs to the far end of each port: the back end of Side and the free end of Right.">
           <defs>
             <marker id="ah1" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="p1f"/></marker>
             <marker id="ah2" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="p2f"/></marker>
           </defs>
+          <!-- to scale: the layout's own positions (homes/cjimti/home.json), a pixel every 2" -->
           <!-- runs, drawn in data order: port 1 Porch Left > Left > Side, port 2 Porch Front > Porch Right > Right -->
-          <polyline class="run p1" points="-196,-565 -196,-151 -195,-148 -595,-148 -596,-146 -596,-560"/>
-          <polyline class="run p2" points="-194,-569 150,-569 152,-565 152,-196 153,-191 629,-191"/>
-          <!-- pixels, every 2" -->
-          <polyline class="dots d2 p1" points="-196,-565 -196,-151"/>
-          <polyline class="dots d2 p1" points="-195,-148 -595,-148"/>
-          <polyline class="dots d2 p1" points="-596,-146 -596,-560"/>
-          <polyline class="dots d2 p2" points="-194,-569 150,-569"/>
-          <polyline class="dots d2 p2" points="152,-565 152,-196"/>
-          <polyline class="dots d2 p2" points="153,-191 629,-191"/>
+          <polyline class="run p1" points="-200,-548 -200,-150 -202,-148 -693,-148 -695,-150 -695,-544"/>
+          <polyline class="run p2" points="-198,-550 154,-550 156,-548 156,-306 158,-303 778,-303"/>
+          <!-- pixels -->
+          <polyline class="dots d2 p1" points="-200,-548 -200,-150"/>
+          <polyline class="dots d2 p1" points="-202,-148 -693,-148"/>
+          <polyline class="dots d2 p1" points="-695,-150 -695,-544"/>
+          <polyline class="dots d2 p2" points="-198,-550 154,-550"/>
+          <polyline class="dots d2 p2" points="156,-548 156,-306"/>
+          <polyline class="dots d2 p2" points="158,-303 778,-303"/>
           <!-- data direction -->
-          <path class="dir p1" d="M-172,-300 V-170" marker-end="url(#ah1)"/>
-          <path class="dir p1" d="M-300,-115 H-480" marker-end="url(#ah1)"/>
-          <path class="dir p1" d="M-630,-240 V-440" marker-end="url(#ah1)"/>
-          <path class="dir p2" d="M-60,-600 H90" marker-end="url(#ah2)"/>
-          <path class="dir p2" d="M128,-300 V-170" marker-end="url(#ah2)"/>
-          <path class="dir p2" d="M300,-158 H480" marker-end="url(#ah2)"/>
+          <path class="dir p1" d="M-176,-285 V-170" marker-end="url(#ah1)"/>
+          <path class="dir p1" d="M-350,-115 H-540" marker-end="url(#ah1)"/>
+          <path class="dir p1" d="M-729,-190 V-310" marker-end="url(#ah1)"/>
+          <path class="dir p2" d="M-95,-582 H55" marker-end="url(#ah2)"/>
+          <path class="dir p2" d="M132,-525 V-420" marker-end="url(#ah2)"/>
+          <path class="dir p2" d="M370,-270 H550" marker-end="url(#ah2)"/>
           <!-- run labels -->
-          <text class="lbl" x="-560" y="-470">Side 120</text>
-          <text class="lbl" x="-500" y="-180">Left 149</text>
-          <text class="lbl" transform="translate(-222 -462) rotate(-90)" text-anchor="middle">Porch Left 121</text>
-          <text class="lbl" x="-120" y="-640">Porch Front 107</text>
-          <text class="lbl" transform="translate(184 -462) rotate(90)" text-anchor="middle">Porch Right 74</text>
-          <text class="lbl" x="340" y="-225">Right 188</text>
+          <text class="lbl" x="-660" y="-450">Side 120</text>
+          <text class="lbl" x="-448" y="-180" text-anchor="middle">Left 149</text>
+          <text class="lbl" transform="translate(-226 -452) rotate(-90)" text-anchor="middle">Porch Left 121</text>
+          <text class="lbl" x="-21" y="-620" text-anchor="middle">Porch Front 107</text>
+          <text class="lbl" transform="translate(184 -455) rotate(90)" text-anchor="middle">Porch Right 74</text>
+          <text class="lbl" x="460" y="-210" text-anchor="middle">Right 188</text>
           <!-- controller and supply inside the porch notch -->
-          <rect class="ctrl" x="-158" y="-545" width="266" height="118" rx="12"/>
-          <text class="ctxt" x="-141" y="-503">Kulp K8-PB</text>
-          <text class="csub" x="-141" y="-466">FPP 10.4 · 2 ports</text>
-          <rect class="psu" x="-158" y="-390" width="266" height="80" rx="12"/>
-          <text class="ctxt" x="-141" y="-341">12V supply</text>
-          <path class="pwr" d="M-25,-390 V-427"/>
+          <rect class="ctrl" x="-158" y="-528" width="266" height="118" rx="12"/>
+          <text class="ctxt" x="-141" y="-486">Kulp K8-PB</text>
+          <text class="csub" x="-141" y="-449">FPP 10.4 · 2 ports</text>
+          <rect class="psu" x="-158" y="-383" width="266" height="80" rx="12"/>
+          <text class="ctxt" x="-141" y="-334">12V supply</text>
+          <path class="pwr" d="M-25,-383 V-410"/>
           <!-- injection runs to the far ends -->
-          <path class="pwr inj" d="M-158,-350 H-660 V-560 H-612"/>
-          <path class="pwr inj" d="M108,-350 H700 V-191 H645"/>
-          <circle class="injpt" cx="-596" cy="-560" r="16"/>
-          <circle class="injpt" cx="629" cy="-191" r="16"/>
-          <text class="plbl" x="-660" y="-597">12V injection</text>
-          <text class="plbl" x="629" y="-130" text-anchor="middle">12V injection</text>
-          <text class="street" x="16" y="-60">street</text>
+          <path class="pwr inj" d="M-158,-344 H-764 V-544 H-711"/>
+          <path class="pwr inj" d="M108,-344 H846 V-303 H794"/>
+          <circle class="injpt" cx="-695" cy="-544" r="16"/>
+          <circle class="injpt" cx="778" cy="-303" r="16"/>
+          <text class="plbl" x="-764" y="-581">12V injection</text>
+          <text class="plbl" x="778" y="-240" text-anchor="middle">12V injection</text>
+          <text class="street" x="-21" y="-60">street</text>
         </svg>
       </div>
       <dl class="legend">

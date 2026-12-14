@@ -58,7 +58,7 @@ def render(G, seed=22):
             u = (t - 3) / 13.5
             zl = lerp(-1050, 450, u)
             for k, col in enumerate(BRANCHES):
-                x = -560 + k * 232
+                x = -655 + k * 280
                 z = zl - k * 70
                 planes.append((np.array([x, Y, z]), col, 1.0))
         # 2: V formation across the front, left to right, apex leading

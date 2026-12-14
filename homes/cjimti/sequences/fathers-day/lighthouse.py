@@ -62,9 +62,10 @@ def render(G, seed=28):
             buf += light(HAZE, haze)
 
             # a ship crossing the front, once a loop (off the roof at both ends of the loop)
-            sx = lerp(760, -760, t / LOOP)
-            dist = np.hypot(P[:, 0] - sx, P[:, 2] + 170)
-            lit_by_beam = 1 + 1.4 * np.exp(-((np.angle(np.exp(1j * (np.arctan2(-175 - tower[1], sx - tower[0]) - a0))) / 0.3) ** 2))
+            sx = lerp(880, -800, t / LOOP)
+            sz = np.interp(sx, [-200, 156], [-170, -281])     # just off the front of each wing
+            dist = np.hypot(P[:, 0] - sx, P[:, 2] - sz)
+            lit_by_beam = 1 + 1.4 * np.exp(-((np.angle(np.exp(1j * (np.arctan2(sz - 5 - tower[1], sx - tower[0]) - a0))) / 0.3) ** 2))
             buf += light(SHIP, 0.2 * lit_by_beam * np.exp(-(dist / 26) ** 2))
             out[f][G.path] = buf
         return out

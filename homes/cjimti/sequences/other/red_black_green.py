@@ -30,7 +30,7 @@ def render(G, seed=8):
         h = np.maximum(np.diff(pdp) / 4.0, 1.0)          # spacing in units of the tightest run (corners clamped)
         hm = np.concatenate([[h[0]], h])                 # left spacing per node
         hp = np.concatenate([h, [h[-1]]])                # right spacing per node
-        depth = smoothstep(-200, -560, z)                # 0 at the wing fronts, 1 on the porch front
+        depth = np.where(G.seg_of[G.path] == 'Right', 0.0, smoothstep(-200, -550, z))   # 0 at the wing fronts, 1 on the porch front
         F0 = lerp(0.036, 0.040, depth)                   # porch: richer feed, steadier cells
         K = 0.0605
         F = F0.copy()

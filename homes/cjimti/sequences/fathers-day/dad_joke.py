@@ -201,7 +201,7 @@ def render(G, seed=22):
         for tc in crickets:
             if tc <= t < tc + 0.3:
                 u = (t - tc) / 0.3
-                c1 = np.exp(-((x - 180) / 4) ** 2) + np.exp(-((x - 300) / 4) ** 2)
+                c1 = np.exp(-((x - 145) / 4) ** 2) + np.exp(-((x - 241) / 4) ** 2)
                 buf += light(CRICKET, 0.3 * np.sin(np.pi * u) * ((u * 12) % 1 < 0.5) * c1)
 
         # the big laugh spreads from Dad through the whole house: every HA sends a ripple outward

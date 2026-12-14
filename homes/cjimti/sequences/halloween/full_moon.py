@@ -124,7 +124,8 @@ def plan(G):
     # the wolf: stalk steps, a coil back before each pounce, the leap
     wolf = [(TEYES, xm, 0.3)]
     x = xm
-    lands = [c1 + 230.0, c2 + 195.0, c2 + 405.0]
+    pr, rt = c2 - c1, L - c2                # the lengths of Porch Right and Right
+    lands = [c1 + 0.62 * pr, c2 + 0.41 * rt, c2 + 0.85 * rt]
     steps = [7.0, 13.0, 6.0]
     for i in range(3):
         for k in STALK[i]:
@@ -138,9 +139,9 @@ def plan(G):
     hs = (x - (xl + 8)) / len(HOME)
     for j, k in enumerate(HOME):
         home.append((beat(k), x - hs * (j + 1), 0.42))
-    moon = [(MOON_IN, -70.0), (TFULL, mc), (beat(64), mc), (beat(68), c1 + 150), (POUNCE[0] - 0.1, c1 + 200),
-            (POUNCE[0] + 0.35, c2 + 90), (POUNCE[1] - 0.1, c2 + 150), (POUNCE[1] + 0.35, c2 + 350),
-            (POUNCE[2] - 0.1, c2 + 380), (TSET[0], c2 + 400), (TSET[1], L + 90)]
+    moon = [(MOON_IN, -70.0), (TFULL, mc), (beat(64), mc), (beat(68), c1 + 0.41 * pr), (POUNCE[0] - 0.1, c1 + 0.54 * pr),
+            (POUNCE[0] + 0.35, c2 + 0.19 * rt), (POUNCE[1] - 0.1, c2 + 0.31 * rt), (POUNCE[1] + 0.35, c2 + 0.73 * rt),
+            (POUNCE[2] - 0.1, c2 + 0.79 * rt), (TSET[0], c2 + 0.84 * rt), (TSET[1], L + 90)]
     return dict(L=L, mc=mc, xm=xm, xl=xl, c1=c1, c2=c2, walk=walk, wolf=wolf, home=home, moon=moon, lands=lands)
 
 

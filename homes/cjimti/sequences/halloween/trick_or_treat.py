@@ -30,6 +30,7 @@ WHITE = hexc('#ffffff')
 GOLD = hexc('#ffc040')
 
 D = 86.0
+FAR = 1940.0                    # where the long throw lands: on Right, just round the corner of the porch
 BIG = 1.5
 L0, R0 = -40.0, 2552.0          # off-path start points beyond the two free ends
 
@@ -121,8 +122,8 @@ def render(G, seed=5):
     ghost.face = [(0, 1), (12.95, 1), (13.0, -1), (13.85, -1), (13.9, 1), (15.85, 1), (15.9, -1)]
 
     witch = Kid(WITCH, [(12.5, 18.8, R0, RS, 'stride', 0.42),
-                        (21.9, 24.0, RS, 2080, 'dash', 0.25),           # chases the long throw
-                        (24.9, 26.6, 2080, R0, 'stride', 0.3)])
+                        (21.9, 24.0, RS, FAR, 'dash', 0.25),           # chases the long throw
+                        (24.9, 26.6, FAR, R0, 'stride', 0.3)])
 
     pump = Kid(PUMPKIN, [(19.0, 27.6, L0, LS, 'hop', 0.55),
                          (29.55, 30.7, LS, LS - 150, 'smooth', 1),       # blown back by the sneeze
@@ -162,7 +163,7 @@ def render(G, seed=5):
 
     toss(14.25, 4, 0.32, LS - 8)                     # ghost
     toss(20.1, 2, 0.4, RS)                           # witch: two good ones...
-    candy.append((21.0, 1.1, DOOR, 2080, CANDY[3], 3.6))   # ...and one thrown way too far
+    candy.append((21.0, 1.1, DOOR, FAR, CANDY[3], 3.6))   # ...and one thrown way too far
     toss(33.1, 3, 0.35, LS)                          # pumpkin
     toss(42.0, 4, 0.28, RS)                          # robot
     toss(49.0, 3, 0.35, LS - 12)                     # dragon
@@ -274,7 +275,7 @@ def render(G, seed=5):
                 buf = comp(buf, a, col * (0.55 + 0.45 * hgt))
         buf += light(WHITE, 0.55 * catches(t))
         if 22.1 <= t < 24.1:                             # the long throw lies there, twinkling, until fetched
-            buf = comp(buf, soft(sp - 2080, 4.5, 2.5), CANDY[3] * (0.6 + 0.4 * np.sin(2 * np.pi * t * 2.5)))
+            buf = comp(buf, soft(sp - FAR, 4.5, 2.5), CANDY[3] * (0.6 + 0.4 * np.sin(2 * np.pi * t * 2.5)))
 
         # kids
         def put(buf, kid, scale=1.0, gain=1.0, extra=()):
@@ -393,8 +394,8 @@ def score(M, G):
     ghost = Kid(GHOST, [(1.5, 9.2, L0, LS, 'float', 1.3), (11.3, 11.8, LS, LS + 10, 'smooth', 1),
                         (12.9, 13.7, LS + 10, LS - 40, 'smooth', 1), (13.85, 14.2, LS - 40, LS - 8, 'smooth', 1),
                         (15.9, 21.5, LS - 8, L0, 'float', 1.1)])
-    witch = Kid(WITCH, [(12.5, 18.8, R0, RS, 'stride', 0.42), (21.9, 24.0, RS, 2080, 'dash', 0.25),
-                        (24.9, 26.6, 2080, R0, 'stride', 0.3)])
+    witch = Kid(WITCH, [(12.5, 18.8, R0, RS, 'stride', 0.42), (21.9, 24.0, RS, FAR, 'dash', 0.25),
+                        (24.9, 26.6, FAR, R0, 'stride', 0.3)])
     pump = Kid(PUMPKIN, [(19.0, 27.6, L0, LS, 'hop', 0.55), (29.55, 30.7, LS, LS - 150, 'smooth', 1),
                          (31.2, 32.9, LS - 150, LS, 'hop', 0.42), (34.6, 41.8, LS, L0, 'hop', 0.5)])
     robot = Kid(ROBOT, [(29.5, 36.8, R0, RS, 'step', 0.38), (43.4, 49.4, RS, R0, 'step', 0.3)])
@@ -410,7 +411,7 @@ def score(M, G):
 
     toss(14.25, 4, 0.32, LS - 8)
     toss(20.1, 2, 0.4, RS)
-    LONG = (21.0, 1.1, 2080.0)
+    LONG = (21.0, 1.1, FAR)
     candy.append(LONG)
     toss(33.1, 3, 0.35, LS)
     toss(42.0, 4, 0.28, RS)
@@ -634,9 +635,9 @@ def score(M, G):
     for k, (t, s, T) in enumerate(falls(witch, [1])):         # dash: a scurrying run up D minor
         M.add('winds', oboe.play(n('D5') + [0, 2, 3, 5, 7, 8, 11, 12, 14][k], 96), t, 0.9, pan_at(s))
         M.add('perc', snare.play(60), t, 0.4, pan_at(s))
-    M.add('bells', glock.play(n('D7'), 100), 24.0, 0.8, pan_at(2080))   # got it
+    M.add('bells', glock.play(n('D7'), 100), 24.0, 0.8, pan_at(FAR))   # got it
     for i, m in enumerate(('C#6', 'D6', 'C#6', 'D6', 'C#6', 'D6')):    # and a proper cackle
-        M.add('winds', oboe.play(n(m), 100 - 6 * i), 24.15 + 0.07 * i, 0.8, pan_at(2080))
+        M.add('winds', oboe.play(n(m), 100 - 6 * i), 24.15 + 0.07 * i, 0.8, pan_at(FAR))
     for k, (t, s, T) in enumerate(falls(witch, [2])):
         c = chord(t)
         M.add('winds', oboe.play(tone(c, [0, 2, 1, 2][k % 4], n('A4')), 92 - 8 * k), t, 0.8, pan_at(s))

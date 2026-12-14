@@ -124,7 +124,7 @@ def render(G, seed=13):
         return np.exp(-((xc - x0) / w) ** 2)
 
     # Ingredients: (throw time, from end, landing distance, colour index, flight seconds)
-    throws = [(1.6, L, centre + 140, 1, 1.4), (8.0, 0.0, 1110.0, 2, 1.7), (15.0, L, centre - 30, 3, 1.5)]
+    throws = [(1.6, L, centre + 140, 1, 1.4), (8.0, 0.0, rimA + 210, 2, 1.7), (15.0, L, centre - 30, 3, 1.5)]
     landed = [False] * len(throws)
     react = -1                                           # the newest ingredient takes over the pot
 
@@ -538,7 +538,7 @@ def score(M, G):
         M.bus(name, gain=gain, reverb=rev)
 
     # ---- the bar grid: ingredients on bars 0, 4, 8; accelerando with the heat to the glurps; 16 bars of boil ----
-    throws = [(1.6, L, centre + 140, 1, 1.4), (8.0, 0.0, 1110.0, 2, 1.7), (15.0, L, centre - 30, 3, 1.5)]  # render()
+    throws = [(1.6, L, centre + 140, 1, 1.4), (8.0, 0.0, rimA + 210, 2, 1.7), (15.0, L, centre - 30, 3, 1.5)]  # render()
     lands = [frame_at(t0 + fl) for t0, _, _, _, fl in throws]
     glurps = []
     for _, f, v in [p for p in spawns if p[0] == 'glurp']:

@@ -59,7 +59,7 @@ def render(G, seed=36):
             moon = np.array([np.sin(a) * 4000, 700.0, np.cos(a) * 2500 - 900])
             # watch-lamp: circles the house at roof height, twice per loop
             b = 2 * np.pi * t / (LOOP / 2)
-            lamp = np.array([16 + 820 * np.cos(b), 230.0, -390 + 620 * np.sin(b)])
+            lamp = np.array([41 + 945 * np.cos(b), 230.0, -390 + 620 * np.sin(b)])
             I = np.zeros((N, 3))
             for src, col, k, shin in ((moon, MOON, 0.36, 30), (lamp, LAMP, 0.36, 20)):
                 Ld = norm(src - P)

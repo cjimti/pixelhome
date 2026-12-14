@@ -33,9 +33,9 @@ def render(G, seed=25):
     c_pr = pd[G.path[G.last('Porch Right')]]             # the corner where Porch Right meets the Right wing
     shimmer = Flicker(rng, G.N, 0.05, 0.3)
 
-    trav = [(2, L + 40), (12, 2290), (14.8, 2290), (15.6, 2275), (22.5, c_pr + 30), (23.6, c_pr + 30),
-            (26.0, 1995), (31.5, 1990), (44, pfc + 25), (D, pfc + 25)]
-    meet = 1990.0
+    trav = [(2, L + 40), (12, 2223), (14.8, 2223), (15.6, 2208), (22.5, c_pr + 30), (23.6, c_pr + 30),
+            (26.0, c_pr - 35), (31.5, c_pr - 40), (44, pfc + 25), (D, pfc + 25)]
+    meet = c_pr - 40
 
     def walker(pos, w, bob_hz, t, prev):
         v = abs(pos - prev) / DT

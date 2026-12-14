@@ -29,12 +29,14 @@ def render(G, seed=10):
         out = np.zeros((nframes(D), n, 3), np.float32)
         X, Z = G.pos[G.path, 0], G.pos[G.path, 2]
         # shelter: inside the porch notch (between the wings, behind their fronts)
-        inside = smoothstep(-200, -170, -np.abs(X + 22) + 152) * smoothstep(-190, -260, Z)
-        depth_in = smoothstep(-200, -560, Z) * inside           # 0 at the notch mouth, 1 at the porch
+        seg = G.seg_of[G.path]
+        mouth = np.where(seg == 'Porch Right', -303.0, -190.0)  # Right's front stands farther back than Left's
+        inside = np.isin(seg, ['Porch Left', 'Porch Front', 'Porch Right']) * smoothstep(mouth, mouth - 70, Z)
+        depth_in = smoothstep(mouth - 10, -550, Z) * inside     # 0 at the notch mouth, 1 at the porch
         # long trains from the street; m cycles per loop keeps every train exactly periodic
         trains = [(11, 0.0, 520, 1.0), (13, 0.30, 430, 0.6), (16, -0.35, 380, 0.45), (7, 0.12, 700, 0.5)]
         glint_fl = Flicker(rng, n, 0.15, 0.6)
-        moon_x = 330.0
+        moon_x = 389.0
 
         for f in range(len(out)):
             t = f * DT

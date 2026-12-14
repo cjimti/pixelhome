@@ -39,6 +39,7 @@ def render(G, seed=1):
     out = np.zeros((nframes(D), G.N, 3))
     pdp = G.pd[G.path]
     zp = G.pos[G.path, 2]
+    fronts = np.isin(G.seg_of[G.path], ['Left', 'Right'])
     L = G.length
     segs = G.path_segments()
     corners = [pdp[max(p.max(), q.min())] for (_, p), (_, q) in zip(segs[:-1], segs[1:])]
@@ -116,9 +117,9 @@ def render(G, seed=1):
             arrived = smoothstep(-30, 30, behind)
             # depth paints the flag onto the house: red wing fronts, a white horizon on the runs that
             # go back, the blue field on the porch front, with the horizon line breathing
-            horizon = -360 + 40 * np.sin(0.6 * te) + 0.08 * (pdp - centre) * np.sin(0.4 * te)
+            horizon = -400 + 40 * np.sin(0.6 * te) + 0.08 * (pdp - centre) * np.sin(0.4 * te)
             zz = zp - horizon
-            flag = np.where((zz > 30)[:, None], RED, np.where((zz < -30)[:, None], BLUE, WHITE))
+            flag = np.where((fronts | (zz > 30))[:, None], RED, np.where((zz < -30)[:, None], BLUE, WHITE))
             glow = arrived * keys(t, [(ECHO, 0), (ECHO + 2, 0.75), (D - 10, 0.75), (D - 5, 0)])
             glow = glow * (0.75 + 0.25 * np.clip(sparkle(t), 0, 1))
             buf = buf * (1 - 0.6 * glow[:, None]) + light(flag, 0.8 * glow)

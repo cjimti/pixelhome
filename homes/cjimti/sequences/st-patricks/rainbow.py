@@ -57,7 +57,7 @@ def render(G, seed=23):
     splash = np.zeros(n)
 
     # rainbow geometry: angle of each pixel from the antisolar point, seen from the street
-    eye = np.array([16.0, 0.0, 1000.0])
+    eye = np.array([41.0, 0.0, 1000.0])
     s0, s1 = G.first('Side'), G.last('Side')
     left_foot = G.pos[G.path[s0 + round(60 / 80 * (s1 - s0))]]      # on Side, near the front-left corner
     pot_i = G.last('Porch Right')
@@ -128,7 +128,7 @@ def render(G, seed=23):
 
         # the rainbow, drawn in from its left foot toward the pot
         rb = keys(t, [(31, 0), (35, 0.7), (48, 0.78), (54, 0)])
-        rx = keys(t, [(31, -700), (T_POT, right_foot[0] + 20)])
+        rx = keys(t, [(31, -780), (T_POT, right_foot[0] + 20)])
         rev = smoothstep(rx + 60, rx - 20, reveal_x)
         fr += light(rcol, rb * bow * rev)
         fr += light(SUN, rb * inside * rev)

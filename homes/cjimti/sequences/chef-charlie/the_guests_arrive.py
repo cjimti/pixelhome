@@ -211,7 +211,7 @@ def render(G, seed=1):
             if len(wait_downs) > 2:                                  # headlights pass along Right, and are gone
                 a = t - wait_downs[2]
                 if 0 <= a < 2.4:
-                    q = L + 40 - 520 * a / 2.4
+                    q = L + 40 - 660 * a / 2.4
                     vis = float(smoothstep(0, 0.3, a) * smoothstep(2.4, 1.6, a))
                     fr += light(WHITE, 0.9 * vis * np.exp(-((d - q) / 14) ** 2))
                     fr += light(WARM, 0.5 * vis * np.exp(-((d - q + 30) / 40) ** 2))
@@ -373,7 +373,7 @@ def score(M_, G):
     for i, tb in enumerate(C.beat_times('wait')):
         B.hit('wood', tb, 70 + 12 * (i % 2), pitch=0 if i % 2 else 5, gain=0.35, pan=S.pan(P['table']))
     tw = C.downbeats('wait')[2]
-    B.engine(tw, tw + 2.4, pan=lambda tt: S.pan(P['enter'] - 520 * (tt - tw) / 2.4), gain=0.5, rev=0.5)
+    B.engine(tw, tw + 2.4, pan=lambda tt: S.pan(P['enter'] - 660 * (tt - tw) / 2.4), gain=0.5, rev=0.5)
     B.slide(tw + 1.7, 0.6, up=False, pan=S.pan(P['boy']), gain=0.45, lo=500, hi=900)
     # the car: engine, a squeak of brakes, two honks, the door, the kids piling out, and away
     B.engine(M['car'], M['tomboy'] + 2.4, pan=lambda tt: S.pan(car_p(S, tt)), gain=0.9,

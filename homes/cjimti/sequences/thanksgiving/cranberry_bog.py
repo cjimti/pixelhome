@@ -41,8 +41,8 @@ BAR = 1.2                                  # 6/8, a dotted quarter at 100
 BEAT = BAR / 2
 E8 = BAR / 6
 L_TOTAL = 2512.0
-SLUICE = 1486.0
-LCORNER = 492.0                            # Side|Left: the front-left corner of the house
+SLUICE = 1468.0
+LCORNER = 396.0                            # Side|Left: the front-left corner of the house
 
 
 def bt(b):
@@ -74,10 +74,10 @@ def beater(k, t):
     """The two beaters' positions: out in heaves (left on the beat, right on the half bar), a spin at the ends,
     back two heaves a bar, nose to nose at the porch, then the slam."""
     if k == 0:
-        a, b, c, d = 1420.0, 260.0, 1420.0, SLUICE - 6
+        a, b, c, d = 1402.0, 209.0, 1402.0, SLUICE - 6
         ph = 0.0
     else:
-        a, b, c, d = 1552.0, 2470.0, 1552.0, SLUICE + 6
+        a, b, c, d = 1534.0, 2458.0, 1534.0, SLUICE + 6
         ph = BEAT
     if t < T_BEAT_TURN:
         return stepped(t, T_BEAT0, BAR, 8, a, b, ph)
@@ -92,7 +92,7 @@ def beater(k, t):
 
 def booms(t):
     """The booms: a heave every bar and a slip back on the off-beat; the bulge, the hold, the snap."""
-    L0, L1, R0, R1 = LCORNER, 1180.0, L_TOTAL + 30, 1790.0
+    L0, L1, R0, R1 = LCORNER, 1165.0, L_TOTAL + 30, 1732.0
     if t < T_BOOM:
         return -30.0, R0
     if t < T_BOOM + 0.4:                   # the left boom surfaces at the corner and the Side drains behind it
@@ -109,7 +109,7 @@ def booms(t):
         tr = 4 * np.sin(2 * np.pi * 11 * t) * (t >= T_STILL)
         return L1 - b + tr, R1 + b - tr
     s = smoothstep(T_SNAP, T_SNAP + 0.25, t)
-    return float(lerp(L1 - 98, 1290.0, s)), float(lerp(R1 + 98, 1682.0, s))
+    return float(lerp(L1 - 98, 1271.0, s)), float(lerp(R1 + 98, 1661.0, s))
 
 
 def berries(seed=SEED):
@@ -155,7 +155,7 @@ def render(G, seed=SEED):
     shard_v = rng.uniform(500, 1700, 60) * np.repeat([-1, 1], 30)
     shard_l = rng.uniform(0.6, 1.4, 60)
     emit = list(np.arange(T_SLUICE + BAR, bt(14), BAR)) + list(np.arange(bt(14), T_BEAT0 + 2, BEAT))
-    pf = (pdp > 1313) & (pdp < 1658)
+    pf = G.seg_of[G.path] == 'Porch Front'
 
     def g(c, w):
         return np.exp(-((pdp - c) / w) ** 2)
@@ -282,7 +282,7 @@ def render(G, seed=SEED):
             for i in np.nonzero((t - glint_t >= 0) & (t - glint_t < 0.2))[0]:
                 ug = t - glint_t[i]
                 gp = L + glint_s[i] / squeeze if t >= T_BOOM else glint_s[i]
-                buf += light(WHITE, 0.75 * np.exp(-ug / 0.06) * g(gp, 3) * fade * fill[min(int(gp / 5.02), n - 1)])
+                buf += light(WHITE, 0.75 * np.exp(-ug / 0.06) * g(gp, 3) * fade * fill[min(int(np.searchsorted(pdp, gp)), n - 1)])
 
             # ---- the booms and the water they leave ----
             if t >= T_BOOM - 0.3:
@@ -515,8 +515,8 @@ def score(M, G):
     t0 = T_BEAT0 + 8 * BAR
     line(t0, ['A4 - - D5 - -', 'A4 - - D5 - -'], tpt, 'lead', 100)        # the spin at the ends: a fanfare
     accomp(t0, ['Dm', 'Dm'], vel=100, double=True)
-    M.add('perc', ratchet.play(90, dur=2 * BAR), t0, 0.5, pan_at(260))
-    M.add('perc', ratchet.play(90, dur=2 * BAR), t0, 0.5, pan_at(2470))
+    M.add('perc', ratchet.play(90, dur=2 * BAR), t0, 0.5, pan_at(209))
+    M.add('perc', ratchet.play(90, dur=2 * BAR), t0, 0.5, pan_at(2458))
     t0 = T_BEAT_BACK
     line(t0, CALL_A + CALL_B + ['A4 - A4 D5 - E5', 'F5 - G5 A5 - -'], fid, 'lead', 108)
     accomp(t0, VERSE_CH[:6], vel=104, double=True)

@@ -36,15 +36,15 @@ BRONZE = hexc('#c04a08')
 CRANBERRY = hexc('#d0001c')
 AMBER = hexc('#ff8a18')
 
-# the course, in course distance c: c = 0 at the start line (path distance 2060, porch end of Right), running toward
-# lower path distance along the whole roofline and out the back of Side at c = 2060; round the block for BEHIND; back in
+# the course, in course distance c: c = 0 at the start line (path distance 1924, porch end of Right), running toward
+# lower path distance along the whole roofline and out the back of Side at c = 1924; round the block for BEHIND; back in
 # at the free end of Right (path distance 2512) and on to the finish at the middle of the Porch Front
-START, FREE, FINISH = 2060.0, 2512.0, 1486.0
+START, FREE, FINISH = 1924.0, 2512.0, 1468.0
 BEHIND = 700.0
 C_OUT = START                                   # out the back of Side
 C_IN = START + BEHIND                           # back in at the free end of Right
 C_FIN = C_IN + (FREE - FINISH)                  # the tape
-STATION = (580.0, 800.0)                        # the water station, on Left
+STATION = (530.0, 750.0)                        # the water station, on Left
 T_GO = 11.5
 COUNT = (8.5, 9.5, 10.5)
 TAPE_UP = 40.0
@@ -58,10 +58,10 @@ FIELD = [('#a0ff00', None, 'lime'), ('#00e0ff', 57.5, 'run'), ('#ff1080', 58.5, 
 R = len(FIELD)
 GRID = START + 18 + 24 * np.arange(R)           # where each lines up, in path distance
 # the two who matter, as (time, course distance), smoothed into a run
-LIME = [(T_GO, -18), (T_GO + 1.2, 30), (35.0, 2040), (43.6, C_IN), (53.0, 3600), (53.8, 3655), (54.6, 3712),
+LIME = [(T_GO, -18), (T_GO + 1.2, 30), (35.0, C_OUT - 20), (43.6, C_IN), (53.0, C_FIN - 186), (53.8, C_FIN - 131), (54.6, C_FIN - 74),
         (56.0, C_FIN), (57.5, C_FIN + 30)]
-TURKEY = [(T_GO, -114), (T_GO + 1.5, -60), (T_DOUSE[0], 1360), (T_DOUSE[1], 1368), (42.0, 2052), (47.6, C_IN),
-          (53.0, 3612), (53.8, 3662), (54.6, 3702), (55.5, C_FIN), (57.0, C_FIN + 20)]
+TURKEY = [(T_GO, -114), (T_GO + 1.5, -60), (T_DOUSE[0], START - 650), (T_DOUSE[1], START - 642), (42.0, C_OUT - 8), (47.6, C_IN),
+          (53.0, C_FIN - 174), (53.8, C_FIN - 124), (54.6, C_FIN - 84), (55.5, C_FIN), (57.0, C_FIN + 20)]
 T_WIN = 55.5
 MARCH = 0.5                                     # the march's beat, from the GO
 HUSH = (T_WIN - 0.4, T_WIN)                     # a held breath before the tape: the house and the band go quiet
@@ -143,8 +143,8 @@ def render(G, seed=SEED):
     kinds = [f[2] for f in FIELD]
     cad = rng.uniform(2.6, 3.2, R)
     cups = np.arange(STATION[0] + 10, STATION[1], 20)
-    seg_lo = np.array([0, 492, 894, 1311, 1660, 2033])
-    seg_hi = np.array([491, 893, 1310, 1659, 2032, 2513])
+    seg_lo = np.array([0, 396, 890, 1291, 1646, 1891])
+    seg_hi = np.array([395, 889, 1290, 1645, 1890, 2513])
     conf_p = rng.uniform(0, G.length, 220)
     conf_c = cols[rng.integers(0, R, 220)]
     conf_ph = rng.uniform(0, 2 * np.pi, 220)
@@ -204,7 +204,7 @@ def render(G, seed=SEED):
             if 0 <= u < 0.8:
                 g = np.exp(-u / 0.25)
                 buf += light(RED, 0.9 * g * np.exp(-((pdp - START) / 30) ** 2))
-                reach = (2033, 1660, 1311)[COUNT.index(tc)]
+                reach = (1891, 1646, 1291)[COUNT.index(tc)]
                 buf += light(RED, 0.55 * g * ((pdp > reach) & (pdp < FREE + 1)))
         u = t - T_GO
         if 0 <= u < 2.0:                            # GO: green floods down the course, the length of the house
@@ -239,7 +239,7 @@ def render(G, seed=SEED):
         buf += light(lerp(GOLD, WHITE, 0.5), tape * (0.85 + 0.15 * np.sin(9 * t)) * np.exp(-((pdp - FINISH) / 4) ** 2))
         chk = keys(t, [(48, 0), (50, 0.3), (HUSH[0] - 0.1, 0.4), (HUSH[0], 0)])
         if chk > 0:
-            blocks = ((np.floor((pdp - 1311) / 24) + np.floor(t * 2)) % 2) * ((pdp > 1311) & (pdp < 1660))
+            blocks = ((np.floor((pdp - 1291) / 24) + np.floor(t * 2)) % 2) * ((pdp > 1291) & (pdp < 1646))
             buf += light(WHITE, chk * blocks)
 
         # the leader floods its run; in the sprint, both of them do
@@ -313,7 +313,7 @@ def render(G, seed=SEED):
         for j, tc in enumerate(claps):
             u = t - tc
             if 0 <= u < 0.3:
-                wing = (pdp < 893) if j % 2 == 0 else (pdp > 2033)
+                wing = (pdp < 890) if j % 2 == 0 else (pdp > 1891)
                 buf += light(lerp(GOLD, WHITE, 0.4), 0.45 * np.exp(-u / 0.08) * wing)
         # the finale: every runner's colour parades round the house to the band, and a flash on the last chord
         if t > last_t + 0.8:
@@ -603,10 +603,10 @@ def score(M, G):
     M.add('drums', slap.play(110), dous + 1.8, 0.8, pt)
     for i in range(R):                       # every runner through the station: a splash and a plink
         p = np.nan_to_num(pos[:, i], nan=-1)
-        hit = np.nonzero((p > 0) & (p < 700) & (tf > T_GO))[0]
+        hit = np.nonzero((p > 0) & (p < 650) & (tf > T_GO))[0]
         if len(hit) and i != turk:
             t = tf[hit[0]]
-            pp = pan_at(700)
+            pp = pan_at(650)
             M.add('strings', pizz.play(n('G5') + [0, 2, 4, 7, 9][i % 5], 90), t, 0.9, pp)
             M.add('fx', noise_band(int(0.25 * SR), 1500, 7000, 20 + i) * np.exp(-np.arange(int(0.25 * SR)) /
                                                                                   (0.04 * SR)), t, 0.35, pp)
@@ -641,7 +641,7 @@ def score(M, G):
     M.add('horns', bone.play(n('A2'), 110, dur=0.8), t_back + 0.2, 0.9, pan_at(FREE))
     M.add('crowd', whoosh(1.8, 300, 1800, 1.0, seed=8), t_back, 0.9, pan_at(FREE - 100))
     r = troll.play(90, dur=HUSH[0] - 51)
-    M.add('drums', r * np.linspace(0.15, 1, r.shape[1]) ** 2, 51.0, 0.6, pan_at(1600))
+    M.add('drums', r * np.linspace(0.15, 1, r.shape[1]) ** 2, 51.0, 0.6, pan_at(1586))
     r = sroll.play(90, dur=HUSH[0] - 52)
     M.add('drums', r * np.linspace(0.1, 1, r.shape[1]) ** 2, 52.0, 0.4)
     for t in (53.0, 53.8, 54.6):             # the lead changes hands

@@ -32,15 +32,16 @@ canopy_map = colormap([(0.0, (1.0, 0.3, 0.02)), (0.2, (0.85, 0.04, 0.06)), (0.4,
 D = 90.0
 BEAT = 0.4
 BAR = 3 * BEAT                          # a quick waltz, one bar every 1.2 s
-CORNERS = np.array([491.0, 894.0, 1311.0, 1660.0, 2033.0])
+CORNERS = np.array([396.0, 890.0, 1291.0, 1646.0, 1891.0])
 END = 2512.0
-PORCH_MID = (894.0 + 2033.0) / 2
+PORCH_MID = (CORNERS[1] + CORNERS[4]) / 2
+WHIRL = 410.0                           # how far each way the whirlwind swings along the porch
 T_GUST1 = 19 * BAR                      # 22.8: a gust from the Left corner to the free end
 GUST1_V = 1000.0
 T_WHIRL, T_BURST = 38 * BAR, 45.5 * BAR  # 45.6 the whirlwind spins up in the porch; 54.6 it collapses
 T_POUR = 46 * BAR                       # 55.2: the trees let go
 T_STILL, T_GUST = 57 * BAR, 58 * BAR    # 68.4: the wind drops dead; 69.6: the big gust
-GUST_V = 800.0
+GUST_V = 840.0                          # it reaches the free end 2.5 s after the Left corner
 T_LAST, T_LAND = 67 * BAR, 70 * BAR     # 80.4: the last leaf lets go; 84.0: it lands
 SLOT = 6.0
 
@@ -60,8 +61,8 @@ def leaves(seed=23):
     def add(t, k):
         for _ in range(k):
             p = rng.uniform(40, END - 40)
-            if p < 491 and rng.uniform() < 0.6:          # the front of the house sees most of them
-                p = rng.uniform(491, END - 40)
+            if p < CORNERS[0] and rng.uniform() < 0.6:          # the front of the house sees most of them
+                p = rng.uniform(CORNERS[0], END - 40)
             out.append((float(t), float(p), int(rng.integers(0, len(LEAF))), float(rng.uniform(1.4, 2.4)),
                         float(rng.uniform(-90, 90)), float(rng.uniform(0.7, 1.4))))
 
@@ -75,7 +76,7 @@ def leaves(seed=23):
             add(t, 1 + (k == 0 and b >= 22) + (b >= 30 and k == 2))
     for b in range(38, 46):                 # the whirlwind: a few on the porch, drawn in
         t = b * BAR
-        out.append((float(t), float(rng.uniform(1000, 1950)), int(rng.integers(0, len(LEAF))), 1.8, 0.0, 1.0))
+        out.append((float(t), float(rng.uniform(992, 1837)), int(rng.integers(0, len(LEAF))), 1.8, 0.0, 1.0))
     for b in range(46, 57):                 # the downpour
         for k in range(3):
             add(b * BAR + k * BEAT, 3 if k == 0 else 2)
@@ -120,7 +121,7 @@ def simulate(G, seed=23):
         new = np.where((state == 0) & (land_t <= t))[0]
         for k in new:
             events.append(('land', t, lp[k]))
-            if T_WHIRL <= t < T_BURST and 960 < lp[k] < 1970:
+            if T_WHIRL <= t < T_BURST and 954 < lp[k] < 1850:
                 state[k] = 3
             else:
                 to_pile(k, nearest_corner(lp[k]))
@@ -132,9 +133,9 @@ def simulate(G, seed=23):
         for k in np.where(settle)[0]:
             events.append(('pile', t, lp[k]))
         # gust 1: its front lifts half of every pile and every skittering leaf on to the next corner downstream
-        front1 = 491 + GUST1_V * (t - T_GUST1)
+        front1 = CORNERS[0] + GUST1_V * (t - T_GUST1)
         if T_GUST1 <= t < T_GUST1 + 2.2:
-            lift = ((state == 1) | ((state == 2) & (np.arange(L) % 2 == 0))) & (lp <= front1) & (lp >= 491 - 5)
+            lift = ((state == 1) | ((state == 2) & (np.arange(L) % 2 == 0))) & (lp <= front1) & (lp >= CORNERS[0] - 5)
             for k in np.where(lift)[0]:
                 down = CORNERS[CORNERS > lp[k] + 20]
                 ride_to[k] = down[0] + rng.uniform(-30, 30) if len(down) else END + 40
@@ -149,14 +150,14 @@ def simulate(G, seed=23):
         # the whirlwind: porch piles lift and whirl round the porch's U, then fly out to the front corners
         if T_WHIRL <= t < T_BURST:
             omega += (2.0 + 5.0 * smoothstep(T_WHIRL, T_BURST, t)) * DT
-            lift = (state == 2) & ((np.abs(lp - 1311) < 120) | (np.abs(lp - 1660) < 120)) & \
+            lift = (state == 2) & ((np.abs(lp - CORNERS[2]) < 120) | (np.abs(lp - CORNERS[3]) < 120)) & \
                 (t > T_WHIRL + 0.6 * (np.arange(L) % 5))
             state[lift] = 3
             if lift.any():
                 slots[2:4] = 0
         wh = state == 3
         if wh.any():
-            A = 470 * smoothstep(T_WHIRL, T_WHIRL + 2.5, t)
+            A = WHIRL * smoothstep(T_WHIRL, T_WHIRL + 2.5, t)
             goal = PORCH_MID + A * np.sin(omega + phase)
             lp[wh] += (goal[wh] - lp[wh]) * min(1, 6 * DT)
         if t >= T_BURST and not burst:
@@ -165,7 +166,7 @@ def simulate(G, seed=23):
                 to_pile(k, 1 if lp[k] < PORCH_MID else 4)
                 events.append(('fling', t, lp[k]))
         # the big gust: every leaf on the roof joins the bundle rolling ahead of its front, out the free end
-        front = 491 + GUST_V * (t - T_GUST)
+        front = CORNERS[0] + GUST_V * (t - T_GUST)
         if t >= T_GUST:
             grab = ((state == 1) | (state == 2)) & (lp <= front)
             for k in np.where(grab)[0]:
@@ -194,7 +195,7 @@ def render(G, seed=23):
     LV, frames, events = simulate(G, seed)
     lcol = np.array(LEAF)
     windpos = np.cumsum([wind_at(f * DT) * DT for f in range(F)])
-    PORCH = (pdp > 894) & (pdp < 2033)
+    PORCH = (pdp > CORNERS[1]) & (pdp < CORNERS[4])
 
     for f in range(F):
         t = f * DT
@@ -240,16 +241,16 @@ def render(G, seed=23):
 
         # gust 1: a white streak running the length of the house
         if T_GUST1 <= t < T_GUST1 + 2.6:
-            fr = 491 + GUST1_V * (t - T_GUST1)
-            streak = np.exp(-np.clip(fr - pdp, 0, None) / 160) * (pdp <= fr) * (pdp >= 300)
+            fr = CORNERS[0] + GUST1_V * (t - T_GUST1)
+            streak = np.exp(-np.clip(fr - pdp, 0, None) / 160) * (pdp <= fr) * (pdp >= 241)
             buf += light(WIND, 0.55 * streak * (1 - smoothstep(T_GUST1 + 2.0, T_GUST1 + 2.6, t)))
 
         # the whirlwind: bands swirling round the porch, faster as it spins up, a flash as it bursts
         if T_WHIRL <= t < T_BURST + 1.5:
             spin = smoothstep(T_WHIRL, T_WHIRL + 2, t) * (1 - smoothstep(T_BURST, T_BURST + 0.8, t))
             sp = (t - T_WHIRL) * (1.5 + 2.5 * smoothstep(T_WHIRL, T_BURST, t))
-            band = (0.5 + 0.5 * np.cos(2 * np.pi * ((pdp - 894) / 190 - sp))) ** 3
-            buf += canopy_map(((pdp - 894) / 600 + 0.3 * t) % 1.0) * \
+            band = (0.5 + 0.5 * np.cos(2 * np.pi * ((pdp - CORNERS[1]) / 190 - sp))) ** 3
+            buf += canopy_map(((pdp - CORNERS[1]) / 600 + 0.3 * t) % 1.0) * \
                 (np.clip(spin * (0.25 + 0.4 * band + 0.2 * beat), 0, None) ** 2.2 * PORCH)[:, None]
             u = t - T_BURST
             if u >= 0:
@@ -259,15 +260,15 @@ def render(G, seed=23):
 
         # the big gust: streaks racing after the front, a burst out of the free end
         if t >= T_GUST:
-            fr = 491 + GUST_V * (t - T_GUST)
+            fr = CORNERS[0] + GUST_V * (t - T_GUST)
             fade = 1 - smoothstep(T_GUST + 4, T_GUST + 6.5, t)
             streaks = (0.5 + 0.5 * np.cos(2 * np.pi * (pdp / 140 - (t - T_GUST) * 6))) ** 4
             behind = np.clip((fr - pdp) / 40, 0, 1)
             buf += light(WIND, 0.3 * streaks * behind * fade)
             buf += light(WIND, 0.8 * np.exp(-((pdp - fr) / 30) ** 2) * (fr < END + 30))
-            side = (pdp < 491) * smoothstep(T_GUST, T_GUST + 0.3, t)     # Side's air pours toward the corner
+            side = (pdp < CORNERS[0]) * smoothstep(T_GUST, T_GUST + 0.3, t)     # Side's air pours toward the corner
             buf += light(WIND, 0.3 * streaks * side * fade)
-            te = T_GUST + (END - 491) / GUST_V
+            te = T_GUST + (END - CORNERS[0]) / GUST_V
             if t >= te:
                 u = t - te
                 buf += light(GOLD, np.exp(-u / 0.35) * np.exp(-((END - pdp) / 260) ** 2))
@@ -280,14 +281,14 @@ def render(G, seed=23):
             u = (t - T_LAST) / (T_LAND - T_LAST)
             if u < 1:
                 swing = 150 * (1 - u) * np.sin(2 * np.pi * u * 2.5)
-                x = 1486 + swing
+                x = 1468 + swing
                 face = 0.4 + 0.6 * np.cos(2 * np.pi * u * 5) ** 2
                 buf += light(LEAF[2], (0.4 + 0.65 * u * u) * face * np.exp(-((pdp - x) / (55 - 40 * u)) ** 2))
             else:
                 v = t - T_LAND
                 fade = keys(t, [(T_LAND, 1), (87, 1), (90, 0)])
-                buf += light(LEAF[2], (0.9 * np.exp(-v / 0.3) + 0.65) * np.exp(-((pdp - 1486) / 7) ** 2) * fade)
-                ab = np.abs(pdp - 1486)
+                buf += light(LEAF[2], (0.9 * np.exp(-v / 0.3) + 0.65) * np.exp(-((pdp - 1468) / 7) ** 2) * fade)
+                ab = np.abs(pdp - 1468)
                 for k in range(4):          # rings of every autumn colour, one a beat
                     vk = v - BEAT * k
                     if vk >= 0:
@@ -430,10 +431,10 @@ def score(M, G):
             M.add('mallet', mar.play(int(M.rng.choice(tones(c, n('G3'), n('D5')))), 55), t, 0.5, pan_at(d))
 
     # ---- gust one: a whoosh and a flute run, left to right ----
-    M.add('fx', travel(whoosh(2.4, 300, 2600, 0.8, seed=31), 491, END), T_GUST1, 1.0)
+    M.add('fx', travel(whoosh(2.4, 300, 2600, 0.8, seed=31), CORNERS[0], END), T_GUST1, 1.0)
     run = [m for m in range(n('G4'), n('G6')) if m % 12 in (7, 9, 11, 0, 2, 4, 6)]
     for i, m in enumerate(run):
-        M.add('wind', flute.play(m, 90), T_GUST1 + 0.12 * i, 0.9, pan_at(491 + (END - 491) * i / len(run)))
+        M.add('wind', flute.play(m, 90), T_GUST1 + 0.12 * i, 0.9, pan_at(CORNERS[0] + (END - CORNERS[0]) * i / len(run)))
     M.add('drums', cswell.play(80, dur=1.5), T_GUST1 - 1.2, 0.5)
 
     # ---- the whirlwind: marimba arpeggios round the porch, tremolo rising, a cymbal as it bursts ----
@@ -444,7 +445,7 @@ def score(M, G):
         arp = tones(c, n('E4'), n('E6'))
         k = i % (2 * len(arp) - 2)
         m = arp[k if k < len(arp) else 2 * len(arp) - 2 - k]
-        x = PORCH_MID + 470 * np.sin(i * 0.6)
+        x = PORCH_MID + WHIRL * np.sin(i * 0.6)
         M.add('mallet', mar.play(m, 80 + int(30 * smoothstep(T_WHIRL, T_BURST, t))), t, 0.8, pan_at(x))
         i += 1
         t += BEAT / 2 if t < T_WHIRL + 4 * BAR else BEAT / 4
@@ -455,7 +456,7 @@ def score(M, G):
     M.add('drums', crash.play(115), T_BURST, 0.8, pan_at(PORCH_MID))
     M.add('drums', timp.play(115), T_BURST, 0.8, pan_at(PORCH_MID))
     for sgn in (-1, 1):
-        M.add('fx', travel(whoosh(0.8, 2500, 400, 0.6, seed=41 + sgn), PORCH_MID, PORCH_MID + sgn * 560), T_BURST, 0.9)
+        M.add('fx', travel(whoosh(0.8, 2500, 400, 0.6, seed=41 + sgn), PORCH_MID, PORCH_MID + sgn * 500), T_BURST, 0.9)
 
     # ---- the downpour: shimmer and glockenspiel on every beat ----
     for tt in np.arange(T_POUR, T_STILL, BEAT):
@@ -468,12 +469,12 @@ def score(M, G):
     M.add('drums', crash.play(124), T_GUST, 1.0, -0.6)
     M.add('drums', timp.play(124), T_GUST, 1.0, -0.6)
     seg = 1.2
-    te = T_GUST + (END - 491) / GUST_V
+    te = T_GUST + (END - CORNERS[0]) / GUST_V
     for i, ts in enumerate(np.arange(T_GUST - 0.2, te + 0.4, seg / 2)):
-        d = np.clip(491 + (ts + seg / 2 - T_GUST) * GUST_V, 0, END)
+        d = np.clip(CORNERS[0] + (ts + seg / 2 - T_GUST) * GUST_V, 0, END)
         M.add('fx', whoosh(seg, 250, 3200, 0.9, seed=60 + i), ts, 1.0, pan_at(d))
     for j, cd in enumerate(CORNERS):
-        tc = T_GUST + max(0, cd - 491) / GUST_V
+        tc = T_GUST + max(0, cd - CORNERS[0]) / GUST_V
         for i, m in enumerate(tones('G', n('G3') + 2 * j, n('G5') + 2 * j)[:6]):
             M.add('harp', harp.play(m, 96), tc + 0.04 * i, 0.8, pan_at(cd + 30 * i))
         M.add('drums', timp.play(100 + 4 * j, pitch=j), tc, 0.6, pan_at(cd))
@@ -490,10 +491,10 @@ def score(M, G):
     fall = (('D5', 2), ('C5', 1), ('B4', 2), ('A4', 1), ('G4', 2), ('F#4', 1), ('E4', 2), ('D4', 1))
     tt = T_LAST
     for m, d in fall:
-        M.add('wind', clar.play(n(m), 76, dur=d * BEAT * 0.98, release=0.3), tt, 0.9, pan_at(1486))
+        M.add('wind', clar.play(n(m), 76, dur=d * BEAT * 0.98, release=0.3), tt, 0.9, pan_at(1468))
         tt += d * BEAT
     M.add('strings', cello.play(n('D3'), 60, dur=T_LAND - T_LAST, release=0.3), T_LAST, 0.7)
-    M.add('leaf', harp.play(n('G4'), 104), T_LAND, 1.2, pan_at(1486))
+    M.add('leaf', harp.play(n('G4'), 104), T_LAND, 1.2, pan_at(1468))
     M.add('drums', tri.play(90), T_LAND, 0.6)
     hold = D - T_LAND - 1.5
     for m, inst, bus, v in ((n('G2'), cello, 'strings', 80), (n('D3'), cello, 'strings', 72), (n('B3'), horn, 'brass', 80),
@@ -502,6 +503,6 @@ def score(M, G):
     gl = tones('G', n('G3'), n('G6'))
     for i, m in enumerate(gl):
         for sgn in (-1, 1):
-            M.add('harp', harp.play(m, 84), T_LAND + 0.08 * i, 0.45, pan_at(1486 + sgn * 900 * 0.08 * i))
+            M.add('harp', harp.play(m, 84), T_LAND + 0.08 * i, 0.45, pan_at(1468 + sgn * 900 * 0.08 * i))
     M.add('mallet', glock.play(n('D6'), 80), T_LAND + 1.0, 0.6)
     M.add('mallet', glock.play(n('G5'), 70), T_LAND + 2.2, 0.6)

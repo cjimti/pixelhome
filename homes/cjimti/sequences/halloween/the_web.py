@@ -125,7 +125,7 @@ def _plan(G, seed=17):
     rid = np.searchsorted(cuts, xs)
     pins = [int(np.argmin(np.abs(xs - corner[c]))) for c in cpi]
     pf_mid = (lo[K['Porch Front']] + hi[K['Porch Front']]) / 2
-    pd_m = corner[cpi[4]] + 190.0               # where the moth hits the bridge line
+    pd_m = corner[cpi[4]] + 0.4 * (L - corner[cpi[4]])      # where the moth hits the bridge line
     c80, c178, c260, c331, c380 = (corner[c] for c in cpi)
     T, B = T_TUNE, BEAT
 
@@ -353,7 +353,7 @@ def render(G, seed=17):
         buf += perc(np.clip(mot, 0, 0.3))[:, None] * MOTE
 
         # the moonbeam, right to left across the web
-        xb = float(np.interp(t, [25.6, 28.6], [760, -760]))
+        xb = float(np.interp(t, [25.6, 28.6], [850, -770]))
         beam_on = 25.6 <= t <= 28.6
         beam = np.exp(-((xp - xb) / 70) ** 2) if beam_on else np.zeros(n)
 
@@ -641,7 +641,7 @@ def score(M, G):
         if i % 3:
             continue
         x = float(np.interp(d, P['ppd'], G.pos[G.path, 0]))
-        tg = float(np.interp(x, [-760, 760], [28.6, 25.6]))
+        tg = float(np.interp(x, [-770, 850], [28.6, 25.6]))
         M.add('bells', glock.play(int(dew_notes[int(rng.integers(6))]), int(rng.integers(40, 70)), dur=1.2),
               tg, 0.6, float(pan_at(d)))
 

@@ -31,7 +31,7 @@ def render(G, seed=29):
     pdp = G.pd[G.path]
     pp = G.pos[G.path]
     L = G.length
-    depth = smoothstep(-150, -640, pp[:, 2])
+    depth = smoothstep(-150, -550, pp[:, 2])
     meadow_tex = 0.85 + 0.15 * smooth_noise(rng, pdp, 60)
 
     def draw(D):

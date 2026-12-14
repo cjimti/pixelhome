@@ -26,7 +26,7 @@ VOICEOVER = "Ding dong! Somebody get the door, the whole family is pulling into 
 D = 90.0
 SEED = 18
 BEAT = 0.5                                     # 2/4 at 120: a bar a second
-DOOR = 1486.0                                  # middle of the Porch Front
+DOOR = 1468.0                                  # middle of the Porch Front
 AMBER = hexc('#ff7a12')
 GOLD = hexc('#ffb000')
 HUG = hexc('#fff0c8')
@@ -40,16 +40,16 @@ T_OPEN_LAST, T_HELD, T_BOOM = 68.0, 71.5, 72.0
 
 # side 'R' arrives off the free end of Right and walks up Porch Right; 'L' pops up on the Left wing
 FAMILIES = [
-    dict(name='grandparents', col='#a040ff', n=2, side='R', car=(4.0, 7.0), park=2200.0, doors=(7.5, 8.0),
+    dict(name='grandparents', col='#a040ff', n=2, side='R', car=(4.0, 7.0), park=2106.0, doors=(7.5, 8.0),
          walk=(8.0, 11.0), rings=(11.0,), open=12.0),
-    dict(name='aunt', col='#00d8c0', n=3, side='L', car=(13.0, 15.0), park=760.0, doors=(15.5, 15.8, 16.1),
+    dict(name='aunt', col='#00d8c0', n=3, side='L', car=(13.0, 15.0), park=727.0, doors=(15.5, 15.8, 16.1),
          walk=(16.0, 18.0), rings=(18.0, 18.75), open=19.5),
-    dict(name='cousins', col='#30ff30', n=5, side='R', car=(21.0, 22.5), park=2260.0, doors=(23.0, 23.2, 23.4, 23.6,
+    dict(name='cousins', col='#30ff30', n=5, side='R', car=(21.0, 22.5), park=2184.0, doors=(23.0, 23.2, 23.4, 23.6,
                                                                                            23.8),
          walk=(24.0, 25.5), rings=tuple(25.5 + 0.25 * k for k in range(8)), open=28.0, horn=20.5),
-    dict(name='uncle', col='#ff1818', n=2, side='L', car=(30.5, 33.0), park=780.0, doors=(33.5, 34.0),
+    dict(name='uncle', col='#ff1818', n=2, side='L', car=(30.5, 33.0), park=751.0, doors=(33.5, 34.0),
          walk=(34.0, 37.0), rings=(37.0,), open=38.0),
-    dict(name='neighbours', col='#2a5cff', n=4, side='R', car=(30.5, 33.0), park=2200.0,
+    dict(name='neighbours', col='#2a5cff', n=4, side='R', car=(30.5, 33.0), park=2106.0,
          doors=(33.5, 33.7, 33.9, 34.1), walk=(34.0, 37.0), rings=(37.0,), open=38.0),
 ]
 LAST = dict(name='last cousin', col='#ff3aa0', n=1, side='R', walk=(62.0, T_LAST_RING), park=2600.0)
@@ -124,7 +124,7 @@ def hugs(seed=SEED):
         busy = 1 if t < 42 else (2 if t < 56 else 3)
         if rng.uniform() < 0.3 * n_in:
             for _ in range(busy):
-                out.append((t, rng.uniform(560, 2480), 0.7))
+                out.append((t, rng.uniform(481, 2471), 0.7))
         t += BEAT
     return sorted(out)
 

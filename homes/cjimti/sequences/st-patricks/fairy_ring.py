@@ -32,7 +32,7 @@ def render(G, seed=91):
         rings = []
         t = -40.0
         while t < Dur:
-            c = np.array([rng.uniform(-750, 780), rng.uniform(-800, 100)])
+            c = np.array([rng.uniform(-850, 930), rng.uniform(-705, 100)])
             rings.append((t, c, rng.uniform(16, 26), rng.uniform(0, 1)))
             t += rng.uniform(6, 10)
         motes = [(rng.uniform(0, G.length), rng.choice([-1, 1]) * rng.uniform(6, 14), rng.uniform(0, 2 * np.pi),

@@ -128,7 +128,7 @@ JM07_END = 82.57                    # JM07's length: its Glow is carried on from
 def jm07_end(G, glow7, t):
     """Fall'n Is the Foe's last frame (JM07), rebuilt: the Maccabees' ranks over all of Porch Right and Right, blue and
     white in turn every 21 units, Judas's gold in the middle of the field, blue on Left, Porch Left and Side, the idols
-    over the glow. Change it with JM07 (its ranks(), SHIFT1 and the end of its render())."""
+    over the glow. Change it with JM07 (its ranks(), shifts() and the end of its render())."""
     d, seg = G.pd, G.seg_of
     l0, l1 = span(G, 'Left')
     p0, p1 = span(G, 'Porch Left')
@@ -137,12 +137,13 @@ def jm07_end(G, glow7, t):
     r0, r1 = span(G, 'Right')
     base = np.arange(l0 + 14, l1 - 6, 21.0)
     white = np.arange(len(base)) % 2 == 1
-    pos = base + 1162.0
+    moved = (r0 + 10) - (l1 - 8)                            # JM07's shifts(): the column at the end of its charge
+    pos = base + moved
     vis = np.where(pos < p1, smoothstep(p1 - 4, p1 - 30, pos), smoothstep(q0 + 4, q0 + 30, pos))
     shape = np.exp(-((d[None, :] - pos[:, None]) / 4.0) ** 2)
     lvl = 0.48 * vis
     fr = light(WHITE, (lvl * white) @ shape) + light(BLUE, 1.25 * (lvl * ~white) @ shape)
-    grid = np.arange(base[0] + 1162.0, r1 - 4, 21.0)
+    grid = np.arange(base[0] + moved, r1 - 4, 21.0)
     gw = np.arange(len(grid)) % 2 == 1
     g = 0.48 * (grid > pos[-1] + 1)
     gshape = np.exp(-((d[None, :] - grid[:, None]) / 4.0) ** 2)

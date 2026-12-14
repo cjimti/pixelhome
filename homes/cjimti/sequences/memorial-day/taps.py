@@ -16,7 +16,7 @@ WARM = hexc('#fff0d8')
 NAVY = hexc('#0b1d4a')
 
 # pitch -> depth of the plane that sounds it (z); G3, C4, E4, G4
-PLANE_Z = [-160.0, -300.0, -440.0, -569.0]
+PLANE_Z = [-160.0, -290.0, -420.0, -550.0]
 BEAT = 1.15
 TUNE = [  # (pitch, beats); None = rest
     (0, .75), (0, .25), (1, 3.0), (None, 1.0),
@@ -40,7 +40,8 @@ def render(G, seed=1):
     end_music = t
     D = end_music + 11.0
     out = np.zeros((nframes(D), G.N, 3))
-    z = G.pos[:, 2]
+    z = G.pos[:, 2].copy()
+    z[G.seg['Right']] = z[G.seg['Left']].mean()   # the low G is both wing fronts, though Right's stands farther back
     # horizontal runs cover a plane completely; give the receding runs a little more width so the
     # bands read as notes rather than single pixels
     recede = np.isin(np.arange(G.N), np.concatenate([G.seg['Side'], G.seg['Porch Left'], G.seg['Porch Right']]))

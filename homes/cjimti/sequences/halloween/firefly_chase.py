@@ -27,9 +27,9 @@ def render(G, seed=3):
     P = G.pos
     xz = P[:, [0, 2]]
     fog = Flicker(rng, G.N, 0.05, 0.3)
-    route = np.array([(-700, 150, -80), (-400, 150, -100), (-250, 150, -300), (-20, 150, -510), (110, 150, -400),
-                      (230, 150, -130), (550, 150, -120), (720, 150, -230), (320, 150, -40), (-300, 150, -40),
-                      (-660, 150, -300), (-640, 150, -660), (-720, 150, -260)], float)
+    route = np.array([(-800, 150, -80), (-451, 150, -100), (-268, 150, -300), (-20, 150, -491), (113, 150, -440),
+                      (258, 150, -242), (675, 150, -232), (869, 150, -342), (375, 150, -120), (-332, 150, -40),
+                      (-760, 150, -273), (-740, 150, -567), (-820, 150, -242)], float)
     trail = np.zeros(G.N)
     lights = [np.array([-350.0, 700.0]), np.array([350.0, 700.0])]
     centre = np.array([0.0, 150.0, -390.0])
@@ -56,9 +56,9 @@ def render(G, seed=3):
                 fr += light(BEAM, k * np.exp(-((ang - sweep) / 0.035) ** 2))
         elif t < 55:                                         # bands of light search every corner
             lt = t - 40
-            for t0, dur, axis, a, b, col in [(0, 4, 2, -100, -680, hexc('#20ff60')), (4, 4, 2, -680, -100, RED),
-                                             (8.5, 3, 0, -640, 670, hexc('#9000ff')),
-                                             (11.5, 3, 0, 670, -640, ORANGE)]:
+            for t0, dur, axis, a, b, col in [(0, 4, 2, -100, -590, hexc('#20ff60')), (4, 4, 2, -590, -100, RED),
+                                             (8.5, 3, 0, -740, 820, hexc('#9000ff')),
+                                             (11.5, 3, 0, 820, -740, ORANGE)]:
                 if t0 <= lt < t0 + dur + 0.8:
                     plane = lerp(a, b, smoothstep(0, 1, (lt - t0) / dur))
                     sgn = np.sign(b - a)
@@ -93,13 +93,13 @@ def render(G, seed=3):
 # harp under them; the burst is a gong, and the theremin sighs at the end. Everything is read off render()'s
 # constants (copied below where render keeps them local) and panned to where it happens, as seen from the street.
 
-ROUTE = np.array([(-700, 150, -80), (-400, 150, -100), (-250, 150, -300), (-20, 150, -510), (110, 150, -400),
-                  (230, 150, -130), (550, 150, -120), (720, 150, -230), (320, 150, -40), (-300, 150, -40),
-                  (-660, 150, -300), (-640, 150, -660), (-720, 150, -260)], float)   # render()'s firefly route
+ROUTE = np.array([(-800, 150, -80), (-451, 150, -100), (-268, 150, -300), (-20, 150, -491), (113, 150, -440),
+                  (258, 150, -242), (675, 150, -232), (869, 150, -342), (375, 150, -120), (-332, 150, -40),
+                  (-760, 150, -273), (-740, 150, -567), (-820, 150, -242)], float)   # render()'s firefly route
 TUNE = [67, 72, 75, 79, 77, 72, 74, 77, 74, 75, 79, 84, 75]   # the theremin's note at each waypoint
 LIGHTS = [(-350.0, 700.0), (350.0, 700.0)]                   # searchlights; sweep period 6.5 + 1.7 j, phase 2.1 j
-PLANES = [(40.0, 4, 2, -100, -680, 'Cm'), (44.0, 4, 2, -680, -100, 'Ab'), (48.5, 3, 0, -640, 670, 'Fm'),
-          (51.5, 3, 0, 670, -640, 'G')]                      # (start, duration, axis, from, to, chord)
+PLANES = [(40.0, 4, 2, -100, -590, 'Cm'), (44.0, 4, 2, -590, -100, 'Ab'), (48.5, 3, 0, -740, 820, 'Fm'),
+          (51.5, 3, 0, 820, -740, 'G')]                      # (start, duration, axis, from, to, chord)
 CENTRE = np.array([0.0, 150.0, -390.0])
 T_BURST = 66.0
 PAD = {'Cm': (48, 55, 63, 67), 'Ab': (44, 56, 60, 63), 'Fm': (41, 56, 60, 65), 'G': (43, 55, 59, 62),

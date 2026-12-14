@@ -20,7 +20,7 @@ BRASS = hexc('#ff9a38')
 ROSE = hexc('#e04860')
 
 # (x, y, radius) in the street-view picture plane (y = distance back from the street)
-FACES = [(-430.0, 175.0, 180.0), (-196.0, 385.0, 165.0), (152.0, 385.0, 165.0), (405.0, 205.0, 180.0)]
+FACES = [(-490.0, 175.0, 215.0), (-200.0, 370.0, 165.0), (156.0, 425.0, 165.0), (486.0, 318.0, 230.0)]
 
 
 def _relief(X, Y, rng):
@@ -50,7 +50,7 @@ def render(G, seed=24):
     out = np.zeros((nframes(D), G.N, 3))
     X, Y = G.pos[:, 0], -G.pos[:, 2]
     # relief on a grid, sampled bilinearly
-    gx = np.arange(-800, 820, 5.0)
+    gx = np.arange(-900, 980, 5.0)
     gy = np.arange(0, 820, 5.0)
     GX, GY = np.meshgrid(gx, gy, indexing='ij')
     Hg = _relief(GX, GY, rng)

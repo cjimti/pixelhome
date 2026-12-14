@@ -112,14 +112,15 @@ class _Ball:
             v = self._piece(c, v)
         return v
 
-    def apex(self, s_lim, v0):
-        """Kicked uphill toward s_lim: slows, stops short, rolls back to where it started. Returns the speed back."""
+    def apex(self, s_lim, reach):
+        """Kicked uphill, hard enough to climb `reach` of the way to s_lim: slows, stops short, rolls back to where it
+        started. Returns the speed back."""
         s_from = self.s
         d = 1.0 if s_lim > s_from else -1.0
         slope = (self.g['h'](s_lim) - self.g['h'](s_from)) / abs(s_lim - s_from)
         a_up = -GRAV * slope - FRIC
-        L = v0 * v0 / (-2 * a_up)
-        assert L < abs(s_lim - s_from), 'apex would pass the limit'
+        L = reach * abs(s_lim - s_from)
+        v0 = float(np.sqrt(-2 * a_up * L))
         self._leg(v0 / -a_up, s_from, d, v0, a_up)
         self.s = s_from + d * L
         self.mark('apex')
@@ -203,7 +204,7 @@ def _advance(b, st, rng):
         b.mark('bump', node='A')
         if b.came != 'SIDE' and rng.random() < 0.6 and b.t - st.side_last > 2.0:
             st.side_last = b.t                             # kicked up the Side toward the drain: nearly
-            b.v = b.apex(0.0, float(rng.uniform(570, 650)))
+            b.v = b.apex(0.0, float(rng.uniform(0.7, 0.91)))
             b.came = 'SIDE'
             return
         nxt, v0 = 'B', float(rng.uniform(650, 820))

@@ -33,23 +33,23 @@ BUTTER = hexc('#ffe000')
 CRANBERRY = hexc('#c0102a')
 GOLD = hexc('#ffb000')
 
-MID = 1486.0                                    # top of the mountain
-BASE_L, BASE_R = 894.0, 2032.0                  # the foot of each slope (the porch's front corners)
+MID = 1468.0                                    # top of the mountain
+BASE_L, BASE_R = 890.0, 1891.0                  # the foot of each slope (the porch's front corners)
 WELL = 70.0                                     # the well's half-width
 RIM_L, RIM_R = MID - WELL - 10, MID + WELL + 10
-DOLLOPS = [(1.5, MID, 150, 0.8), (3.0, 1330, 140, 0.7), (4.5, 1640, 140, 0.7), (6.0, 1160, 160, 0.6),
-           (7.5, 1810, 160, 0.6), (9.0, 1000, 150, 0.45), (10.5, 1950, 150, 0.45), (12.0, MID, 120, 0.6)]
+DOLLOPS = [(1.5, MID, 150, 0.8), (3.0, 1310, 140, 0.7), (4.5, 1625, 140, 0.7), (6.0, 1146, 160, 0.6),
+           (7.5, 1745, 160, 0.6), (9.0, 992, 150, 0.45), (10.5, 1837, 150, 0.45), (12.0, MID, 120, 0.6)]
 T_WELL = 13.0
 T_BOAT_OFF = 73.5                               # the boat sails home off the end of Right
 T_ROLLS_OFF = 70.5                              # job done, the rolls tumble back out
-BOAT = [(14.0, 2580), (15.5, 2420), (20.5, 1720), (22.0, 1600), (46.5, 1600), (47.2, 1790), (T_BOAT_OFF, 1790),
+BOAT = [(14.0, 2580), (15.5, 2393), (20.5, 1686), (22.0, 1586), (46.5, 1586), (47.2, 1732), (T_BOAT_OFF, 1732),
         (T_BOAT_OFF + 4.5, 2640), (90, 2640)]
 T_POUR0, T_FULL, T_BREAK_L, T_BREAK_R = 24.0, 38.0, 46.5, 52.5
 T_HUSH = T_BREAK_L - 0.6                        # everything holds its breath before the burst
 FILL = [(0, 0), (T_POUR0 + 0.5, 0), (T_FULL, 1.0), (T_BREAK_L, 1.3), (T_BREAK_L + 1.5, 0.45), (T_BREAK_R, 0.4),
         (T_BREAK_R + 1.5, 0.1), (66.0, 0.1), (68.0, 1.0), (90, 1.0)]
-ROLLS = [(53.0 + 0.55 * k, 2240 + 32 * k) for k in range(5)]   # (lands at, where): the levee
-LEVEE = 2225.0
+ROLLS = [(53.0 + 0.55 * k, 2160 + 32 * k) for k in range(5)]   # (lands at, where): the levee
+LEVEE = 2145.0
 T_SPOON, T_SCOOPED, T_POUR_BACK = 58.5, 65.5, 66.0
 T_PATCH = (69.0, 69.75)
 T_BUTTER = 72.0
@@ -83,7 +83,7 @@ def front_left(t):
     """Path distance reached by the left flood (lower is farther): out to the free end of the Side."""
     if t <= T_BREAK_L:
         return RIM_L
-    return float(keys(t, [(T_BREAK_L, RIM_L), (T_BREAK_L + 1.0, BASE_L), (T_BREAK_L + 2.0, 492.0),
+    return float(keys(t, [(T_BREAK_L, RIM_L), (T_BREAK_L + 1.0, BASE_L), (T_BREAK_L + 2.0, 396.0),
                           (T_BREAK_L + 3.0, -20.0)]))
 
 
@@ -95,8 +95,8 @@ def front_right(t):
 
 
 def spoon_at(t):
-    return float(keys(t, [(T_SPOON, 540), (T_SPOON + 0.6, 560), (T_SCOOPED, RIM_L - 30), (T_POUR_BACK + 2.2, RIM_L - 30),
-                          (T_POUR_BACK + 3.2, 1100), (T_POUR_BACK + 4.0, 1060)]))
+    return float(keys(t, [(T_SPOON, 457), (T_SPOON + 0.6, 481), (T_SCOOPED, RIM_L - 30), (T_POUR_BACK + 2.2, RIM_L - 30),
+                          (T_POUR_BACK + 3.2, 1088), (T_POUR_BACK + 4.0, 1050)]))
 
 
 def rings():
@@ -130,6 +130,7 @@ def render(G, seed=SEED):
     table = (pdp < BASE_L) | (pdp > BASE_R)
     q = np.where(pdp < MID, BASE_L - pdp, pdp - BASE_R)             # distance out along the cloth from the plate
     left_wing = pdp < MID
+    slope = np.where(d < 0, MID - BASE_L, BASE_R - MID) + 8            # each side of the mountain is its own length
     drips = [(rng.uniform(40, T_BREAK_L), rng.choice([-1, 1])) for _ in range(16)]
     cracks = np.sort(rng.uniform(42, T_BREAK_L, 30))
     chunks = rng.uniform(-1, 1, 12)
@@ -181,7 +182,7 @@ def render(G, seed=SEED):
                 h += a * fall * np.exp(-(d - (p - MID)) ** 2 / (w * squash) ** 2)
                 if 0 <= u < 0.5:                   # the plop
                     buf += light(IVORY, 0.95 * np.exp(-u / 0.12) * np.exp(-((pdp - p) / (w * 0.7)) ** 2))
-        h = np.minimum(h, 0.2 + 0.8 * np.clip(1 - np.abs(d) / 600, 0, 1) ** 1.6) * ((pdp >= BASE_L - 30) & (pdp <= BASE_R + 30))
+        h = np.minimum(h, 0.2 + 0.8 * np.clip(1 - np.abs(d) / slope, 0, 1) ** 1.6) * ((pdp >= BASE_L - 30) & (pdp <= BASE_R + 30))
         dug = smoothstep(T_WELL - 0.4, T_WELL + 0.4, t)
         well = np.clip((WELL - np.abs(d)) / 8, 0, 1) * dug
         rim = np.exp(-((np.abs(d) - WELL - 8) / 10) ** 2) * dug
@@ -251,8 +252,8 @@ def render(G, seed=SEED):
             river = (pdp < RIM_L) & (pdp > fl)
             if t >= T_SPOON:                       # the spoon scoops everything behind it
                 river &= pdp > spoon_at(min(t, T_SCOOPED)) + 12
-                drain = 492 * (1 - smoothstep(T_SPOON + 0.3, T_SPOON + 2.5, t))  # the Side runs off its free end
-                river = river & ~((pdp < 492) & (pdp > drain))
+                drain = 396 * (1 - smoothstep(T_SPOON + 0.3, T_SPOON + 2.5, t))  # the Side runs off its free end
+                river = river & ~((pdp < 396) & (pdp > drain))
             chev = np.clip(2.2 * np.cos(2 * np.pi * (pdp / 110 + (t - T_BREAK_L) / GB)), -1, 1) * 0.5 + 0.5
             depth = 0.62 + 0.18 * galop
             buf += light(GRAVY, river * depth * (0.7 + 0.3 * (1 - chev))) + light(GLOSS, river * (0.3 + 0.45 * galop) * chev)
@@ -335,7 +336,7 @@ def render(G, seed=SEED):
         # the finish: the plate glows and pulses with the waltz, and gold sweeps the length of the roof
         glow = smoothstep(T_BUTTER + 2, T_BUTTER + 5, t)
         if glow > 0:
-            buf += light(GOLD, 0.24 * glow * (0.8 + 0.2 * slow(t) + 0.5 * acc) * (np.abs(d) > 600))
+            buf += light(GOLD, 0.24 * glow * (0.8 + 0.2 * slow(t) + 0.5 * acc) * table)
             buf += light(IVORY, 0.18 * glow * h * (1 + acc))
         u = t - T_SWEEP
         if u >= 0:
@@ -520,9 +521,9 @@ def score(M, G):
     tune(WALTZ, T_POUR0 + 8 * BAR, clar, 'tune', 88, pan=-0.1)
     for t in np.arange(T_POUR0 + 0.5, T_BREAK_L, 0.5):
         fl = float(keys(t, FILL))
-        M.add('glug', blub(140 * 2 ** (1.4 * min(fl, 1.3))), t, 0.8, pan_at(1560))
+        M.add('glug', blub(140 * 2 ** (1.4 * min(fl, 1.3))), t, 0.8, pan_at(1546))
         if int(t * 2) % 3 == 0:
-            M.add('glug', bsn.play(n('D2') + int(round(12 * min(fl, 1.3))), 80, dur=0.2), t, 0.5, pan_at(1560))
+            M.add('glug', bsn.play(n('D2') + int(round(12 * min(fl, 1.3))), 80, dur=0.2), t, 0.5, pan_at(1546))
     for t in (T_POUR0 + 1, T_POUR0 + 8, T_POUR0 + 15):
         M.add('fx', bubbles.play(90, dur=5.0), t, 0.5, pm)
     t_over = T_FULL                     # past the full mark: tremolo, creaks, cracks
@@ -584,7 +585,7 @@ def score(M, G):
         x = rush(dur, int(tb_))
         M.add('flood', moving(mono(x), tb_, ts, ps), tb_, 1.0)
         M.add('fx', bubbles.play(100, dur=dur), tb_ + 0.3, 0.5, ps[len(ps) // 2])
-    M.add('fx', slide(0.0, 2.5, 900, 250, 3.0, 0.3), T_BREAK_L + 4.5, 0.6, pan_at(400))   # trickling down the Side
+    M.add('fx', slide(0.0, 2.5, 900, 250, 3.0, 0.3), T_BREAK_L + 4.5, 0.6, pan_at(322))   # trickling down the Side
 
     # ---- 52.5: the right side goes too; the rolls tumble in and stack into a levee ----
     burst(T_BREAK_R, pan_at(RIM_R))
@@ -634,9 +635,9 @@ def score(M, G):
     for j in range(5):
         t = T_ROLLS_OFF + 0.3 * (4 - j)
         M.add('drums', log.play(100, pitch=4 - j), t, 0.7, pan_at(ROLLS[j][1]))
-        M.add('fx', slide(0.0, 0.5, 700 - 60 * j, 300, 0.5, 0.25), t, 0.5, pan_at(2400))
+        M.add('fx', slide(0.0, 0.5, 700 - 60 * j, 300, 0.5, 0.25), t, 0.5, pan_at(2367))
     for t, m in ((T_BOAT_OFF, 'A3'), (T_BOAT_OFF + 0.45, 'D3')):
-        M.add('brass', horn.play(n(m), 95, dur=0.4), t, 0.7, pan_at(1900))
+        M.add('brass', horn.play(n(m), 95, dur=0.4), t, 0.7, pan_at(1804))
     tb = np.linspace(T_BOAT_OFF, T_BOAT_OFF + 4.5, 30)
     M.add('fx', moving(whoosh(4.5, 250, 900, 0.35, seed=4), T_BOAT_OFF, tb, [pan_at(keys(t, BOAT)) for t in tb]),
           T_BOAT_OFF, 0.4)

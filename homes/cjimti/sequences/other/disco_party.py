@@ -84,7 +84,7 @@ def render(G, seed=7):
         return perc(tail)[:, None] * c
 
     def sweep(tl, k):
-        off = 650 * np.abs(np.sin(np.pi * tl / (2 * BAR)))
+        off = 780 * np.abs(np.sin(np.pi * tl / (2 * BAR)))
         a, b = PAL[(int(tl / (2 * BAR)) + k) % P], PAL[(int(tl / (2 * BAR)) + k + 4) % P]
         out = perc(np.exp(-((x - (x0 - off)) / 50) ** 4))[:, None] * a
         out += perc(np.exp(-((x - (x0 + off)) / 50) ** 4))[:, None] * b

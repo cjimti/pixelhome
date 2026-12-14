@@ -36,8 +36,8 @@ def render(G, seed=31):
     rng = np.random.default_rng(seed)
     px, pz = G.pos[:, 0], G.pos[:, 2]
     # columns: a row in front of each wing, and an arc around the court
-    row = np.concatenate([np.linspace(-560, -240, 9), np.linspace(190, 600, 11)])
-    rz = np.where(row < 0, -10.0, -50.0)
+    row = np.concatenate([np.linspace(-657, -240, 11), np.linspace(194, 745, 15)])
+    rz = np.where(row < 0, -10.0, -163.0)          # standing as far in front of Right as of Left
     statue = np.array([-22.0, -330.0])
     ang = np.linspace(np.pi * 0.08, np.pi * 0.92, 16)
     ax = statue[0] + 135 * np.cos(ang)

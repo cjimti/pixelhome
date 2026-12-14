@@ -30,7 +30,7 @@ def render(G, seed=41):
     n = G.N
     x = G.pd[G.path]
     L = G.length
-    C3, C4 = 1311.0, 1660.0
+    C3, C4 = [float(0.5 * (x[i] + x[i + 1])) for i in G.corners[2:4]]
     cx = (C3 + C4) / 2
 
     t_in = [1.0, 8.0, 13.0]
