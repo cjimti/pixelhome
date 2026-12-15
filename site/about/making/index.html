@@ -245,7 +245,9 @@ gtag('config', 'G-KQYBQLRBMP');
     <p>Sound is the trickier part. A phone takes a moment to start playing after it jumps to a new spot, and every
       jump is a gap you can hear. So the page aims a little ahead of the house, measures how late the music actually
       came out, and remembers that lead on your phone so the next song lands right the first time. It doesn't
-      correct with a second jump; it only re-syncs if the music slips by more than a second. Once the music is
+      correct with a second jump, and it never jumps in the middle of a song: a phone's audio drifts only a few
+      milliseconds over a song, and a gap in the music is worse. Only if the sound has already cut out (a stalled
+      download) does it line up again as the music comes back. Once the music is
       playing, the lights on screen follow your phone's audio, not the network, so what you see always matches what
       you hear. Anything left over is about the same as the delay of sound crossing a front yard.</p>
   </section>

@@ -1,8 +1,9 @@
 // Live: the house as it is right now, for someone standing in front of it with a phone.
 // The Pi tells live.pixelhome.app which file FPP is playing and how far in; this page already has every
 // sequence and soundtrack, so it plays the same one from the same moment. Nothing is sent from here.
-// With the music on, the lights follow the phone's own audio (so they match what you hear), and only the
-// audio is nudged toward the house, gently, because phones cut out on every seek.
+// With the music on, the lights follow the phone's own audio (so they match what you hear). The music is lined up
+// with the house once, when a song starts, and never jumped mid-song: every seek is a gap in the sound on a phone,
+// and a phone's audio drifts only milliseconds over a song.
 (async function () {
   const $ = (id) => document.getElementById(id);
   const ROOT = '../';
@@ -320,7 +321,11 @@
   const music = new Audio();
   music.preload = 'auto';
   window.pixelhomeBusy = () => !music.paused;               // update.js waits for a tap while the music plays
-  let soundOn = false, seekedAt = 0, wake = null;
+  let soundOn = false, wake = null;
+  // the one case a song is lined up again: the phone's own sound already cut out (a stalled download), so a seek
+  // as it comes back costs no new gap
+  let stalled = false;
+  music.addEventListener('waiting', () => { stalled = true; });
   // A phone takes a moment to start sounding after a seek, so a seek aims this far ahead of the house.
   // Measured on each seek and remembered on this phone, so it is usually right first time. (Never muted while
   // measuring: an iPhone pauses music that a page unmutes without a tap.)
@@ -369,7 +374,7 @@
     }
     if (id !== lockId) return;                           // sound turned off, or a newer song took over
     locking = false;
-    seekedAt = performance.now();
+    stalled = false;
   }
   function syncAudio() {
     if (!soundOn || !cur || !cur.audio) {
@@ -385,10 +390,12 @@
     }
     if (locking) return;
     if (music.paused && !music.ended) { lockOn(); return; }
-    // only a real slip, and never while the last correction is still settling
+    // mid-song, never a seek while the music is sounding: only once it has stalled and is playing again
+    if (!stalled || music.seeking || music.readyState < 3) return;
     const at = livePos();
-    if (music.seeking || performance.now() - seekedAt < 15e3 || !isFinite(music.duration) || at >= music.duration) return;
-    if (Math.abs(music.currentTime - at) > 1) lockOn();
+    if (!isFinite(music.duration) || at >= music.duration) return;
+    if (Math.abs(music.currentTime - at) > 0.5) lockOn();
+    else stalled = false;
   }
   function blocked() {
     soundOn = false;
@@ -463,10 +470,9 @@
     if (document.hidden) return;
     if (!ws) connect();
     if (soundOn) keepAwake(true);
-    seekedAt = 0;
     syncAudio();
   });
-  // keep the music in step, and notice a Pi that has gone quiet (it reports every 30 s playing, every minute idle)
+  // start each song's music, and notice a Pi that has gone quiet (it reports every 30 s playing, every minute idle)
   setInterval(() => {
     syncAudio();
     if (!state || !recv || state.status === 'offline') return;
