@@ -14,7 +14,8 @@ opposite, then the same way back, mirrored, to the bottom pole.
 import json, os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-from .fx import hexc, light
+from .fx import DT, nframes, hexc, light
+from .sparkle import Glitter
 
 HALVES = ('Top', 'Bottom')
 ROW_COLOURS = ('#ff3b2f', '#ffb02e', '#2fd05a', '#3f7bff')
@@ -83,6 +84,15 @@ class GlitterBall:
         b = np.cross(d, a)
         t = np.linspace(0, 2 * np.pi, n, endpoint=False)[:, None]
         return d * at + r * (np.cos(t) * a + np.sin(t) * b)
+
+
+def page_data(B):
+    """What the site's 3D model draws (site/about/glitter-balls/ball.js): sizes in mm, and per pixel in wiring order its
+    direction from the centre, half and row."""
+    return dict(cup=B.spec['cup'], rows=B.rows, radius=round(B.radius, 1), baseAt=round(B.base_at, 1),
+                poleHole=round(B.pole_hole, 1), halfHeight=round(B.half_height, 1), squeeze=round(B.squeeze, 1),
+                hops=np.round(B.hops, 1).tolist(), dir=np.round(B.dir, 4).ravel().tolist(), half=B.half.tolist(),
+                row=B.row.tolist())
 
 
 # ---------------------------------------------------------------------------
@@ -196,3 +206,73 @@ def report(B):
     out.append(f'neighbouring rows overlap up to {B.squeeze:.0f} mm at the rims where cups line up')
     out.append(f'pixel to pixel {B.hops.min():.0f}-{B.hops.max():.0f} mm in a straight line')
     return out
+
+
+# ---------------------------------------------------------------------------
+# Test patterns for a real ball on the bench, (F, N, 3) PWM like a sequence's render(). The page's 3D model has the same.
+
+def pattern_rows(B, seconds=20):
+    """Each row in its colour, both halves alike: a pixel in the wrong row stands out."""
+    return np.repeat(row_frame(B)[None], nframes(seconds), 0)
+
+
+def pattern_wire(B, seconds=24):
+    """A comet along the string, its first pixel red: it should go round each row in turn and cross the seam once."""
+    out = []
+    for f in range(nframes(seconds)):
+        back = (f * DT * 18) % (B.N + 22) - np.arange(B.N)
+        frame = light(hexc('#fff4e0'), 0.08 + 0.92 * np.where(back >= 0, np.clip(1 - back / 14, 0, 1) ** 1.6, 0))
+        frame[0] = light(hexc('#ff2a1a'), 1.0)
+        out.append(frame)
+    return np.array(out)
+
+
+def pattern_sweep(B, seconds=21):
+    """A level band climbing the ball by height: if the model is right it stays level all the way round."""
+    out = []
+    for f in range(nframes(seconds)):
+        n, u = divmod(f * DT / 2.6, 1)
+        band = np.exp(-((B.dir[:, 1] - (u * 2.8 - 1.4)) / 0.24) ** 2)
+        out.append(light(hexc(ROW_COLOURS[int(n) % 4]), 0.14 + 0.86 * band))
+    return np.array(out)
+
+
+def pattern_glitter(B, seconds=24):
+    """Warm gold with cups flashing white."""
+    sparks = Glitter(B.N, 1)
+    return np.array([np.maximum(light(hexc('#ffa826'), np.full(B.N, 0.4)), light(hexc('#fff6e8'), sparks(f * DT, 0.12)))
+                     for f in range(nframes(seconds))])
+
+
+def pattern_test(B, seconds=12):
+    """Red, green, blue, white, 1.5 s each on every pixel: the colour order, and a dead channel."""
+    cols = np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 1]], float)
+    return np.array([np.repeat(cols[int(f * DT / 1.5) % 4][None], B.N, 0) for f in range(nframes(seconds))])
+
+
+def pattern_white(B, seconds=20):
+    """Every pixel at full white, for measuring the current."""
+    return np.ones((nframes(seconds), B.N, 3))
+
+
+def pattern_off(B, seconds=1):
+    """Black, then WLED goes back to its own effects 2.5 s later."""
+    return np.zeros((nframes(seconds), B.N, 3))
+
+
+def pattern_to(B, cup, seconds=20):
+    """The string as far as `cup` (from 1): those before it dim, `cup` blinking, for checking each as it's fitted."""
+    out = np.zeros((nframes(seconds), B.N, 3))
+    out[:, :cup - 1] = light(hexc('#ffe9c8'), 0.45)
+    out[:, cup - 1] = light(hexc('#ffffff'), 0.6 + 0.4 * np.sin(np.arange(len(out)) * DT * 6))
+    return out
+
+
+PATTERNS = {'glitter': pattern_glitter, 'sweep': pattern_sweep, 'wire': pattern_wire, 'rows': pattern_rows,
+            'test': pattern_test, 'white': pattern_white, 'off': pattern_off}
+PIXEL_MA = 45.3 / 0.8            # a pixel at full white and a level of 1 (HARDWARE.md measured 45.3 mA at 80%)
+
+
+def amps(frames, level):
+    """The most a pattern draws at a level, from the pixels measured on the house: (F, N, 3) PWM -> A."""
+    return float(frames.sum(axis=(1, 2)).max() / 3 * level * PIXEL_MA / 1000)

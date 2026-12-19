@@ -1,6 +1,6 @@
 /* The About pages' sidebar: under the current page's link, a list of its sections (each <section id> with an <h2>),
    the one being read highlighted as you scroll. Wide screens only show it (style.css); without JS the sidebar still
-   links the three pages. */
+   links the pages. */
 (() => {
   const here = document.querySelector('.aboutnav a[aria-current="page"]');
   const secs = [...document.querySelectorAll('.aboutmain > section[id]')].filter(s => s.querySelector(':scope > h2'));

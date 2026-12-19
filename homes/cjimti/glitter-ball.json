@@ -3,5 +3,6 @@
   "description": "A ball of clear PET cups zip-tied rim to rim, open ends out, in two halves, with a pixel through each cup's base.",
   "units": "mm",
   "cup": {"rim": 90.2, "base": 59, "height": 77, "lip": 5, "material": "PET"},
-  "rows": [15, 13, 9, 4]
+  "rows": [15, 13, 9, 4],
+  "bench": {"name": "wled-e1a984", "hardware": "Gledopto ESP32, WLED", "host": "192.168.86.35", "protocol": "DDP", "port": 4048}
 }

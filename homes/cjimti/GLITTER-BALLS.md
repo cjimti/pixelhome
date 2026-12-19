@@ -6,7 +6,9 @@ roofline, on the K8-PB's unused ports (epic #191).
 **State, 2026-12-19:** the first ball exists as two halves of zip-tied cups, with no pixels in it. How many balls, where
 they go and how they are held is undecided (#189).
 
-[glitter-ball.json](glitter-ball.json) has the measurements and `pixelhome/glitterball.py` is the model.
+[glitter-ball.json](glitter-ball.json) has the measurements and `pixelhome/glitterball.py` is the model. The site's page,
+[pixelhome.app/about/glitter-balls](https://pixelhome.app/about/glitter-balls/) (`site/about/glitter-balls/`), has the
+model in 3D, the test plan and the build log. This file is the reference; keep the two in step.
 
 ```sh
 uv run python -m pixelhome glitterball      # the numbers below, build/glitterball/model.png and wiring.png
@@ -69,16 +71,33 @@ model's assumption; the test ball (#188) decides whether it's bright enough.
 
 ## Power
 
-From the 45 mA a pixel measured on the house ([HARDWARE.md](HARDWARE.md)):
+A pixel draws 45 mA at full white at the 80% brightness the house runs at ([HARDWARE.md](HARDWARE.md) › Measured), so a
+ball draws **3.7 A (44 W)** at full white, less whatever the lead's voltage drop takes off.
 
-| one ball, full white | current | power |
-|---|---:|---:|
-| at 80% brightness, as the house runs | 3.0 A | 35 W |
-| at 100%                              | 3.7 A | 44 W |
+- **One ball a port.** That is under a port's 5.2 A eFuse. Two balls on one port, or two pixels a cup, would be 7.4 A,
+  over it.
+- **The supply**: PSU1 is rated 29 A and the house is estimated at 11-17 A at full white. Two balls bring that to 24 A at
+  most. Three would be 28 A, too close: measure first, or bring in PSU2.
 
-- **One ball a port.** That is under a port's 5.2 A eFuse. Two on one port would be 5.9 A at 80%, over it.
-- **The supply**: PSU1 is rated 29 A and the house is estimated at 11-17 A at full white, so three balls (9 A) fit
-  beside it. For more, measure first or bring in PSU2.
+## On the bench
+
+Tests start on a desk WLED, not the K8-PB: a Gledopto ESP32 on WLED 16.0.1, `wled-e1a984` at 192.168.86.35 (DHCP). The
+ball's string goes on its first output, GPIO 16, set to 200 pixels in RGB order. Its settings, read 2026-12-19: realtime
+input on, no gamma on live data, 2.5 s timeout back to its own effects.
+
+```sh
+uv run python -m pixelhome glitterball 17          # the string as far as cup 17, which blinks: check each as it's fitted
+uv run python -m pixelhome glitterball test        # red, green, blue, white: the colour order
+uv run python -m pixelhome glitterball wire        # a comet along the string: the wiring order
+uv run python -m pixelhome glitterball rows        # each row its colour (also sweep, glitter, white, off)
+```
+
+`--level` (default 0.2) multiplies every pattern, and `--loop` repeats until Ctrl-C. The house runs at 0.8. Each run
+prints the most it should draw.
+
+- **The ball needs its own 12 V supply** on the bench, with its ground joined to the ESP32's.
+- **WLED's current limiter is on, at 850 mA.** It dims anything it reckons draws more, so full white can't be measured
+  until it's raised to what the bench supply can give. One ball wants 3.7 A at level 0.8, 4.6 A at level 1.
 
 ## To check on the real ball
 

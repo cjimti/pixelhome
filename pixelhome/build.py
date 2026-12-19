@@ -3,7 +3,7 @@ import glob, hashlib, json, os, re, shutil, subprocess, sys, time
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image
-from . import catalog, intro, pages, rendering, schedule, share
+from . import catalog, glitterball, intro, pages, rendering, schedule, share
 from .fx import DT
 from .occasions import BY_ID, OCCASIONS, KINDS, PLAYLIST, playlists
 
@@ -202,6 +202,11 @@ def build(out, want):
         with open(os.path.join(out, 'data', h, 'layout.json'), 'w') as f:
             json.dump(dict(pixels=np.round(home.pos, 1).ravel().tolist(), meshVerts=mv, meshTris=mt),
                       f, separators=(',', ':'))
+        if os.path.exists(os.path.join(home.dir, 'glitter-ball.json')):      # for site/about/glitter-balls/
+            ball = glitterball.GlitterBall(home.dir)
+            with open(os.path.join(out, 'data', h, 'glitter-ball.json'), 'w') as f:
+                json.dump(glitterball.page_data(ball), f, separators=(',', ':'))
+            glitterball.wiring_picture(ball, os.path.join(out, 'data', h, 'glitter-ball-wiring.png'))
         homes.append(dict(id=h, name=home.name, description=home.spec.get('description', ''), pixels=home.N,
                           channels=home.channels, segments=len(home.seg), controller=home.spec.get('controller'),
                           layout=f'data/{h}/layout.json', sequences=[]))
