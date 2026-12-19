@@ -839,10 +839,11 @@ def _not_found(out, built):
 
 
 def _shared_header(out):
-    """Static pages from site/ (About and its two pages, Live) get the same header as the generated ones, in place of
+    """Static pages from site/ (About and its three pages, Live) get the same header as the generated ones, in place of
     <!--sitehead-->."""
     for page, current in (('about/index.html', '/about/'), ('about/making/index.html', '/about/'),
-                          ('about/hardware/index.html', '/about/'), ('live/index.html', '/live/')):
+                          ('about/hardware/index.html', '/about/'), ('about/glitter-balls/index.html', '/about/'),
+                          ('live/index.html', '/live/')):
         f = os.path.join(out, page)
         with open(f) as fh:
             text = fh.read()

@@ -21,6 +21,12 @@
   python -m pixelhome trees PATTERN [--level L] [--seconds S] [--loop]
                                                 stream a test pattern to the trees' WLED over DDP, live
                                                 (trees, sweep, chase, off; level is a PWM multiplier, at most 0.5)
+  python -m pixelhome glitterball [model]       the glitter ball's numbers, its picture and its wiring map
+                                                (build/glitterball/)
+  python -m pixelhome glitterball PATTERN [--level L] [--seconds S] [--loop] [--host H]
+                                                stream a test pattern to the ball on the bench's WLED over DDP, live
+                                                (glitter, sweep, wire, rows, test, white, off, or a cup's number:
+                                                the string as far as that cup, which blinks)
 
 `match` is a substring of a sequence id, code or title (case-insensitive).
 """
@@ -64,6 +70,14 @@ def main():
     t.add_argument('--seconds', type=float, help="the pattern's length (each has its own default)")
     t.add_argument('--loop', action='store_true', help='repeat until Ctrl-C')
     t.add_argument('--host', help="the trees' controller (default: trees.json's)")
+    g = sub.add_parser('glitterball')
+    g.add_argument('what', nargs='?', default='model',
+                   help="model, a test pattern (glitter, sweep, wire, rows, test, white, off) or a cup's number")
+    g.add_argument('--home', default='cjimti')
+    g.add_argument('--level', type=float, default=0.2, help='PWM multiplier, up to 1 (default 0.2; the house runs at 0.8)')
+    g.add_argument('--seconds', type=float, help="the pattern's length (each has its own default)")
+    g.add_argument('--loop', action='store_true', help='repeat until Ctrl-C')
+    g.add_argument('--host', help="the controller (default: glitter-ball.json's bench)")
     a = ap.parse_args()
     if a.cmd == 'list':
         for h in catalog.homes():
@@ -88,6 +102,8 @@ def main():
             music(a.match, a.occasion, a.video)
     elif a.cmd == 'trees':
         return trees_cmd(ap, a)
+    elif a.cmd == 'glitterball':
+        glitterball_cmd(ap, a)
     elif a.cmd == 'restring':
         from .restring import restring
         restring(a.home, a.run, a.count)
@@ -121,6 +137,35 @@ def trees_cmd(ap, a):
     print(f'{a.what}: {len(frames) * 0.025:.0f}s to {host} at level {a.level}' + (' (looping, Ctrl-C stops)' if a.loop else ''))
     sent = play(frames, host, a.level, T.controller.get('port', 4048), loop=a.loop)
     print(f'sent {sent} frames')
+
+
+def glitterball_cmd(ap, a):
+    from .glitterball import GlitterBall, PATTERNS, amps, model_picture, pattern_to, wiring_picture, report
+    B = GlitterBall(os.path.join(catalog.HOMES, a.home))
+    if a.what != 'model':
+        kw = {'seconds': a.seconds} if a.seconds else {}
+        if a.what.isdigit() and 1 <= int(a.what) <= B.N:
+            frames = pattern_to(B, int(a.what), **kw)
+        elif a.what in PATTERNS:
+            frames = PATTERNS[a.what](B, **kw)
+        else:
+            ap.error(f"glitterball: {a.what!r} is not model, a pattern ({', '.join(PATTERNS)}) or a cup from 1 to {B.N}")
+        if not 0 < a.level <= 1:
+            ap.error('glitterball: --level must be above 0 and at most 1')
+        from .ddp import play
+        bench = B.spec['bench']
+        host = a.host or bench['host']
+        print(f'{a.what}: {len(frames) * 0.025:.0f}s to {host} at level {a.level}, at most {amps(frames, a.level):.1f} A'
+              + (' (looping, Ctrl-C stops)' if a.loop else ''))
+        print(f"sent {play(frames, host, a.level, bench['port'], loop=a.loop)} frames")
+        return
+    out = os.path.join(catalog.ROOT, 'build', 'glitterball')
+    os.makedirs(out, exist_ok=True)
+    print('\n'.join(report(B)))
+    for name, draw in (('model', model_picture), ('wiring', wiring_picture)):
+        path = os.path.join(out, f'{name}.png')
+        draw(B, path)
+        print(path)
 
 
 if __name__ == '__main__':

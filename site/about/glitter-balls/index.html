@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-KQYBQLRBMP"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-KQYBQLRBMP');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Glitter balls · Pixelhome</title>
+<meta name="description" content="Building pixel props from clear plastic cups: 82 cups and 82 pixels a ball, with a 3D model to turn, open and light, the wiring order, the test plan and the build log.">
+<meta name="theme-color" content="#0b0a09">
+<link rel="canonical" href="https://pixelhome.app/about/glitter-balls/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pixelhome">
+<meta property="og:title" content="Building Pixelhome’s glitter balls">
+<meta property="og:description" content="Pixel props made of clear plastic cups: a 3D model to play with, the wiring, the tests and the build log.">
+<meta property="og:url" content="https://pixelhome.app/about/glitter-balls/">
+<meta property="og:image" content="https://pixelhome.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A single-story house at night, its roofline lit by orange and red pixel lights">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Building Pixelhome’s glitter balls">
+<meta name="twitter:description" content="Pixel props made of clear plastic cups: a 3D model to play with, the wiring, the tests and the build log.">
+<meta name="twitter:image" content="https://pixelhome.app/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/header.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="page">
+<!--sitehead-->
+
+<main class="doc aboutpage">
+  <div class="aboutgrid">
+    <nav class="aboutnav" aria-label="About">
+      <ul>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/about/making/">How it's made</a></li>
+        <li><a href="/about/hardware/">The hardware</a></li>
+        <li><a href="/about/glitter-balls/" aria-current="page">Glitter balls</a></li>
+      </ul>
+    </nav>
+    <div class="aboutmain">
+
+  <section class="intro">
+    <p class="kicker">About · In the workshop</p>
+    <h1>Glitter balls</h1>
+    <p class="lede">Clear plastic cups, zip-tied into a ball, with a pixel in the bottom of every one. The first is being
+      built now. This page is where I work out how they go together, where the pixels sit and how they test.</p>
+  </section>
+
+  <section id="model">
+    <h2>The model</h2>
+    <figure class="diagram boxfig gb" id="ball3d" aria-labelledby="gb-cap" data-model="/data/cjimti/glitter-ball.json">
+      <figcaption id="gb-cap">One ball, to scale · drag to turn it, click a cup</figcaption>
+      <div class="bx">
+        <div class="bx-stage" id="gb-stage">
+          <canvas id="gb-c" aria-label="3D model of the glitter ball. Drag to orbit, scroll or pinch to zoom, click a cup for its pixel."></canvas>
+          <div class="bx-views" role="group" aria-label="Camera">
+            <button type="button" data-view="ball" aria-pressed="true">Ball</button>
+            <button type="button" data-view="pole" aria-pressed="false">Pole</button>
+            <button type="button" data-view="top" aria-pressed="false">Into the top half</button>
+            <button type="button" data-view="bottom" aria-pressed="false">Into the bottom half</button>
+          </div>
+          <div class="bx-toggles gb-toggles">
+            <label><input type="checkbox" id="gb-cups" checked>Cups</label>
+            <label><input type="checkbox" id="gb-wire">Wire</label>
+            <label><input type="checkbox" id="gb-nums">Numbers</label>
+          </div>
+        </div>
+        <div class="bx-panel">
+          <section class="bx-group"><h4 id="gb-pl">Pattern</h4><div class="gb-pats" id="gb-pats" role="group" aria-labelledby="gb-pl"></div></section>
+          <section class="bx-group gb-sliders">
+            <label>Level <output id="gb-level-o"></output><input type="range" id="gb-level" min="5" max="100" value="100"></label>
+            <label>Open the ball <output id="gb-open-o"></output><input type="range" id="gb-open" min="0" max="300" step="5" value="0"></label>
+            <label>Pixel depth in the cup <output id="gb-depth-o"></output><input type="range" id="gb-depth" min="0" max="60" value="10"></label>
+            <div class="gb-per" role="group" aria-label="Pixels a cup"><span>Pixels a cup</span>
+              <button type="button" data-per="1" aria-pressed="true">1</button><button type="button" data-per="2" aria-pressed="false">2</button></div>
+          </section>
+          <section class="bx-detail gb-power"><span class="bx-kicker">Current, estimated</span>
+            <p><b id="gb-amps">–</b> now · <span id="gb-full">–</span> at full white</p>
+            <p class="bx-foot" id="gb-fuse"></p></section>
+          <section class="bx-detail"><span class="bx-kicker" id="gb-where">Loading</span>
+            <p id="gb-what" aria-live="polite">The 3D model loads as you scroll to it.</p>
+            <div class="gb-step"><button type="button" id="gb-prev" aria-label="Previous cup">←</button>
+              <input type="range" id="gb-k" min="1" max="82" value="1" aria-label="Cup, in wiring order">
+              <button type="button" id="gb-next" aria-label="Next cup">→</button></div>
+            <p class="bx-foot">Step along the wire with the arrows to see each pixel's cup as you fit it.</p></section>
+        </div>
+      </div>
+    </figure>
+  </section>
+
+  <section id="ball">
+    <h2>The cup sets the ball</h2>
+    <p>A cup is wider at the rim than at the base. Pack cups side by side and they all lean in toward one point, so the
+      taper decides how big the ball is and how many cups it takes. These are PET, the clear flexible kind: 90.2 mm
+      across the rim, 59 mm across the base, 77 mm tall. The wall leans 11.5° from the cup's axis.</p>
+    <ul class="stats">
+      <li><b>82</b><span>cups, 41 in each half</span></li>
+      <li><b>454 mm</b><span>across the ball, 17.9 inches, by the model</span></li>
+      <li><b>15 · 13 · 9 · 4</b><span>cups in each row of a half, from the seam to the pole</span></li>
+      <li><b>25 mm</b><span>the straight way in between the four cups at each pole, by the model</span></li>
+    </ul>
+    <p>The model works out how many cups would just fill each row: 15.4, 13.3, 9.4 and 4.0. The half I built by feel has 15,
+      13, 9 and 4, so every row is full. It also has neighbouring rows overlapping by up to 8 mm where two cups line
+      up, which flexible cups and zip ties can give. Nothing on a zip-tied ball is precise, so the sizes still need
+      checking against the real one.</p>
+  </section>
+
+  <section id="pixels">
+    <h2>Pixels and wiring</h2>
+    <p>The plan is one 12V WS2811 pixel a cup, the same kind as the roofline, pushed in through the base from inside the
+      ball. That makes 82 pixels on 246 channels.</p>
+    <ul>
+      <li><b>Order.</b> Data goes in by the top pole, round each row and out to the seam, across to the cup facing it, and
+        back the same way to the bottom pole.</li>
+      <li><b>The seam.</b> A plug between pixels 41 and 42 lets the ball come apart again.</li>
+      <li><b>Cable.</b> Neighbouring pixels are 53 to 60 mm apart in a straight line. Strings with 3 inches (76 mm) between pixels
+        reach with some slack. Ones with 2 inches (51 mm) don't.</li>
+      <li><b>Rain.</b> Cups in the top half open upward and will fill with water, so each needs a drain hole beside its
+        pixel.</li>
+    </ul>
+    <figure class="diagram" aria-labelledby="gb-map">
+      <figcaption id="gb-map">The wiring map: each half from its open side, where the pixels go in</figcaption>
+      <a href="/data/cjimti/glitter-ball-wiring.png"><img class="gb-map" src="/data/cjimti/glitter-ball-wiring.png" width="1520" height="830" loading="lazy" alt="Two flattened halves with the pole in the middle. The top half is numbered 1 to 41 from the pole out to the seam, the bottom half 42 to 82 from the seam in to the pole."></a>
+    </figure>
+  </section>
+
+  <section id="testing">
+    <h2>Testing</h2>
+    <p>Nothing is lit yet. The first tests run on my desk, on an ESP32 running
+      <a href="https://kno.wled.ge/">WLED</a> that takes patterns straight from a script. After that the ball goes on
+      port 3 of the <a href="/about/hardware/">controller</a>, apart from the show. A pixel on the house draws 45 mA at full white, so a ball should draw about 3.7 A, under the port's 5.2 A fuse.
+      Two balls on a port, or two pixels a cup, would be about 7.4 A, which is over it.</p>
+    <div class="tablewrap prose">
+      <table>
+        <thead><tr><th>Test</th><th>What it should show</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Measure a half, open side down</td><td>454 mm across, 226 mm tall</td><td>To do</td></tr>
+          <tr><td>The gap at the pole</td><td>About 25 mm: room for the cable</td><td>To do</td></tr>
+          <tr><td>One cup, one pixel, in the dark</td><td>The depth that lights the cup best, and whether one is enough</td><td>To do</td></tr>
+          <tr><td>The first half, 41 pixels on the desk</td><td>The order matches the map, about 1.9 A at full white</td><td>To do</td></tr>
+          <tr><td>The whole ball on port 3</td><td>About 3.7 A at full white, by the port's own sensor</td><td>To do</td></tr>
+          <tr><td>From the street, at night</td><td>It reads as a ball, not a blob, beside the roofline</td><td>To do</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="open">
+    <h2>Still to decide</h2>
+    <ul>
+      <li>How many balls, and where they go.</li>
+      <li>Whether they hang, stand on stakes or sit on the ground.</li>
+      <li>One pixel a cup or two, and how deep it sits.</li>
+      <li>How the base is cut, so the pixel stays put and the rain gets out.</li>
+    </ul>
+  </section>
+
+  <section id="log">
+    <h2>Build log</h2>
+    <ul class="pipe">
+      <li><b>December 19, 2026</b><span>Both halves of the first ball are zip-tied, 41 cups each. No pixels yet. Cup measured, ball
+        modelled.</span></li>
+    </ul>
+  </section>
+
+  <p class="pager"><a href="/about/hardware/">← The hardware</a><a href="/about/">About →</a></p>
+
+  <footer>
+    <p><a href="/">Back to the schedule</a> · <a href="https://github.com/cjimti/pixelhome">Source on GitHub</a> ·
+      Sequences and music <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Code MIT ·
+      <span class="version"></span></p>
+  </footer>
+    </div>
+  </div>
+</main>
+<script src="/about/nav.js" defer></script>
+<script src="/about/glitter-balls/ball.js" defer></script>
+</body>
+</html>

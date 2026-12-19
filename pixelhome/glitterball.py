@@ -1,0 +1,278 @@
+"""The glitter ball: a model of a ball of plastic cups, read from homes/<id>/glitter-ball.json.
+
+The ball is two halves of zip-tied cups, open ends out, with one pixel through each cup's base. glitter-ball.json has
+only what was measured: the cup, and how many cups are in each row of a half, from the seam to the pole. The rest
+follows from the cup's taper. Cups packed side by side all point at one centre, so a cup's walls, carried on to a
+point, meet at the middle of the ball, and that sets the ball's size. The first row lies on its side on the seam (as a
+half does on a table), the last row's cups touch each other round the pole, and the rows between are spaced evenly.
+The real ball is zip-tied and flexes: expect it to be out by some millimetres anywhere.
+
+Coordinates: mm from the ball's centre, y up through the poles, +z toward the viewer, the seam level at y = 0. Node
+index k is the k-th pixel in wiring order: in at the top pole, round each row and out to the seam, across to the cup
+opposite, then the same way back, mirrored, to the bottom pole.
+"""
+import json, os
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+from .fx import DT, nframes, hexc, light
+from .sparkle import Glitter
+
+HALVES = ('Top', 'Bottom')
+ROW_COLOURS = ('#ff3b2f', '#ffb02e', '#2fd05a', '#3f7bff')
+
+
+def unit(lat, az):
+    """Direction at lat radians above the seam and az radians round from +z toward +x."""
+    return np.stack([np.cos(lat) * np.sin(az), np.sin(lat), np.cos(lat) * np.cos(az)], -1)
+
+
+class GlitterBall:
+    def __init__(self, directory):
+        with open(os.path.join(directory, 'glitter-ball.json')) as f:
+            self.spec = json.load(f)
+        self.name, self.rows = self.spec['name'], self.spec['rows']
+        cup = self.spec['cup']
+        self.rim, self.base, self.height = cup['rim'] / 2, cup['base'] / 2, cup['height']    # radii, and the depth
+        self.half_angle = np.arctan((self.rim - self.base) / self.height)   # a wall's angle to the cup's axis
+        self.radius = self.rim / np.sin(self.half_angle)          # centre of the ball to the edge of a rim
+        self.rim_at = self.rim / np.tan(self.half_angle)          # ... to the middle of a cup's mouth
+        self.base_at = self.rim_at - self.height                  # ... to the middle of its base, where the pixel is
+
+        last = np.arccos(np.sin(self.half_angle) / np.sin(np.pi / self.rows[-1]))
+        self.row_lat = np.linspace(self.half_angle, last, len(self.rows))
+        lat, az, row, at = [], [], [], 0.0
+        for r in reversed(range(len(self.rows))):                 # pole to seam, each row from the cup nearest the last
+            n = self.rows[r]
+            turn = (np.round(at / (2 * np.pi / n)) + np.arange(n)) * 2 * np.pi / n
+            lat.append(np.full(n, self.row_lat[r])); az.append(turn); row.append(np.full(n, r))
+            at = turn[-1]
+        lat, az, row = (np.concatenate(v) for v in (lat, az, row))
+        self.lat = np.concatenate([lat, -lat[::-1]])
+        self.az = np.concatenate([az, az[::-1]]) % (2 * np.pi)
+        self.row = np.concatenate([row, row[::-1]])               # 0 at the seam
+        self.half = np.repeat([0, 1], len(lat))                   # index into HALVES
+        self.N = len(self.lat)
+        self.channels = self.N * 3
+        self.dir = unit(self.lat, self.az)                        # the way each cup faces
+        self.pos = self.dir * self.base_at                        # the pixels
+        self.hops = np.linalg.norm(np.diff(self.pos, axis=0), axis=1)     # straight from each pixel to the next
+
+    def fits(self, r):
+        """How many cups would just fill row r, as a number with a fraction: compare it with the row's real count."""
+        return np.pi / np.arcsin(min(1.0, np.sin(self.half_angle) / np.cos(self.row_lat[r])))
+
+    @property
+    def squeeze(self):
+        """How far (mm, at the rims) cups in neighbouring rows overlap where they line up: what the PET has to give."""
+        return (2 * self.half_angle - (self.row_lat[1] - self.row_lat[0])) * self.rim_at
+
+    @property
+    def pole_hole(self):
+        """Diameter (mm) of the straight way through between the last row's cups at a pole, at its narrowest."""
+        off = np.pi / 2 - self.row_lat[-1]
+        return 2 * (self.base_at * np.sin(off) - self.base * np.cos(off))
+
+    @property
+    def half_height(self):
+        """Height (mm) of one half standing on its open side."""
+        return self.radius * np.sin(min(np.pi / 2, self.row_lat[-1] + self.half_angle))
+
+    def circle(self, k, at, r, n=40):
+        """n points round a circle of radius r across cup k's axis, `at` mm from the ball's centre."""
+        d = self.dir[k]
+        a = np.cross(d, [0, 1, 0]); a /= np.linalg.norm(a)
+        b = np.cross(d, a)
+        t = np.linspace(0, 2 * np.pi, n, endpoint=False)[:, None]
+        return d * at + r * (np.cos(t) * a + np.sin(t) * b)
+
+
+def page_data(B):
+    """What the site's 3D model draws (site/about/glitter-balls/ball.js): sizes in mm, and per pixel in wiring order its
+    direction from the centre, half and row."""
+    return dict(cup=B.spec['cup'], rows=B.rows, radius=round(B.radius, 1), baseAt=round(B.base_at, 1),
+                poleHole=round(B.pole_hole, 1), halfHeight=round(B.half_height, 1), squeeze=round(B.squeeze, 1),
+                hops=np.round(B.hops, 1).tolist(), dir=np.round(B.dir, 4).ravel().tolist(), half=B.half.tolist(),
+                row=B.row.tolist())
+
+
+# ---------------------------------------------------------------------------
+# Pictures. A view is (right, up): the directions that go across and up the picture; the viewer is at right x up.
+
+FRONT = np.array([[1., 0, 0], [0, 1, 0]])
+ABOVE = np.array([[1., 0, 0], [0, 0, -1]])               # the viewer's side at the bottom
+INTO = (np.array([[1., 0, 0], [0, 0, 1]]),               # into the top half from its open side
+        np.array([[1., 0, 0], [0, 0, -1]]))              # ... and the bottom half
+
+SS = 2                                                   # drawn at twice the size and scaled down
+BG, INK, DIM = (12, 12, 16), (205, 200, 190), (120, 116, 110)
+
+
+def _font(size):
+    return ImageFont.load_default(size * SS)
+
+
+def _srgb(c):
+    return tuple(int(v) for v in np.clip(c, 0, 1) ** (1 / 2.2) * 255)
+
+
+def row_frame(B):
+    """Each row in its own colour."""
+    return np.array([light(hexc(ROW_COLOURS[r % len(ROW_COLOURS)]), 1.0) for r in B.row])
+
+
+def draw_ball(B, img, centre, scale, view, frame):
+    """The ball from outside: every cup facing the viewer, farthest first, lit by its pixel."""
+    right, up = view
+    toward = np.cross(right, up)
+    d = ImageDraw.Draw(img)
+
+    def flat(p):
+        return [(centre[0] + x, centre[1] - y) for x, y in zip(p @ right * scale, p @ up * scale)]
+    face = B.dir @ toward
+    for k in np.argsort(face):
+        if face[k] < 0.02:
+            continue
+        rim = flat(B.circle(k, B.rim_at, B.rim))
+        inside = img.copy()                              # what shows through the cup's mouth, and only there
+        i = ImageDraw.Draw(inside)
+        i.polygon(rim, fill=_srgb(frame[k] * 0.10))
+        i.polygon(flat(B.circle(k, B.base_at, B.base)), fill=_srgb(frame[k] * 0.35))
+        x, y = flat(B.pos[k][None])[0]
+        r = 7 * scale
+        i.ellipse([x - r, y - r, x + r, y + r], fill=_srgb(0.5 + frame[k] * 0.5))
+        mouth = Image.new('L', img.size)
+        ImageDraw.Draw(mouth).polygon(rim, fill=255)
+        img.paste(inside, (0, 0), mouth)
+        d.line(rim + rim[:1], fill=_srgb(0.12 + frame[k] * 0.5), width=2 * SS)
+
+
+def model_picture(B, path):
+    """The ball from the front and from above, each row in its colour."""
+    w, h, scale = 620 * SS, 680 * SS, 1.15 * SS
+    img = Image.new('RGB', (2 * w, h), BG)
+    d = ImageDraw.Draw(img)
+    for i, (view, label) in enumerate(((FRONT, 'front (the seam runs level across the middle)'), (ABOVE, 'from above'))):
+        c = (i * w + w // 2, h // 2)
+        draw_ball(B, img, c, scale, view, row_frame(B))
+        d.text((i * w + 16 * SS, 12 * SS), label, fill=INK, font=_font(15))
+    r, y = B.radius * scale, h - 42 * SS
+    x = w // 2
+    d.line([(x - r, y), (x + r, y)], fill=DIM, width=SS)
+    for e in (-r, r):
+        d.line([(x + e, y - 6 * SS), (x + e, y + 6 * SS)], fill=DIM, width=SS)
+    d.text((x, y + 18 * SS), f'{2 * B.radius:.0f} mm ({2 * B.radius / 25.4:.1f} in)', fill=INK, font=_font(15), anchor='mm')
+    img.resize((2 * w // SS, h // SS), Image.LANCZOS).save(path)
+
+
+def wiring_picture(B, path):
+    """Each half from its open side, flattened with the pole in the middle: the pixels' numbers, from 1, and the
+    string's way round. This is the side the pixels go in from."""
+    w, h = 760 * SS, 830 * SS
+    per = 345 * SS / (np.pi / 2)                          # pixels a radian from the pole
+    img = Image.new('RGB', (2 * w, h), BG)
+    d = ImageDraw.Draw(img)
+    for i, half in enumerate(HALVES):
+        ks = np.flatnonzero(B.half == i)
+        right, up = INTO[i]
+        cx, cy = i * w + w // 2, h // 2 + 24 * SS
+        flat = np.stack([B.dir[ks] @ right, B.dir[ks] @ up], 1)
+        flat /= np.linalg.norm(flat, axis=1)[:, None]
+        off = np.pi / 2 - np.abs(B.lat[ks])
+        xy = [(cx + x, cy - y) for x, y in flat * off[:, None] * per]
+        r = 23 * SS
+        for a, b in zip(xy, xy[1:]):
+            d.line([a, b], fill=INK, width=3 * SS)
+        for k, (x, y) in zip(ks, xy):
+            c = _srgb(row_frame(B)[k] * 0.35)
+            end = k in (ks[0], ks[-1])
+            d.ellipse([x - r, y - r, x + r, y + r], fill=c, outline=(255, 255, 255) if end else DIM, width=(4 if end else 1) * SS)
+            d.text((x, y), str(k + 1), fill=(255, 255, 255), font=_font(17), anchor='mm')
+        d.text((i * w + 16 * SS, 12 * SS), f'{half} half, looking into its open side: pixels {ks[0] + 1} to {ks[-1] + 1}',
+               fill=INK, font=_font(17))
+        note = ('data in at 1 by the pole, out at the seam' if i == 0 else 'data in at the seam, ends by the pole')
+        d.text((i * w + 16 * SS, 36 * SS), note, fill=DIM, font=_font(15))
+    img.resize((2 * w // SS, h // SS), Image.LANCZOS).save(path)
+
+
+def report(B):
+    """The numbers the model works out, as lines of text."""
+    inch = 25.4
+    out = [f'{B.N} cups and pixels, {B.channels} channels; a cup tapers {np.degrees(B.half_angle):.1f} degrees a side',
+           f'ball {2 * B.radius:.0f} mm ({2 * B.radius / inch:.1f} in) across the rims; a half on its open side stands '
+           f'{B.half_height:.0f} mm ({B.half_height / inch:.1f} in)',
+           f'hollow {2 * B.base_at:.0f} mm across between facing bases; straight way in at a pole {B.pole_hole:.0f} mm']
+    for r, n in enumerate(B.rows):
+        out.append(f'row {r + 1}: {n:2} cups, room for {B.fits(r):.1f}, {np.degrees(B.row_lat[r]):.0f} degrees from the seam')
+    out.append(f'neighbouring rows overlap up to {B.squeeze:.0f} mm at the rims where cups line up')
+    out.append(f'pixel to pixel {B.hops.min():.0f}-{B.hops.max():.0f} mm in a straight line')
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Test patterns for a real ball on the bench, (F, N, 3) PWM like a sequence's render(). The page's 3D model has the same.
+
+def pattern_rows(B, seconds=20):
+    """Each row in its colour, both halves alike: a pixel in the wrong row stands out."""
+    return np.repeat(row_frame(B)[None], nframes(seconds), 0)
+
+
+def pattern_wire(B, seconds=24):
+    """A comet along the string, its first pixel red: it should go round each row in turn and cross the seam once."""
+    out = []
+    for f in range(nframes(seconds)):
+        back = (f * DT * 18) % (B.N + 22) - np.arange(B.N)
+        frame = light(hexc('#fff4e0'), 0.08 + 0.92 * np.where(back >= 0, np.clip(1 - back / 14, 0, 1) ** 1.6, 0))
+        frame[0] = light(hexc('#ff2a1a'), 1.0)
+        out.append(frame)
+    return np.array(out)
+
+
+def pattern_sweep(B, seconds=21):
+    """A level band climbing the ball by height: if the model is right it stays level all the way round."""
+    out = []
+    for f in range(nframes(seconds)):
+        n, u = divmod(f * DT / 2.6, 1)
+        band = np.exp(-((B.dir[:, 1] - (u * 2.8 - 1.4)) / 0.24) ** 2)
+        out.append(light(hexc(ROW_COLOURS[int(n) % 4]), 0.14 + 0.86 * band))
+    return np.array(out)
+
+
+def pattern_glitter(B, seconds=24):
+    """Warm gold with cups flashing white."""
+    sparks = Glitter(B.N, 1)
+    return np.array([np.maximum(light(hexc('#ffa826'), np.full(B.N, 0.4)), light(hexc('#fff6e8'), sparks(f * DT, 0.12)))
+                     for f in range(nframes(seconds))])
+
+
+def pattern_test(B, seconds=12):
+    """Red, green, blue, white, 1.5 s each on every pixel: the colour order, and a dead channel."""
+    cols = np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 1]], float)
+    return np.array([np.repeat(cols[int(f * DT / 1.5) % 4][None], B.N, 0) for f in range(nframes(seconds))])
+
+
+def pattern_white(B, seconds=20):
+    """Every pixel at full white, for measuring the current."""
+    return np.ones((nframes(seconds), B.N, 3))
+
+
+def pattern_off(B, seconds=1):
+    """Black, then WLED goes back to its own effects 2.5 s later."""
+    return np.zeros((nframes(seconds), B.N, 3))
+
+
+def pattern_to(B, cup, seconds=20):
+    """The string as far as `cup` (from 1): those before it dim, `cup` blinking, for checking each as it's fitted."""
+    out = np.zeros((nframes(seconds), B.N, 3))
+    out[:, :cup - 1] = light(hexc('#ffe9c8'), 0.45)
+    out[:, cup - 1] = light(hexc('#ffffff'), 0.6 + 0.4 * np.sin(np.arange(len(out)) * DT * 6))
+    return out
+
+
+PATTERNS = {'glitter': pattern_glitter, 'sweep': pattern_sweep, 'wire': pattern_wire, 'rows': pattern_rows,
+            'test': pattern_test, 'white': pattern_white, 'off': pattern_off}
+PIXEL_MA = 45.3 / 0.8            # a pixel at full white and a level of 1 (HARDWARE.md measured 45.3 mA at 80%)
+
+
+def amps(frames, level):
+    """The most a pattern draws at a level, from the pixels measured on the house: (F, N, 3) PWM -> A."""
+    return float(frames.sum(axis=(1, 2)).max() / 3 * level * PIXEL_MA / 1000)
