@@ -39,7 +39,7 @@ function model(B) {
     const key = h + '/' + r;
     seen[key] = (seen[key] || 0) + 1;
     cups.push({ k, d, h, r, nth: seen[key], i: k - h * NH, q: new THREE.Quaternion().setFromUnitVectors(UP, d),
-      lat: Math.asin(d.y), az: Math.atan2(d.x, d.z), side: V(0, 1, 0).cross(d).normalize(), seed: Math.abs(Math.sin(k * 127.1 + 3.7) * 43758.5453) % 1 });
+      lat: Math.asin(d.y), az: Math.atan2(d.x, d.z), seed: Math.abs(Math.sin(k * 127.1 + 3.7) * 43758.5453) % 1 });
   }
 
   // ---------- geometry: one cup, its base at 0 and its mouth up +y ----------
@@ -86,16 +86,16 @@ function model(B) {
     const mine = cups.filter(c => c.h === h), g = new THREE.Group();
     const inst = (geo, mat, n) => { const m = new THREE.InstancedMesh(geo, mat, n); m.frustumCulled = false; g.add(m); return m; };
     const glass = inst(cupGeo, glassMat, NH), glow = inst(cupGeo, glowMat, NH);
-    const bulbs = inst(bulbGeo, bulbMat, 2 * NH), bodies = inst(bodyGeo, bodyMat, 2 * NH);
+    const bulbs = inst(bulbGeo, bulbMat, NH), bodies = inst(bodyGeo, bodyMat, NH);
     mine.forEach((c, i) => {
       m4.compose(c.d.clone().multiplyScalar(B.baseAt), c.q, one);
       glass.setMatrixAt(i, m4); glow.setMatrixAt(i, m4);
       glow.setColorAt(i, tint.set(0));
     });
-    for (let i = 0; i < 2 * NH; i++) bulbs.setColorAt(i, tint.set(0));
+    for (let i = 0; i < NH; i++) bulbs.setColorAt(i, tint.set(0));
     const hg = new THREE.BufferGeometry();
-    hg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(2 * NH * 3), 3));
-    hg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(2 * NH * 3), 3));
+    hg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NH * 3), 3));
+    hg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(NH * 3), 3));
     const halos = new THREE.Points(hg, new THREE.PointsMaterial({ size: 230, map: halo, vertexColors: true, opacity: 1, fog: false, ...add }));
     halos.frustumCulled = false; g.add(halos);
     // the wire, behind the pixels inside the ball; one stretch of tube per hop so it can stop at the chosen pixel
@@ -110,23 +110,19 @@ function model(B) {
   const ring = new THREE.Mesh(new THREE.TorusGeometry(rim, 1.8, 8, 48).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff6a1f, fog: false }));
 
   // ---------- state ----------
-  const S = { pat: reduce ? 'rows' : 'glitter', level: 1, open: 0, depth: B.pixel.lip_from_tip, per: 1, k: 0, picked: false, view: 'ball' };
+  const S = { pat: reduce ? 'rows' : 'glitter', level: 1, open: 0, depth: B.pixel.lip_from_tip, k: 0, picked: false, view: 'ball' };
 
   const TIP = 7.8;                                // a bulb's middle to its tip
-  function place() {                              // the pixels, for how far their tips stand in the cup and how many a cup
+  function place() {                              // the pixels, for how far their tips stand in the cup
     for (const H of halves) {
       const p = H.halos.geometry.attributes.position;
       H.mine.forEach((c, i) => {
-        for (let j = 0; j < 2; j++) {
-          const n = 2 * i + j, off = S.per === 2 ? (j ? 13 : -13) : 0, size = j < S.per ? 1 : 0;
-          const at = c.d.clone().multiplyScalar(B.baseAt + S.depth - TIP).addScaledVector(c.side, off);
-          H.bulbs.setMatrixAt(n, m4.compose(at, c.q, V(size, size * 1.3, size)));
-          H.bodies.setMatrixAt(n, m4.compose(at.clone().addScaledVector(c.d, -14), c.q, V(size, size, size)));
-          p.setXYZ(n, at.x, at.y, at.z);
-        }
+        const at = c.d.clone().multiplyScalar(B.baseAt + S.depth - TIP);
+        H.bulbs.setMatrixAt(i, m4.compose(at, c.q, V(1, 1.3, 1)));
+        H.bodies.setMatrixAt(i, m4.compose(at.clone().addScaledVector(c.d, -14), c.q, one));
+        p.setXYZ(i, at.x, at.y, at.z);
       });
       H.bulbs.instanceMatrix.needsUpdate = H.bodies.instanceMatrix.needsUpdate = p.needsUpdate = true;
-      H.halos.geometry.setDrawRange(0, 2 * NH);
     }
   }
 
@@ -182,8 +178,6 @@ function model(B) {
     S.open = v;
   });
   slider('gb-depth', v => v + ' mm', v => { S.depth = v; place(); });
-  const perBtns = [...fig.querySelectorAll('[data-per]')];
-  perBtns.forEach(b => b.addEventListener('click', () => { S.per = +b.dataset.per; press(perBtns, x => x === b); place(); paintSel(); }));
   $('gb-cups').addEventListener('change', e => halves.forEach(H => { H.glass.visible = H.glow.visible = e.target.checked; }));
   $('gb-wire').addEventListener('change', paintSel);
 
@@ -215,9 +209,9 @@ function model(B) {
     });
     $('gb-where').textContent = `Cup ${c.k + 1} of ${N}`;
     const where = `${HALF[c.h]} half, row ${c.r + 1}${c.r === 0 ? ' (the seam)' : c.r === B.rows.length - 1 ? ' (the pole)' : ''}, cup ${c.nth} of ${B.rows[c.r]}.`;
-    const ch = 3 * S.per * c.k + 1;
+    const ch = 3 * c.k + 1;
     const next = c.k === N - 1 ? 'The last one.' : `The next is ${Math.round(B.hops[c.k])} mm away${c.k === NH - 1 ? ', across the seam: the plug goes here' : ''}.`;
-    $('gb-what').textContent = `${where} The ball's channels ${ch}–${ch + 3 * S.per - 1}. ${next}`;
+    $('gb-what').textContent = `${where} The ball's channels ${ch}–${ch + 2}. ${next}`;
   }
   $('gb-k').addEventListener('input', e => choose(+e.target.value - 1, true));
   $('gb-prev').addEventListener('click', () => choose(S.k - 1, true));
@@ -296,23 +290,19 @@ function model(B) {
         col.setRGB(...pwm.map(v => v ** (1 / 2.2)));
         const out = inside ? 0.8 : 0.5 + 1.3 * Math.max(0, c.d.dot(dirCam)) ** 1.5;      // a cup throws its light out of its mouth
         H.glow.setColorAt(i, tint.copy(col).multiplyScalar(out));
-        for (let j = 0; j < 2; j++) {
-          hc.setXYZ(2 * i + j, ...(j < S.per ? [col.r * out, col.g * out, col.b * out] : [0, 0, 0]));
-          H.bulbs.setColorAt(2 * i + j, tint.copy(col).lerp(WHITE, 0.45 * Math.max(col.r, col.g, col.b)).addScalar(0.1));
-        }
+        hc.setXYZ(i, col.r * out, col.g * out, col.b * out);
+        H.bulbs.setColorAt(i, tint.copy(col).lerp(WHITE, 0.45 * Math.max(col.r, col.g, col.b)).addScalar(0.1));
         const l = H.labels[i];
         l.visible = $('gb-nums').checked && (inside || c.d.dot(dirCam) > 0.2);
       });
       H.glow.instanceColor.needsUpdate = H.bulbs.instanceColor.needsUpdate = hc.needsUpdate = true;
     }
-    sum += load * MA * S.per / 1000; count++;
+    sum += load * MA / 1000; count++;
     if (now - meter > 250) {
-      const full = N * 3 * MA * S.per / 1000;
-      $('gb-amps').textContent = (sum / count).toFixed(1) + ' A';
+      const full = N * 3 * MA / 1000, now1 = sum / count;
+      $('gb-amps').textContent = now1.toFixed(1) + ' A';
       $('gb-full').textContent = full.toFixed(1) + ' A';
-      $('gb-fuse').textContent = full > FUSE ? `Over a port's ${FUSE} A fuse at full white: it would need two ports, or power fed in separately.`
-        : `A port's fuse is ${FUSE} A. At the house's 80% brightness.`;
-      $('gb-fuse').classList.toggle('over', full > FUSE);
+      $('gb-fuse').textContent = `One ball a port, behind its ${FUSE} A fuse, at the house's 80% brightness. All ${B.balls} balls: ${(B.balls * now1).toFixed(1)} A now, ${(B.balls * full).toFixed(1)} A at full white.`;
       meter = now; sum = count = 0;
     }
     renderer.render(scene, camera);

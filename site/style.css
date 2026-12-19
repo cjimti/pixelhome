@@ -418,18 +418,15 @@ body.page { height: auto; overflow: visible; }
 /* the glitter ball in 3D (site/about/glitter-balls/ball.js), on the box's stage and panel */
 .gb-toggles { top: auto; bottom: 10px; }
 .gb-pats { display: flex; flex-wrap: wrap; gap: 6px; }
-.gb-pats button, .gb-per button, .gb-step button { font: 500 13px var(--body); color: var(--ink); background: var(--raised);
+.gb-pats button, .gb-step button { font: 500 13px var(--body); color: var(--ink); background: var(--raised);
   border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
-.gb-pats button:hover, .gb-per button:hover, .gb-step button:hover { border-color: var(--muted); }
-.gb-pats button[aria-pressed="true"], .gb-per button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.gb-pats button:hover, .gb-step button:hover { border-color: var(--muted); }
+.gb-pats button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 .gb-sliders { display: grid; gap: 10px; }
 .gb-sliders label { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: 13px; }
 .gb-sliders output { font: 400 12px var(--mono); color: var(--muted); }
 .gb-sliders input { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--accent); }
-.gb-per { display: flex; align-items: center; gap: 6px; font-size: 13px; }
-.gb-per span { margin-right: auto; }
 .gb-power b { font: 700 22px/1 var(--display); color: var(--accent); }
-.gb-power .over { color: #ff4d6d; }
 .gb-step { display: flex; align-items: center; gap: 8px; }
 .gb-step input { flex: 1; min-width: 0; accent-color: var(--accent); }
 @container (min-width: 760px) { .gb .bx-stage { height: 700px; } .gb .bx-panel { max-height: 700px; } }

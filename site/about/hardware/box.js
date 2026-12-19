@@ -50,7 +50,7 @@ function model() {
     { chips: ['house', '369 px', 'ch 1171–2277'], text: 'Porch Front, then Porch Right, then Right. Far-end injection from fuse 2 at the free end of Right.' },
   ];
   for (let i = 0; i < 8; i++) {
-    const p = PORTS[i] || { chips: ['spare'], text: 'Wired out to its gland, not connected to any pixels yet.' };
+    const p = PORTS[i] || { chips: ['glitter ball'], text: 'Set aside for a glitter ball. Wired out to its gland, not connected to any pixels yet.' };
     INFO['port' + (i + 1)] = { group: 'port', n: i + 1, name: 'Port ' + (i + 1), chips: [...p.chips, '18 AWG'],
       text: `${p.text} A 3-conductor cable (V+, data, ground). On the board: column ${(i >> 1) + 1}, ${i & 1 ? 'bottom' : 'top'}. Gland: ${GLAND_POS[i]}.` };
   }
