@@ -32,7 +32,7 @@ Made before the cup goes in the ball:
 |----------|--------:|---------:|-------|------|
 | pixel    | 12.1 mm | 1        | middle of the base | a 1/8"-1/2" step bit, to its second-to-last step |
 | drain    | small   | 4        | edge of the base, equally spaced; **top half's cups only** | the same bit |
-| zip ties | 2 mm    | about 11 | along the rim, about every inch | a hole punch |
+| zip ties | 2 mm    | roughly 11 | along the rim, roughly every inch, by eye | a hole punch |
 
 - **Pixel**: the bit's last step, about 12.7 mm, still works but leaves the pixel a bit loose. The pixels have a small lip
   about 13.5 mm back from the tip (it seems to be standard on 12 mm WS2811 bullets), which sets how far they go in.
@@ -40,10 +40,10 @@ Made before the cup goes in the ball:
   its 41 cups, always below the pixel, and almost nothing in a cup turned so that one hole is at its lowest side. The model draws them
   at the bit's first step, 1/8" (3.2 mm), 3 mm in from the edge; neither is measured. Row 1's lower walls lie level in the
   model, so those cups hold next to nothing either way.
-- **Zip ties**: punching more than needed is faster than working out where they go. The model draws them through the
-  middle of the 5 mm rim.
+- **Zip ties**: the spacing isn't measured or calculated. It's for ease and speed of assembly: punching more than needed is
+  faster than working out where they go. The model spaces them evenly, through the middle of the 5 mm rim.
 
-A ball comes to 82 pixel holes, 164 drains and about 900 punched holes.
+A ball comes to 82 pixel holes, 164 drains and something like 900 punched holes.
 
 ## The ball
 

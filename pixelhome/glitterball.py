@@ -80,7 +80,7 @@ class GlitterBall:
 
     @property
     def ties(self):
-        """Punched holes round a rim, at about the spacing they're punched by eye."""
+        """Punched holes round a rim, as the model draws them: evenly spaced. Real ones are punched by eye, roughly an inch apart."""
         return round(2 * np.pi * self.rim / self.spec['holes']['tie']['spacing'])
 
     def water(self, r, turn=None, n=2000):
@@ -226,7 +226,7 @@ def report(B):
     out.append(f'neighbouring rows overlap up to {B.squeeze:.0f} mm at the rims where cups line up')
     top, drains = sum(B.rows), B.spec['holes']['drain']['count']
     dry = [sum(n * B.water(r, t) for r, n in enumerate(B.rows)) for t in (None, np.pi / drains, 0)]
-    out.append(f'holes a ball: {B.N} for pixels, {top * drains} drains (top half), {B.N * B.ties} for ties ({B.ties} a cup)')
+    out.append(f'holes a ball: {B.N} for pixels, {top * drains} drains (top half), roughly {round(B.N * B.ties, -2)} for ties ({B.ties} a cup, by eye)')
     out.append(f'rain standing in the top half: {dry[0] / 1000:.1f} l with no drain holes, at most {dry[1]:.0f} ml with {drains} a '
                f'cup, {dry[2]:.1f} ml with one at each cup\'s lowest side')
     out.append(f'pixel to pixel {B.hops.min():.0f}-{B.hops.max():.0f} mm in a straight line')

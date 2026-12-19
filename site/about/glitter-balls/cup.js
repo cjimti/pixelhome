@@ -52,7 +52,7 @@ function draw(B) {
   const floors = [floor(false), floor(true)];
   part(lathe([[base - 1, 0], [base - 0.3, 0.3], [base, 1], [w, tall - lip]]));
   part(lathe([[w, tall - lip], [rim, tall - lip]]));
-  const pitch = 2 * Math.PI / ties, half = 3 / rim;                 // the lip's band: a small piece round each hole, plain between
+  const pitch = 2 * Math.PI / ties, half = 3 / rim;                 // evenly spaced here, by eye on a real cup. The lip's band: a small piece round each hole, plain between
   for (let i = 0; i < ties; i++) {
     const s = new THREE.Shape([[-3, 0], [3, 0], [3, lip], [-3, lip]].map(p => new THREE.Vector2(...p)));
     s.holes.push(new THREE.Path().absarc(0, lip / 2, tie.diameter / 2, 0, 2 * Math.PI, true));
@@ -124,7 +124,7 @@ function draw(B) {
     tall: [() => facing(V(rim + 10, tall / 2, 0)), mm(tall)], tip: [() => facing(V(19, tip / 2 - 1, 0)), mm(tip)],
     hole: [() => V(0, 0, 0), mm(pixel.diameter), 'hole'],
     drain: [() => V(drainAt * Math.sin(around[0]), 0, drainAt * Math.cos(around[0])), `${mm(drain.diameter)} × ${drain.count}`, 'drain'],
-    tie: [() => tieAt(0), mm(tie.diameter), 'tie'], gap: [() => V(rim * Math.sin(pitch / 2), tall - lip - 13, rim * Math.cos(pitch / 2)), 'about 1 inch apart', 'tie'],
+    tie: [() => tieAt(0), mm(tie.diameter), 'tie'], gap: [() => V(rim * Math.sin(pitch / 2), tall - lip - 13, rim * Math.cos(pitch / 2)), 'roughly 1 inch, by eye', 'tie'],
   };
   const tags = Object.fromEntries(Object.entries(TAGS).map(([id, [at, text, c]]) => {
     const el = document.createElement('span');
