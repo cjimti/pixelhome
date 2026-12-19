@@ -67,8 +67,8 @@ gtag('config', 'G-KQYBQLRBMP');
           <div class="bx-views" role="group" aria-label="Camera">
             <button type="button" data-view="ball" aria-pressed="true">Ball</button>
             <button type="button" data-view="pole" aria-pressed="false">Pole</button>
-            <button type="button" data-view="top" aria-pressed="false">Into the top half</button>
             <button type="button" data-view="bottom" aria-pressed="false">Into the bottom half</button>
+            <button type="button" data-view="top" aria-pressed="false">Into the top half</button>
           </div>
           <div class="bx-toggles gb-toggles">
             <label><input type="checkbox" id="gb-cups" checked>Cups</label>
@@ -81,7 +81,7 @@ gtag('config', 'G-KQYBQLRBMP');
           <section class="bx-group gb-sliders">
             <label>Level <output id="gb-level-o"></output><input type="range" id="gb-level" min="5" max="100" value="100"></label>
             <label>Open the ball <output id="gb-open-o"></output><input type="range" id="gb-open" min="0" max="300" step="5" value="0"></label>
-            <label>Pixel depth in the cup <output id="gb-depth-o"></output><input type="range" id="gb-depth" min="0" max="60" value="10"></label>
+            <label>Pixel tip above the base <output id="gb-depth-o"></output><input type="range" id="gb-depth" min="0" max="60" step="0.5" value="13.5"></label>
             <div class="gb-per" role="group" aria-label="Pixels a cup"><span>Pixels a cup</span>
               <button type="button" data-per="1" aria-pressed="true">1</button><button type="button" data-per="2" aria-pressed="false">2</button></div>
           </section>
@@ -116,22 +116,70 @@ gtag('config', 'G-KQYBQLRBMP');
       checking against the real one.</p>
   </section>
 
+  <section id="cup">
+    <h2>Drilling a cup</h2>
+    <p>Every cup gets its holes before it goes in the ball: one for the pixel, small ones to let the rain out, and a ring
+      of punched ones for the zip ties.</p>
+    <figure class="diagram boxfig gb" id="cup3d" aria-labelledby="gc-cap" data-model="/data/cjimti/glitter-ball.json">
+      <figcaption id="gc-cap">One cup, to scale · drag to turn it</figcaption>
+      <div class="bx">
+        <div class="bx-stage" id="gc-stage">
+          <canvas id="gc-c" aria-label="3D model of one cup with its holes. Drag to orbit, scroll or pinch to zoom."></canvas>
+          <div class="bx-tags" id="gc-tags" aria-hidden="true"></div>
+          <div class="bx-views" role="group" aria-label="View">
+            <button type="button" data-view="cup" aria-pressed="true">Cup</button>
+            <button type="button" data-view="drain" aria-pressed="false">Base</button>
+            <button type="button" data-view="hole" aria-pressed="false">Pixel, cut away</button>
+            <button type="button" data-view="tie" aria-pressed="false">Rim</button>
+          </div>
+          <div class="bx-toggles gb-toggles">
+            <label><input type="checkbox" id="gc-pixel" checked>Pixel</label>
+            <label><input type="checkbox" id="gc-top" checked>Top-half cup</label>
+          </div>
+        </div>
+        <div class="bx-panel">
+          <section class="bx-detail gb-hole" data-hole="hole" style="--c: var(--hole)"><span class="bx-kicker">1 · The pixel</span>
+            <b>12.1 mm, one</b>
+            <p>In the middle of the base, with a 1/8 to 1/2 inch step bit. I stop at the second-to-last step, about 12.1 mm.
+              The last one, about 12.7 mm, still works, but the pixel is a bit loose.</p></section>
+          <section class="bx-detail gb-hole" data-hole="drain" style="--c: var(--drain)"><span class="bx-kicker">2 · The drains</span>
+            <b>Four small ones</b>
+            <p>At the edge of the base, equally spaced, with the same bit. They're drawn here at its first step,
+              1/8 inch. Only cups in the top half need them.</p></section>
+          <section class="bx-detail gb-hole" data-hole="tie" style="--c: var(--tie)"><span class="bx-kicker">3 · The zip ties</span>
+            <b>2 mm, roughly every inch</b>
+            <p>Along the rim, with a hole punch, by eye. I don't measure. The model spaces them evenly, 11 to a cup, but
+              real cups vary.</p></section>
+          <p class="bx-foot" id="gc-note"></p>
+        </div>
+      </div>
+    </figure>
+    <ul>
+      <li><b>The pixel's lip.</b> These 12 mm bullet pixels have a small lip about 13.5 mm back from the tip. Every WS2811
+        one I've seen has it. It sets how far the pixel goes in, so the tip stands about 13.5 mm above the base.</li>
+      <li><b>The drains.</b> With no holes, the top half's cups would hold about 3.3 litres of rain, by the model. Four small
+        ones leave 40 ml at most across all 41, and almost nothing in a cup turned so that one hole is at its
+        lowest side.</li>
+      <li><b>The punched holes.</b> The inch is a rough guide, not a calculation. It's there for ease and speed of
+        assembly: punching more holes than I need is faster than working out where they should go, and there's usually one
+        close to where two cups touch.</li>
+    </ul>
+  </section>
+
   <section id="pixels">
     <h2>Pixels and wiring</h2>
     <p>The plan is one 12V WS2811 pixel a cup, the same kind as the roofline, pushed in through the base from inside the
       ball. That makes 82 pixels on 246 channels.</p>
     <ul>
-      <li><b>Order.</b> Data goes in by the top pole, round each row and out to the seam, across to the cup facing it, and
-        back the same way to the bottom pole.</li>
+      <li><b>Order.</b> Pixel 1 is in the bottom half. Data goes in by the bottom pole, round each row and up to the seam, across to
+        the cup facing it, and on the same way to the top pole.</li>
       <li><b>The seam.</b> A plug between pixels 41 and 42 lets the ball come apart again.</li>
       <li><b>Cable.</b> Neighbouring pixels are 53 to 60 mm apart in a straight line. Strings with 3 inches (76 mm) between pixels
         reach with some slack. Ones with 2 inches (51 mm) don't.</li>
-      <li><b>Rain.</b> Cups in the top half open upward and will fill with water, so each needs a drain hole beside its
-        pixel.</li>
     </ul>
     <figure class="diagram" aria-labelledby="gb-map">
       <figcaption id="gb-map">The wiring map: each half from its open side, where the pixels go in</figcaption>
-      <a href="/data/cjimti/glitter-ball-wiring.png"><img class="gb-map" src="/data/cjimti/glitter-ball-wiring.png" width="1520" height="830" loading="lazy" alt="Two flattened halves with the pole in the middle. The top half is numbered 1 to 41 from the pole out to the seam, the bottom half 42 to 82 from the seam in to the pole."></a>
+      <a href="/data/cjimti/glitter-ball-wiring.png"><img class="gb-map" src="/data/cjimti/glitter-ball-wiring.png" width="1520" height="830" loading="lazy" alt="Two flattened halves with the pole in the middle. The bottom half is numbered 1 to 41 from the pole out to the seam, the top half 42 to 82 from the seam in to the pole."></a>
     </figure>
   </section>
 
@@ -147,8 +195,8 @@ gtag('config', 'G-KQYBQLRBMP');
         <tbody>
           <tr><td>Measure a half, open side down</td><td>454 mm across, 226 mm tall</td><td>To do</td></tr>
           <tr><td>The gap at the pole</td><td>About 25 mm: room for the cable</td><td>To do</td></tr>
-          <tr><td>One cup, one pixel, in the dark</td><td>The depth that lights the cup best, and whether one is enough</td><td>To do</td></tr>
-          <tr><td>The first half, 41 pixels on the desk</td><td>The order matches the map, about 1.9 A at full white</td><td>To do</td></tr>
+          <tr><td>One cup, one pixel, in the dark</td><td>Whether one pixel, at the depth its lip sets, lights the whole cup</td><td>To do</td></tr>
+          <tr><td>The bottom half, pixels 1 to 41, on the desk</td><td>The order matches the map, about 1.9 A at full white</td><td>To do</td></tr>
           <tr><td>The whole ball on port 3</td><td>About 3.7 A at full white, by the port's own sensor</td><td>To do</td></tr>
           <tr><td>From the street, at night</td><td>It reads as a ball, not a blob, beside the roofline</td><td>To do</td></tr>
         </tbody>
@@ -161,8 +209,7 @@ gtag('config', 'G-KQYBQLRBMP');
     <ul>
       <li>How many balls, and where they go.</li>
       <li>Whether they hang, stand on stakes or sit on the ground.</li>
-      <li>One pixel a cup or two, and how deep it sits.</li>
-      <li>How the base is cut, so the pixel stays put and the rain gets out.</li>
+      <li>One pixel a cup or two.</li>
     </ul>
   </section>
 
@@ -170,7 +217,7 @@ gtag('config', 'G-KQYBQLRBMP');
     <h2>Build log</h2>
     <ul class="pipe">
       <li><b>December 19, 2026</b><span>Both halves of the first ball are zip-tied, 41 cups each. No pixels yet. Cup measured, ball
-        modelled.</span></li>
+        modelled, its holes written up, and pixel 1 set in the bottom half.</span></li>
     </ul>
   </section>
 
@@ -185,6 +232,8 @@ gtag('config', 'G-KQYBQLRBMP');
   </div>
 </main>
 <script src="/about/nav.js" defer></script>
+<script src="/about/glitter-balls/load.js" defer></script>
 <script src="/about/glitter-balls/ball.js" defer></script>
+<script src="/about/glitter-balls/cup.js" defer></script>
 </body>
 </html>

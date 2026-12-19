@@ -24,6 +24,27 @@ PET, the flexible plastic, clear.
 
 The model takes the 90.2 mm as the outside of the lip, and doesn't use the lip itself.
 
+### Its holes
+
+Made before the cup goes in the ball:
+
+| hole     | size    | how many | where | with |
+|----------|--------:|---------:|-------|------|
+| pixel    | 12.1 mm | 1        | middle of the base | a 1/8"-1/2" step bit, to its second-to-last step |
+| drain    | small   | 4        | edge of the base, equally spaced; **top half's cups only** | the same bit |
+| zip ties | 2 mm    | roughly 11 | along the rim, roughly every inch, by eye | a hole punch |
+
+- **Pixel**: the bit's last step, about 12.7 mm, still works but leaves the pixel a bit loose. The pixels have a small lip
+  about 13.5 mm back from the tip (it seems to be standard on 12 mm WS2811 bullets), which sets how far they go in.
+- **Drains**: not perfect, but enough. With none, the top half would hold 3.3 l of rain. Four leave at most 41 ml across
+  its 41 cups, always below the pixel, and almost nothing in a cup turned so that one hole is at its lowest side. The model draws them
+  at the bit's first step, 1/8" (3.2 mm), 3 mm in from the edge; neither is measured. Row 1's lower walls lie level in the
+  model, so those cups hold next to nothing either way.
+- **Zip ties**: the spacing isn't measured or calculated. It's for ease and speed of assembly: punching more than needed is
+  faster than working out where they go. The model spaces them evenly, through the middle of the 5 mm rim.
+
+A ball comes to 82 pixel holes, 164 drains and something like 900 punched holes.
+
 ## The ball
 
 Each half has four rows, 41 cups. Two halves make 82 cups.
@@ -59,15 +80,15 @@ model's assumption; the test ball (#188) decides whether it's bright enough.
 
 `wiring.png` numbers every cup as seen looking into each half's open side, the side the pixels go in from.
 
-- **Top half, 1-41**: data comes in by the pole, goes round row 4, then rows 3 and 2, and ends in row 1 at the seam.
-- **Bottom half, 42-82**: starts in the cup facing pixel 41 across the seam and goes back the same way, mirrored, to the
+- **Bottom half, 1-41**: data comes in by the pole, goes round row 4, then rows 3 and 2, and ends in row 1 at the seam.
+- **Top half, 42-82**: starts in the cup facing pixel 41 across the seam and goes back the same way, mirrored, to the
   pole.
 - **At the seam**: a 3-pin plug between 41 and 42, so the ball still opens. The model has the halves' first rows facing
   cup to cup, which also gives 15 places to tie them together.
 - **Cable between pixels**: neighbours are 53-60 mm apart in a straight line. Strings with 3" (76 mm) of cable between
   pixels reach with some slack; 2" (51 mm) ones don't.
-- **Rain**: cups in the top half open upward and will hold water. Give each a drain hole beside the pixel, and keep
-  the seam's plug off the bottom of the ball.
+- **Rain**: the top half's cups drain into the hollow, and the water leaves through the bottom half. Keep the seam's plug
+  up at the seam, out of the bottom of the ball.
 
 ## Power
 

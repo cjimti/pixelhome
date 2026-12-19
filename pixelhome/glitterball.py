@@ -1,15 +1,15 @@
 """The glitter ball: a model of a ball of plastic cups, read from homes/<id>/glitter-ball.json.
 
 The ball is two halves of zip-tied cups, open ends out, with one pixel through each cup's base. glitter-ball.json has
-only what was measured: the cup, and how many cups are in each row of a half, from the seam to the pole. The rest
-follows from the cup's taper. Cups packed side by side all point at one centre, so a cup's walls, carried on to a
+only what was measured: the cup, the holes made in it, the pixel, and how many cups are in each row of a half, from the
+seam to the pole. The rest follows from the cup's taper. Cups packed side by side all point at one centre, so a cup's walls, carried on to a
 point, meet at the middle of the ball, and that sets the ball's size. The first row lies on its side on the seam (as a
 half does on a table), the last row's cups touch each other round the pole, and the rows between are spaced evenly.
 The real ball is zip-tied and flexes: expect it to be out by some millimetres anywhere.
 
 Coordinates: mm from the ball's centre, y up through the poles, +z toward the viewer, the seam level at y = 0. Node
-index k is the k-th pixel in wiring order: in at the top pole, round each row and out to the seam, across to the cup
-opposite, then the same way back, mirrored, to the bottom pole.
+index k is the k-th pixel in wiring order: in at the bottom pole, round each row and out to the seam, across to the cup
+opposite, then the same way back, mirrored, to the top pole.
 """
 import json, os
 import numpy as np
@@ -17,7 +17,8 @@ from PIL import Image, ImageDraw, ImageFont
 from .fx import DT, nframes, hexc, light
 from .sparkle import Glitter
 
-HALVES = ('Top', 'Bottom')
+HALVES = ('Bottom', 'Top')                                # in wiring order
+DRAIN_INSET = 3                                           # mm from the base's edge to a drain hole's middle, by eye
 ROW_COLOURS = ('#ff3b2f', '#ffb02e', '#2fd05a', '#3f7bff')
 
 
@@ -47,7 +48,7 @@ class GlitterBall:
             lat.append(np.full(n, self.row_lat[r])); az.append(turn); row.append(np.full(n, r))
             at = turn[-1]
         lat, az, row = (np.concatenate(v) for v in (lat, az, row))
-        self.lat = np.concatenate([lat, -lat[::-1]])
+        self.lat = np.concatenate([-lat, lat[::-1]])
         self.az = np.concatenate([az, az[::-1]]) % (2 * np.pi)
         self.row = np.concatenate([row, row[::-1]])               # 0 at the seam
         self.half = np.repeat([0, 1], len(lat))                   # index into HALVES
@@ -77,6 +78,24 @@ class GlitterBall:
         """Height (mm) of one half standing on its open side."""
         return self.radius * np.sin(min(np.pi / 2, self.row_lat[-1] + self.half_angle))
 
+    @property
+    def ties(self):
+        """Punched holes round a rim, as the model draws them: evenly spaced. Real ones are punched by eye, roughly an inch apart."""
+        return round(2 * np.pi * self.rim / self.spec['holes']['tie']['spacing'])
+
+    def water(self, r, turn=None, n=2000):
+        """Rain (ml) left standing in a top-half cup of row r: with the nearest drain hole `turn` radians round from the
+        cup's lowest side, or with no drain holes (None)."""
+        tilt, drain = self.row_lat[r], self.spec['holes']['drain']
+        level = self.height * np.sin(tilt) - self.rim * np.cos(tilt)     # the mouth's lowest edge, up from the base's middle
+        if turn is not None:
+            low = (self.base - DRAIN_INSET) * np.cos(turn) + drain['diameter'] / 2
+            level = min(level, -low * np.cos(tilt))
+        y = (np.arange(n) + 0.5) / n * self.height                       # slices across the cup's axis
+        w = self.base + (self.rim - self.base) * y / self.height
+        d = np.clip((y * np.sin(tilt) - level) / np.cos(tilt), -w, w)    # the water's edge, from the slice's middle
+        return float((w * w * np.arccos(d / w) - d * np.sqrt(w * w - d * d)).mean() * self.height / 1000)
+
     def circle(self, k, at, r, n=40):
         """n points round a circle of radius r across cup k's axis, `at` mm from the ball's centre."""
         d = self.dir[k]
@@ -89,7 +108,8 @@ class GlitterBall:
 def page_data(B):
     """What the site's 3D model draws (site/about/glitter-balls/ball.js): sizes in mm, and per pixel in wiring order its
     direction from the centre, half and row."""
-    return dict(cup=B.spec['cup'], rows=B.rows, radius=round(B.radius, 1), baseAt=round(B.base_at, 1),
+    holes = dict(B.spec['holes'], ties=B.ties, drainAt=B.base - DRAIN_INSET)
+    return dict(cup=B.spec['cup'], pixel=B.spec['pixel'], holes=holes, halves=HALVES, rows=B.rows, radius=round(B.radius, 1), baseAt=round(B.base_at, 1),
                 poleHole=round(B.pole_hole, 1), halfHeight=round(B.half_height, 1), squeeze=round(B.squeeze, 1),
                 hops=np.round(B.hops, 1).tolist(), dir=np.round(B.dir, 4).ravel().tolist(), half=B.half.tolist(),
                 row=B.row.tolist())
@@ -100,8 +120,8 @@ def page_data(B):
 
 FRONT = np.array([[1., 0, 0], [0, 1, 0]])
 ABOVE = np.array([[1., 0, 0], [0, 0, -1]])               # the viewer's side at the bottom
-INTO = (np.array([[1., 0, 0], [0, 0, 1]]),               # into the top half from its open side
-        np.array([[1., 0, 0], [0, 0, -1]]))              # ... and the bottom half
+INTO = (np.array([[1., 0, 0], [0, 0, -1]]),              # into the bottom half from its open side
+        np.array([[1., 0, 0], [0, 0, 1]]))               # ... and the top half
 
 SS = 2                                                   # drawn at twice the size and scaled down
 BG, INK, DIM = (12, 12, 16), (205, 200, 190), (120, 116, 110)
@@ -204,6 +224,11 @@ def report(B):
     for r, n in enumerate(B.rows):
         out.append(f'row {r + 1}: {n:2} cups, room for {B.fits(r):.1f}, {np.degrees(B.row_lat[r]):.0f} degrees from the seam')
     out.append(f'neighbouring rows overlap up to {B.squeeze:.0f} mm at the rims where cups line up')
+    top, drains = sum(B.rows), B.spec['holes']['drain']['count']
+    dry = [sum(n * B.water(r, t) for r, n in enumerate(B.rows)) for t in (None, np.pi / drains, 0)]
+    out.append(f'holes a ball: {B.N} for pixels, {top * drains} drains (top half), roughly {round(B.N * B.ties, -2)} for ties ({B.ties} a cup, by eye)')
+    out.append(f'rain standing in the top half: {dry[0] / 1000:.1f} l with no drain holes, at most {dry[1]:.0f} ml with {drains} a '
+               f'cup, {dry[2]:.1f} ml with one at each cup\'s lowest side')
     out.append(f'pixel to pixel {B.hops.min():.0f}-{B.hops.max():.0f} mm in a straight line')
     return out
 

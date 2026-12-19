@@ -433,6 +433,14 @@ body.page { height: auto; overflow: visible; }
 .gb-step { display: flex; align-items: center; gap: 8px; }
 .gb-step input { flex: 1; min-width: 0; accent-color: var(--accent); }
 @container (min-width: 760px) { .gb .bx-stage { height: 700px; } .gb .bx-panel { max-height: 700px; } }
+/* ... and one cup's holes (cup.js): a colour for each kind */
+#cup3d { --hole: #ff9a3c; --drain: #62b6ff; --tie: #5fd584; }
+.gb-hole { border-left: 3px solid var(--c); }
+.gb-hole.on { border-color: var(--c); }
+.gb-hole b { font: 700 22px/1.1 var(--display); color: var(--c); }
+#cup figure + ul { margin-top: 22px; }
+.gb-tag { border-color: var(--c, var(--line)); white-space: nowrap; }
+@container (min-width: 760px) { #cup3d .bx-stage { height: 680px; } #cup3d .bx-panel { max-height: none; } }
 .gb-map { display: block; width: 100%; height: auto; border-radius: 8px; }
 .licbadge { display: flex; gap: 4px; }
 .licbadge span {

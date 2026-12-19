@@ -1,31 +1,18 @@
 /* The glitter ball in 3D: 82 clear cups, each lit by its pixel, to turn, open and step through as it's built. The cups'
    places, rows and wiring order come from pixelhome/glitterball.py, which the build writes to the figure's data-model.
-   Model space is mm from the ball's centre, y up through the poles. three.js (r128, as the player and the box use) loads
-   when the figure comes near the screen, and it renders only while it is on screen. */
+   Model space is mm from the ball's centre, y up through the poles. load.js fetches three.js when the figure comes near
+   the screen, and it renders only while it is on screen. */
 (() => {
   const fig = document.getElementById('ball3d');
   if (!fig) return;
   const $ = id => document.getElementById(id);
-  const load = src => new Promise((ok, fail) => {
-    const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = fail; document.body.appendChild(s);
+  glitterFigure(fig, model, () => {
+    $('gb-where').textContent = '3D unavailable';
+    $('gb-what').textContent = 'The model did not load. Reload the page to try again.';
   });
-  const start = async () => {
-    try {
-      const data = fetch(fig.dataset.model).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-      if (!window.THREE) await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');
-      await load('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js');
-      model(await data);
-    } catch (e) {
-      console.error(e);
-      $('gb-where').textContent = '3D unavailable';
-      $('gb-what').textContent = 'The model did not load. Reload the page to try again.';
-    }
-  };
-  const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); start(); } }, { rootMargin: '400px' });
-  io.observe(fig);
 
 function model(B) {
-  const N = B.half.length, HALF = ['Top', 'Bottom'], NH = N / 2;
+  const N = B.half.length, HALF = B.halves, TOP = HALF.indexOf('Top'), NH = N / 2;     // halves in wiring order
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rim = B.cup.rim / 2, base = B.cup.base / 2, tall = B.cup.height, lip = B.cup.lip;
   const MA = 45.3 / 3, FUSE = 5.2;          // mA a channel at full, at 80% brightness (HARDWARE.md > Measured); a port's eFuse
@@ -123,15 +110,16 @@ function model(B) {
   const ring = new THREE.Mesh(new THREE.TorusGeometry(rim, 1.8, 8, 48).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff6a1f, fog: false }));
 
   // ---------- state ----------
-  const S = { pat: reduce ? 'rows' : 'glitter', level: 1, open: 0, depth: 10, per: 1, k: 0, picked: false, view: 'ball' };
+  const S = { pat: reduce ? 'rows' : 'glitter', level: 1, open: 0, depth: B.pixel.lip_from_tip, per: 1, k: 0, picked: false, view: 'ball' };
 
-  function place() {                              // the pixels, for their depth and how many a cup
+  const TIP = 7.8;                                // a bulb's middle to its tip
+  function place() {                              // the pixels, for how far their tips stand in the cup and how many a cup
     for (const H of halves) {
       const p = H.halos.geometry.attributes.position;
       H.mine.forEach((c, i) => {
         for (let j = 0; j < 2; j++) {
           const n = 2 * i + j, off = S.per === 2 ? (j ? 13 : -13) : 0, size = j < S.per ? 1 : 0;
-          const at = c.d.clone().multiplyScalar(B.baseAt + S.depth).addScaledVector(c.side, off);
+          const at = c.d.clone().multiplyScalar(B.baseAt + S.depth - TIP).addScaledVector(c.side, off);
           H.bulbs.setMatrixAt(n, m4.compose(at, c.q, V(size, size * 1.3, size)));
           H.bodies.setMatrixAt(n, m4.compose(at.clone().addScaledVector(c.d, -14), c.q, V(size, size, size)));
           p.setXYZ(n, at.x, at.y, at.z);
@@ -203,7 +191,7 @@ function model(B) {
   function choose(k, build) {
     S.k = Math.max(0, Math.min(N - 1, k)); S.picked = true;
     $('gb-k').value = S.k + 1;
-    if (build) { $('gb-wire').checked = true; setPat('build'); } else paintSel();
+    if (build) { $('gb-wire').checked = true; setPat('build'); face(cups[S.k]); } else paintSel();
     // looking into one half, follow the wire across the seam to the other
     const want = HALF[cups[S.k].h].toLowerCase();
     if ((S.view === 'top' || S.view === 'bottom') && S.view !== want) look(want);
@@ -243,11 +231,18 @@ function model(B) {
   function look(id) {
     S.view = id; controls.autoRotate = false;
     press(viewBtns, b => b.dataset.view === id);
-    halves.forEach((H, h) => { H.g.visible = id === 'top' ? h === 0 : id === 'bottom' ? h === 1 : true; });
+    halves.forEach((H, h) => { H.g.visible = id === 'top' ? h === TOP : id === 'bottom' ? h !== TOP : true; });
     paintSel();
     const to = VIEWS[id].clone().multiplyScalar(fit() * (id === 'ball' ? (R + S.open * 0.45) / R : 1));
     if (reduce || id === 'top' || id === 'bottom') { anim = null; camera.position.copy(to); return; }
     anim = { from: new THREE.Spherical().setFromVector3(camera.position), to: new THREE.Spherical().setFromVector3(to), start: performance.now() };
+  }
+  function face(c) {                              // from outside, turn the ball so the chosen cup is in front
+    if (S.view === 'top' || S.view === 'bottom') return;
+    S.view = 'ball'; press(viewBtns, b => b.dataset.view === 'ball'); controls.autoRotate = false;
+    const from = new THREE.Spherical().setFromVector3(camera.position);
+    const to = new THREE.Spherical(from.radius, Math.max(0.3, Math.min(Math.PI - 0.3, Math.PI / 2 - c.lat)), c.az);
+    if (reduce) { anim = null; camera.position.setFromSpherical(to); } else anim = { from, to, start: performance.now() };
   }
   viewBtns.forEach(b => b.addEventListener('click', () => look(b.dataset.view)));
   const fit = () => Math.max(1, 1.15 / Math.max(0.4, stage.clientWidth / stage.clientHeight));     // farther back on a narrow screen
@@ -288,7 +283,7 @@ function model(B) {
     }
     controls.update();
     const inside = S.view === 'top' || S.view === 'bottom', gap = inside ? 0 : S.open / 2;
-    halves[0].g.position.y = gap; halves[1].g.position.y = -gap;
+    halves.forEach((H, h) => { H.g.position.y = h === TOP ? gap : -gap; });
     const dist = camera.position.length();
     scene.fog.near = dist - R * 0.6; scene.fog.far = dist + R * (inside ? 3 : 1.25) + gap;
     dirCam.copy(camera.position).normalize();
