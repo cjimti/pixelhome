@@ -50,19 +50,22 @@ function draw(B) {
     return part(new THREE.ShapeGeometry(s, 48).rotateX(Math.PI / 2));
   };
   const floors = [floor(false), floor(true)];
-  part(lathe([[base - 1, 0], [base - 0.3, 0.3], [base, 1], [w, tall - lip]]));
+  // the wall, with a band just under the lip that has the zip ties' holes: a small piece round each, plain between
+  const slope = (w - base) / (tall - lip - 1), wallAt = y => base + slope * (y - 1), BAND = 6, tieY = tall - lip - BAND / 2;
+  const pitch = 2 * Math.PI / ties, half = 3 / wallAt(tieY), low = tall - lip - BAND;      // evenly spaced here, by eye on a real cup
+  part(lathe([[base - 1, 0], [base - 0.3, 0.3], [base, 1], [wallAt(low), low]]));
   part(lathe([[w, tall - lip], [rim, tall - lip]]));
-  const pitch = 2 * Math.PI / ties, half = 3 / rim;                 // evenly spaced here, by eye on a real cup. The lip's band: a small piece round each hole, plain between
+  part(new THREE.CylinderGeometry(rim, rim, lip, 96, 1, true).translate(0, tall - lip / 2, 0));
   for (let i = 0; i < ties; i++) {
-    const s = new THREE.Shape([[-3, 0], [3, 0], [3, lip], [-3, lip]].map(p => new THREE.Vector2(...p)));
-    s.holes.push(new THREE.Path().absarc(0, lip / 2, tie.diameter / 2, 0, 2 * Math.PI, true));
+    const s = new THREE.Shape([[-3, 0], [3, 0], [3, BAND], [-3, BAND]].map(p => new THREE.Vector2(...p)));
+    s.holes.push(new THREE.Path().absarc(0, BAND / 2, tie.diameter / 2, 0, 2 * Math.PI, true));
     const g = new THREE.ShapeGeometry(s, 16), p = g.attributes.position, n = g.attributes.normal;
     for (let j = 0; j < p.count; j++) {
-      const a = i * pitch + p.getX(j) / rim, y = p.getY(j);
-      p.setXYZ(j, rim * Math.sin(a), tall - lip + y, rim * Math.cos(a)); n.setXYZ(j, Math.sin(a), 0, Math.cos(a));
+      const a = i * pitch + p.getX(j) / wallAt(tieY), y = low + p.getY(j), r = wallAt(y);
+      p.setXYZ(j, r * Math.sin(a), y, r * Math.cos(a)); n.setXYZ(j, Math.sin(a), -slope, Math.cos(a));
     }
     part(g);
-    part(new THREE.CylinderGeometry(rim, rim, lip, 12, 1, true, i * pitch + half, pitch - 2 * half).translate(0, tall - lip / 2, 0));
+    part(new THREE.LatheGeometry([[wallAt(low), low], [w, tall - lip]].map(p => new THREE.Vector2(...p)), 12, i * pitch + half, pitch - 2 * half));
   }
 
   // ---------- each hole's edge, in its colour ----------
@@ -74,8 +77,8 @@ function draw(B) {
     const m = edge(drain.diameter / 2, 0.35, drainMat, drains); m.rotation.x = Math.PI / 2; m.position.set(drainAt * Math.sin(a), 0, drainAt * Math.cos(a));
   });
   const front = drains.children.filter(m => m.position.z > 0);       // gone with the front half in the cutaway
-  const tieAt = i => V(rim * Math.sin(i * pitch), tall - lip / 2, rim * Math.cos(i * pitch));
-  for (let i = 0; i < ties; i++) { const m = edge(tie.diameter / 2, 0.3, tieMat, cup); m.position.copy(tieAt(i)); m.rotation.y = i * pitch; }
+  const tieAt = i => V(wallAt(tieY) * Math.sin(i * pitch), tieY, wallAt(tieY) * Math.cos(i * pitch));
+  for (let i = 0; i < ties; i++) { const m = edge(tie.diameter / 2, 0.3, tieMat, cup); m.position.copy(tieAt(i)); m.rotation.set(Math.atan(slope), i * pitch, 0, 'YXZ'); }
 
   // ---------- the cut edge, for the cutaway ----------
   const section = new THREE.Group(); scene.add(section);
@@ -86,12 +89,14 @@ function draw(B) {
   const cutMat = solid('#9fb4c4'), outline = [[pixel.diameter / 2, 0], [base - 1, 0], [base, 1], [w, tall - lip], [rim, tall - lip], [rim, tall]];
   for (const side of [-1, 1]) outline.slice(1).forEach((p, i) => line(V(side * outline[i][0], outline[i][1], 0), V(side * p[0], p[1], 0), 0.4, cutMat, section));
 
-  // ---------- the pixel, its lip against the outside of the base ----------
+  // ---------- the pixel, snapped in: the base sits in the channel between its two lips ----------
   const px = new THREE.Group(); scene.add(px);
   const lens = new THREE.MeshPhongMaterial({ color: 0xd8d4cc, shininess: 60, transparent: true, opacity: 0.92 }), back = new THREE.MeshPhongMaterial({ color: 0x8d8a86, shininess: 30 });
   part(new THREE.CylinderGeometry(body, body, tip - body, 32, 1, true).translate(0, (tip - body) / 2, 0), lens, px);
   part(new THREE.SphereGeometry(body, 32, 16, 0, 2 * Math.PI, 0, Math.PI / 2).translate(0, tip - body, 0), lens, px);
-  part(new THREE.CylinderGeometry(body + 1.2, body + 1.2, 1.2, 32).translate(0, -0.75, 0), new THREE.MeshPhongMaterial({ color: 0xb9b5ae, shininess: 30 }), px);
+  const lipMat = new THREE.MeshPhongMaterial({ color: 0xb9b5ae, shininess: 30 });
+  part(new THREE.CylinderGeometry(body + 0.3, body + 1.1, 1.2, 32).translate(0, 1.2, 0), lipMat, px);        // the one that snaps through
+  part(new THREE.CylinderGeometry(body + 1.3, body + 1.3, 1.2, 32).translate(0, -1.2, 0), lipMat, px);
   part(new THREE.CylinderGeometry(body, body, 18, 32).translate(0, -10.3, 0), back, px);
   for (const s of [-1, 1]) part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(s * 2.5, -18, 0), V(s * 4, -27, 0), V(s * 16, -33, 0), V(s * 34, -34, 0)]), 30, 1.8, 10),
     new THREE.MeshPhongMaterial({ color: 0x3a3836, shininess: 30 }), px);
@@ -124,7 +129,7 @@ function draw(B) {
     tall: [() => facing(V(rim + 10, tall / 2, 0)), mm(tall)], tip: [() => facing(V(19, tip / 2 - 1, 0)), mm(tip)],
     hole: [() => V(0, 0, 0), mm(pixel.diameter), 'hole'],
     drain: [() => V(drainAt * Math.sin(around[0]), 0, drainAt * Math.cos(around[0])), `${mm(drain.diameter)} × ${drain.count}`, 'drain'],
-    tie: [() => tieAt(0), mm(tie.diameter), 'tie'], gap: [() => V(rim * Math.sin(pitch / 2), tall - lip - 13, rim * Math.cos(pitch / 2)), 'roughly 1 inch, by eye', 'tie'],
+    tie: [() => tieAt(0), mm(tie.diameter), 'tie'], gap: [() => V(w * Math.sin(pitch / 2), tieY - 12, w * Math.cos(pitch / 2)), 'roughly 1 inch, by eye', 'tie'],
   };
   const tags = Object.fromEntries(Object.entries(TAGS).map(([id, [at, text, c]]) => {
     const el = document.createElement('span');
