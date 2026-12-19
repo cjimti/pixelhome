@@ -80,7 +80,7 @@ class GlitterBall:
 
     @property
     def ties(self):
-        """Punched holes round a rim, as the model draws them: evenly spaced. Real ones are punched by eye, roughly an inch apart."""
+        """Punched holes round a cup under its lip, as the model draws them: evenly spaced. Real ones are punched by eye, roughly an inch apart."""
         return round(2 * np.pi * self.rim / self.spec['holes']['tie']['spacing'])
 
     def water(self, r, turn=None, n=2000):
