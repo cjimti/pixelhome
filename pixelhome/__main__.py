@@ -21,6 +21,8 @@
   python -m pixelhome trees PATTERN [--level L] [--seconds S] [--loop]
                                                 stream a test pattern to the trees' WLED over DDP, live
                                                 (trees, sweep, chase, off; level is a PWM multiplier, at most 0.5)
+  python -m pixelhome glitterball [--home H]    the glitter ball's numbers, its picture and its wiring map
+                                                (build/glitterball/)
 
 `match` is a substring of a sequence id, code or title (case-insensitive).
 """
@@ -64,6 +66,8 @@ def main():
     t.add_argument('--seconds', type=float, help="the pattern's length (each has its own default)")
     t.add_argument('--loop', action='store_true', help='repeat until Ctrl-C')
     t.add_argument('--host', help="the trees' controller (default: trees.json's)")
+    g = sub.add_parser('glitterball')
+    g.add_argument('--home', default='cjimti')
     a = ap.parse_args()
     if a.cmd == 'list':
         for h in catalog.homes():
@@ -88,6 +92,8 @@ def main():
             music(a.match, a.occasion, a.video)
     elif a.cmd == 'trees':
         return trees_cmd(ap, a)
+    elif a.cmd == 'glitterball':
+        glitterball_cmd(a)
     elif a.cmd == 'restring':
         from .restring import restring
         restring(a.home, a.run, a.count)
@@ -121,6 +127,18 @@ def trees_cmd(ap, a):
     print(f'{a.what}: {len(frames) * 0.025:.0f}s to {host} at level {a.level}' + (' (looping, Ctrl-C stops)' if a.loop else ''))
     sent = play(frames, host, a.level, T.controller.get('port', 4048), loop=a.loop)
     print(f'sent {sent} frames')
+
+
+def glitterball_cmd(a):
+    from .glitterball import GlitterBall, model_picture, wiring_picture, report
+    B = GlitterBall(os.path.join(catalog.HOMES, a.home))
+    out = os.path.join(catalog.ROOT, 'build', 'glitterball')
+    os.makedirs(out, exist_ok=True)
+    print('\n'.join(report(B)))
+    for name, draw in (('model', model_picture), ('wiring', wiring_picture)):
+        path = os.path.join(out, f'{name}.png')
+        draw(B, path)
+        print(path)
 
 
 if __name__ == '__main__':

@@ -235,6 +235,11 @@ Three Christmas trees indoors on their own controller, not yet part of the show 
   brightness, since WLED doesn't scale live data and its limiter is off. `trees model` draws the model to
   `build/trees/model.png`.
 
+## Glitter balls
+
+Plastic-cup balls with a pixel in every cup, for the unused ports 3-8 (epic #191). None is wired yet:
+[GLITTER-BALLS.md](GLITTER-BALLS.md) has the build, the wiring order and the power budget.
+
 ## The move to 2" spacing
 
 The rooflines went from 3" to 2" spacing on a new metal rail, a run at a time, from 2026-11-21 to 2026-12-13: 501 pixels
