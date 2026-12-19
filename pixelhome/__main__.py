@@ -25,8 +25,9 @@
                                                 (build/glitterball/)
   python -m pixelhome glitterball PATTERN [--level L] [--seconds S] [--loop] [--host H]
                                                 stream a test pattern to the ball on the bench's WLED over DDP, live
-                                                (glitter, sweep, wire, rows, inside, ember, burst, test, white, off, or
-                                                a pixel's number: the string as far as that one, which blinks)
+                                                (all, test, rows, wire, sweep, inside, ember, burst, rainbow, glitter,
+                                                white, off, or a pixel's number: the string as far as that one, which
+                                                blinks; all plays every pattern in turn, the check for a new ball)
 
 `match` is a substring of a sequence id, code or title (case-insensitive).
 """
@@ -72,7 +73,8 @@ def main():
     t.add_argument('--host', help="the trees' controller (default: trees.json's)")
     g = sub.add_parser('glitterball')
     g.add_argument('what', nargs='?', default='model',
-                   help="model, a test pattern (glitter, sweep, wire, rows, inside, ember, burst, test, white, off) or a pixel's number")
+                   help="model, a test pattern (all, test, rows, wire, sweep, inside, ember, burst, rainbow, glitter, white, off) "
+                        "or a pixel's number")
     g.add_argument('--home', default='cjimti')
     g.add_argument('--level', type=float, default=0.2, help='PWM multiplier, up to 1 (default 0.2; the house runs at 0.8)')
     g.add_argument('--seconds', type=float, help="the pattern's length (each has its own default)")
@@ -140,7 +142,7 @@ def trees_cmd(ap, a):
 
 
 def glitterball_cmd(ap, a):
-    from .glitterball import GlitterBall, PATTERNS, amps, model_picture, pattern_to, wiring_picture, report
+    from .glitterball import CHECK, GlitterBall, PATTERNS, amps, model_picture, pattern_to, wiring_picture, report
     B = GlitterBall(os.path.join(catalog.HOMES, a.home))
     if a.what != 'model':
         kw = {'seconds': a.seconds} if a.seconds else {}
@@ -157,6 +159,8 @@ def glitterball_cmd(ap, a):
         host = a.host or bench['host']
         print(f'{a.what}: {len(frames) * 0.025:.0f}s to {host} at level {a.level}, at most {amps(frames, a.level):.1f} A'
               + (' (looping, Ctrl-C stops)' if a.loop else ''))
+        if a.what == 'all':
+            print('  ' + ', '.join(f'{name} {a.seconds or s:.0f}s' for name, s in CHECK))
         print(f"sent {play(frames, host, a.level, bench['port'], loop=a.loop)} frames")
         return
     out = os.path.join(catalog.ROOT, 'build', 'glitterball')

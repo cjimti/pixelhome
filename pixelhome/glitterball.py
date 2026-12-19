@@ -282,6 +282,12 @@ def pattern_glitter(B, seconds=24):
                      for f in range(nframes(seconds))])
 
 
+def pattern_rainbow(B, seconds=20):
+    """Colours turning round the poles, a little behind as they climb."""
+    h = B.az / (2 * np.pi) + B.lat * 0.25 - np.arange(nframes(seconds))[:, None] * DT * 0.2
+    return np.clip(np.abs((h[..., None] * 6 + np.array([0, 4, 2])) % 6 - 3) - 1, 0, 1) ** 2.2
+
+
 def pattern_inside(B, seconds=10):
     """Only the pixels inside, in warm white, the cups dark: how far they light the ball by themselves."""
     up = np.minimum(1, np.arange(nframes(seconds)) * DT / 2)
@@ -332,7 +338,18 @@ def pattern_to(B, n, seconds=20):
 
 
 PATTERNS = {'glitter': pattern_glitter, 'sweep': pattern_sweep, 'wire': pattern_wire, 'rows': pattern_rows,
-            'inside': pattern_inside, 'ember': pattern_ember, 'burst': pattern_burst, 'test': pattern_test, 'white': pattern_white, 'off': pattern_off}
+            'rainbow': pattern_rainbow, 'inside': pattern_inside, 'ember': pattern_ember, 'burst': pattern_burst,
+            'test': pattern_test, 'white': pattern_white, 'off': pattern_off}
+CHECK = (('test', 6), ('rows', 8), ('wire', 12), ('sweep', 10.4), ('inside', 5), ('ember', 9), ('burst', 12),
+         ('rainbow', 10), ('glitter', 14))       # what a new ball is checked with, in order, and for how many seconds
+
+
+def pattern_all(B, seconds=None):
+    """Every pattern in CHECK, one after another; `seconds` gives each the same length."""
+    return np.concatenate([PATTERNS[name](B, seconds or s) for name, s in CHECK])
+
+
+PATTERNS['all'] = pattern_all
 PIXEL_MA = 45.3 / 0.8            # a pixel at full white and a level of 1 (HARDWARE.md measured 45.3 mA at 80%)
 
 

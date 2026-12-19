@@ -34,6 +34,39 @@ uv run python -m pixelhome preview wildfire     # MP4 + timeline PNG in build/pr
 python3 -m http.server -d dist 8000             # view the site at localhost:8000
 ```
 
+### Glitter balls
+
+Test patterns for a [glitter ball](homes/cjimti/GLITTER-BALLS.md), streamed live to the WLED controller on the bench:
+
+```sh
+uv run python -m pixelhome glitterball all --level 1 --loop      # every pattern in turn, the check for a new ball
+uv run python -m pixelhome glitterball burst --level 1 --loop    # one pattern, over and over
+uv run python -m pixelhome glitterball 17 --level 0.5            # the string as far as pixel 17, which blinks
+uv run python -m pixelhome glitterball                           # no lights: the model's sizes, picture and wiring map
+```
+
+The patterns:
+
+| pattern   | what it shows |
+|-----------|---------------|
+| `test`    | red, green, blue, white on every pixel: the colour order, and a dead channel |
+| `rows`    | each ring in its colour: a cup wired out of order stands out |
+| `wire`    | a comet along the string, its first pixel red |
+| `sweep`   | a level band climbing the ball |
+| `inside`  | only the three pixels hanging inside |
+| `ember`   | the inside breathing red-orange behind dim blue cups |
+| `burst`   | the inside flashes, and the flash runs out through the cups |
+| `rainbow` | colours turning round the ball |
+| `glitter` | gold, with cups flashing white |
+| `white`   | full white, for measuring the current |
+| `off`     | black, then back to WLED's own effect |
+| `all`     | all but the last two above, one after another, about 90 s |
+
+- `--level` is the brightness, up to 1 (default 0.2). WLED's own brightness multiplies it.
+- `--loop` repeats until Ctrl-C.
+- `--seconds` sets a pattern's length (with `all`, each one's).
+- `--host` sends to another controller.
+
 ## Writing a sequence
 
 Add `homes/<home>/sequences/<occasion>/<name>.py`:
