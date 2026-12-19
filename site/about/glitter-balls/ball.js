@@ -1,4 +1,4 @@
-/* The glitter ball in 3D: 82 clear cups, each lit by its pixel, to turn, open and step through as it's built. The cups'
+/* The glitter ball in 3D: 82 clear cups, each lit by its pixel, and three pixels inside, to turn, open and step through as it's built. The cups'
    places, rows and wiring order come from pixelhome/glitterball.py, which the build writes to the figure's data-model.
    Model space is mm from the ball's centre, y up through the poles. load.js fetches three.js when the figure comes near
    the screen, and it renders only while it is on screen. */
@@ -12,7 +12,7 @@
   });
 
 function model(B) {
-  const N = B.half.length, HALF = B.halves, TOP = HALF.indexOf('Top'), NH = N / 2;     // halves in wiring order
+  const N = B.half.length, HALF = B.halves, TOP = HALF.indexOf('Top'), NI = B.inside.length, NH = (N - NI) / 2;     // halves in wiring order, each NH cups; NI pixels inside
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rim = B.cup.rim / 2, base = B.cup.base / 2, tall = B.cup.height, lip = B.cup.lip;
   const MA = 45.3 / 3, FUSE = 5.2;          // mA a channel at full, at 80% brightness (HARDWARE.md > Measured); a port's eFuse
@@ -32,13 +32,13 @@ function model(B) {
 
   // ---------- each cup ----------
   const V = (x, y, z) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
-  const cups = [];
+  const pixels = [];                              // in wiring order: a half's cups, the ones that hang inside, the other half's
   const seen = {};
   for (let k = 0; k < N; k++) {
     const d = V(B.dir[3 * k], B.dir[3 * k + 1], B.dir[3 * k + 2]), h = B.half[k], r = B.row[k];
     const key = h + '/' + r;
     seen[key] = (seen[key] || 0) + 1;
-    cups.push({ k, d, h, r, nth: seen[key], i: k - h * NH, q: new THREE.Quaternion().setFromUnitVectors(UP, d),
+    pixels.push({ k, d, h, r, inside: r < 0, nth: seen[key], i: r < 0 ? k - NH : h * (k - NH - NI) + (1 - h) * k, q: new THREE.Quaternion().setFromUnitVectors(UP, d),
       lat: Math.asin(d.y), az: Math.atan2(d.x, d.z), seed: Math.abs(Math.sin(k * 127.1 + 3.7) * 43758.5453) % 1 });
   }
 
@@ -83,7 +83,7 @@ function model(B) {
   // ---------- two halves ----------
   const tint = new THREE.Color(), m4 = new THREE.Matrix4(), one = V(1, 1, 1);
   const halves = [0, 1].map(h => {
-    const mine = cups.filter(c => c.h === h), g = new THREE.Group();
+    const mine = pixels.filter(c => c.h === h), g = new THREE.Group();
     const inst = (geo, mat, n) => { const m = new THREE.InstancedMesh(geo, mat, n); m.frustumCulled = false; g.add(m); return m; };
     const glass = inst(cupGeo, glassMat, NH), glow = inst(cupGeo, glowMat, NH);
     const bulbs = inst(bulbGeo, bulbMat, NH), bodies = inst(bodyGeo, bodyMat, NH);
@@ -107,6 +107,31 @@ function model(B) {
     scene.add(g);
     return { g, mine, glass, glow, bulbs, bodies, halos, tube, labels };
   });
+  // ---------- the pixels inside: a loop of the string from one half's last cup to the other's first ----------
+  const core = (() => {
+    const g = new THREE.Group(), mine = pixels.filter(c => c.inside);
+    const bulbs = mine.map(() => { const m = new THREE.Mesh(bulbGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false })); g.add(m); return m; });
+    const halos = mine.map(() => {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo, fog: false, ...add })); s.scale.setScalar(260); g.add(s); return s;
+    });
+    const tube = new THREE.Mesh(new THREE.BufferGeometry(), halves[0].tube.material); g.add(tube);
+    const labels = mine.map(c => { const s = label(c.k + 1); g.add(s); return s; });
+    scene.add(g);
+    let was = null;
+    const spread = gap => {                         // as the ball opens, the loop stretches with it
+      if (gap === was) return;
+      was = gap;
+      const at = B.inside.map(([x, y, z], i) => V(x, y + gap * (2 * (i + 1) / (NI + 1) - 1), z));
+      at.forEach((p, i) => { bulbs[i].position.copy(p); halos[i].position.copy(p); labels[i].position.copy(p).add(V(0, 24, 0)); });
+      const end = (c, y) => c.d.clone().multiplyScalar(B.baseAt - 26).add(V(0, y, 0));
+      const range = tube.geometry.drawRange.count;
+      tube.geometry.dispose();
+      tube.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([end(pixels[NH - 1], -gap), ...at, end(pixels[NH + NI], gap)], false, 'centripetal'), (NI + 1) * 8, 2.6, 8);
+      tube.geometry.setDrawRange(0, range);
+    };
+    return { g, mine, bulbs, halos, tube, labels, spread };
+  })();
+  const labelOf = c => (c.inside ? core : halves[c.h]).labels[c.i];
   const ring = new THREE.Mesh(new THREE.TorusGeometry(rim, 1.8, 8, 48).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff6a1f, fog: false }));
 
   // ---------- state ----------
@@ -126,10 +151,10 @@ function model(B) {
     }
   }
 
-  // ---------- patterns: perceptual colour, 0..1, of cup c at t seconds ----------
+  // ---------- patterns: perceptual colour, 0..1, of pixel c at t seconds ----------
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
   const ROWS = ['#ff3b2f', '#ffb02e', '#2fd05a', '#3f7bff'].map(hex);
-  const GOLD = hex('#ffa826'), WARM = hex('#ffe9c8'), BLUE = hex('#2f5bff'), RED = hex('#ff2a1a');
+  const GOLD = hex('#ffa826'), WARM = hex('#ffe9c8'), BLUE = hex('#2f5bff'), RED = hex('#ff2a1a'), EMBER = hex('#ff4a12'), GLOW = hex('#ff7a1e');
   const mul = (c, v) => [c[0] * v, c[1] * v, c[2] * v];
   const mix = (a, b, u) => [0, 1, 2].map(i => a[i] + (b[i] - a[i]) * u);
   const hash = (a, b) => { const x = Math.sin(a * 91.7 + b * 47.3) * 43758.5453; return x - Math.floor(x); };
@@ -153,7 +178,15 @@ function model(B) {
       const head = (t * 18) % (N + 22), back = head - c.k;
       return c.k === 0 ? RED : mul(WARM, 0.08 + (back >= 0 ? 0.92 * Math.max(0, 1 - back / 14) ** 1.6 : 0));
     }],
-    rows: ['Rows', c => ROWS[c.r % 4]],
+    ember: ['Ember inside', (c, t) => c.inside ? mul(EMBER, 0.55 + 0.45 * Math.sin(t * 2.094)) : mul(BLUE, 0.28)],
+    burst: ['Burst', (c, t) => {
+      const u = t % 4;                                                // the inside swells and flashes, then the cups from pole to seam
+      if (c.inside) return u < 1.6 ? mul(GLOW, (u / 1.6) ** 2) : mul([1, 1, 1], Math.exp(-(u - 1.6) * 2.5));
+      const age = u - 1.6 - (B.rows.length - 1 - c.r) * 0.12;
+      return age > 0 ? mul(mix(GOLD, [1, 0.97, 0.9], hash(c.k, Math.floor(t * 9)) > 0.85 ? 1 : 0), Math.exp(-age * 1.8)) : [0, 0, 0];
+    }],
+    inside: ['Inside only', c => c.inside ? WARM : [0, 0, 0]],
+    rows: ['Rows', c => c.inside ? [1, 1, 1] : ROWS[c.r % 4]],
     test: ['R G B W test', (c, t) => [[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 1]][Math.floor(t / 1.5) % 4]],
     white: ['Full white', () => [1, 1, 1]],
     build: ['Build order', (c, t) => c.k < S.k ? mul(WARM, 0.45) : c.k > S.k ? [0, 0, 0] : reduce ? [1, 1, 1] : mul([1, 1, 1], 0.6 + 0.4 * Math.sin(t * 6))],
@@ -185,32 +218,36 @@ function model(B) {
   function choose(k, build) {
     S.k = Math.max(0, Math.min(N - 1, k)); S.picked = true;
     $('gb-k').value = S.k + 1;
-    if (build) { $('gb-wire').checked = true; setPat('build'); face(cups[S.k]); } else paintSel();
+    if (build) { $('gb-wire').checked = true; setPat('build'); face(pixels[S.k]); } else paintSel();
     // looking into one half, follow the wire across the seam to the other
-    const want = HALF[cups[S.k].h].toLowerCase();
+    const c = pixels[S.k], want = c.inside ? S.view : HALF[c.h].toLowerCase();
     if ((S.view === 'top' || S.view === 'bottom') && S.view !== want) look(want);
   }
   function paintSel() {
-    const c = cups[S.k], H = halves[c.h];
+    const c = pixels[S.k];
     const inside = S.view === 'top' || S.view === 'bottom';          // ring the end of the cup that faces the viewer
-    ring.position.copy(c.d).multiplyScalar(inside ? B.baseAt : B.baseAt + tall); ring.quaternion.copy(c.q);
-    ring.scale.setScalar(inside ? base / rim : 1);
+    if (c.inside) { ring.position.copy(core.bulbs[c.i].position); ring.quaternion.identity(); }
+    else { ring.position.copy(c.d).multiplyScalar(inside ? B.baseAt : B.baseAt + tall); ring.quaternion.copy(c.q); }
+    ring.scale.setScalar(c.inside ? 0.4 : inside ? base / rim : 1);
     ring.visible = S.picked || S.pat === 'build';
-    H.g.add(ring);
+    (c.inside ? core : halves[c.h]).g.add(ring);
+    core.g.visible = !inside || (c.inside && S.pat === 'build');     // looking into a half they'd hide the pole
     halves.forEach(x => x.labels.forEach((l, i) => l.position.copy(x.mine[i].d).multiplyScalar(B.baseAt + tall * 0.5)));
-    cups.forEach(x => {                                              // the chosen cup's number stands out
-      const l = halves[x.h].labels[x.i], on = ring.visible && x === c;
+    pixels.forEach(x => {                                              // the chosen cup's number stands out
+      const l = labelOf(x), on = ring.visible && x === c;
       l.material.color.set(on ? 0xff8a4a : 0xffffff); l.scale.setScalar(on ? 36 : 26); l.renderOrder = on ? 6 : 5;
     });
-    halves.forEach((x, h) => {
+    const upto = first => S.pat !== 'build' ? NH + NI : Math.max(0, S.k - first);      // hops of wire shown from pixel `first`
+    core.tube.visible = $('gb-wire').checked;
+    core.tube.geometry.setDrawRange(0, Math.min(NI + 1, upto(NH - 1)) * 8 * 8 * 6);
+    halves.forEach(x => {
       x.tube.visible = $('gb-wire').checked;
-      const hops = S.pat !== 'build' ? NH - 1 : h < c.h ? NH - 1 : h > c.h ? 0 : c.i;
-      x.tube.geometry.setDrawRange(0, hops * 8 * 8 * 6);
+      x.tube.geometry.setDrawRange(0, Math.min(NH - 1, upto(x.mine[0].k)) * 8 * 8 * 6);
     });
-    $('gb-where').textContent = `Cup ${c.k + 1} of ${N}`;
-    const where = `${HALF[c.h]} half, row ${c.r + 1}${c.r === 0 ? ' (the seam)' : c.r === B.rows.length - 1 ? ' (the pole)' : ''}, cup ${c.nth} of ${B.rows[c.r]}.`;
+    $('gb-where').textContent = `Pixel ${c.k + 1} of ${N}`;
+    const where = c.inside ? `Hanging inside the ball, ${c.nth} of ${NI}.` : `${HALF[c.h]} half, row ${c.r + 1}${c.r === 0 ? ' (the seam)' : c.r === B.rows.length - 1 ? ' (the pole)' : ''}, cup ${c.nth} of ${B.rows[c.r]}.`;
     const ch = 3 * c.k + 1;
-    const next = c.k === N - 1 ? 'The last one.' : `The next is ${Math.round(B.hops[c.k])} mm away${c.k === NH - 1 ? ', across the seam: the plug goes here' : ''}.`;
+    const next = c.k === N - 1 ? 'The last one.' : `The next is ${Math.round(B.hops[c.k])} mm away${c.k === NH ? ', across the seam: the plug goes here' : ''}.`;
     $('gb-what').textContent = `${where} The ball's channels ${ch}–${ch + 2}. ${next}`;
   }
   $('gb-k').addEventListener('input', e => choose(+e.target.value - 1, true));
@@ -232,7 +269,7 @@ function model(B) {
     anim = { from: new THREE.Spherical().setFromVector3(camera.position), to: new THREE.Spherical().setFromVector3(to), start: performance.now() };
   }
   function face(c) {                              // from outside, turn the ball so the chosen cup is in front
-    if (S.view === 'top' || S.view === 'bottom') return;
+    if (c.inside || S.view === 'top' || S.view === 'bottom') return;
     S.view = 'ball'; press(viewBtns, b => b.dataset.view === 'ball'); controls.autoRotate = false;
     const from = new THREE.Spherical().setFromVector3(camera.position);
     const to = new THREE.Spherical(from.radius, Math.max(0.3, Math.min(Math.PI - 0.3, Math.PI / 2 - c.lat)), c.az);
@@ -265,7 +302,7 @@ function model(B) {
   });
 
   // ---------- every frame ----------
-  const col = new THREE.Color(), dirCam = V();
+  const col = new THREE.Color(), heart = new THREE.Color(), dirCam = V();
   let meter = 0, sum = 0, count = 0;
   function frame(now) {
     const t = now / 1000, pat = PATS[S.pat][1];
@@ -281,15 +318,27 @@ function model(B) {
     const dist = camera.position.length();
     scene.fog.near = dist - R * 0.6; scene.fog.far = dist + R * (inside ? 3 : 1.25) + gap;
     dirCam.copy(camera.position).normalize();
+    core.spread(gap);
     let load = 0;
+    const shown = c => {                            // a pixel's light on screen, added to the load
+      const pwm = pat(c, t).map(v => Math.max(0, v) ** 2.2 * S.level);
+      load += pwm[0] + pwm[1] + pwm[2];
+      return col.setRGB(...pwm.map(v => v ** (1 / 2.2)));
+    };
+    heart.set(0);
+    core.mine.forEach((c, i) => {
+      shown(c);
+      core.halos[i].material.color.copy(col).multiplyScalar(0.5);
+      core.bulbs[i].material.color.copy(col).lerp(WHITE, 0.45 * Math.max(col.r, col.g, col.b)).addScalar(0.1);
+      core.labels[i].visible = $('gb-nums').checked;
+      heart.add(tint.copy(col).multiplyScalar(0.14 / NI));                // what reaches the cups from inside
+    });
     for (const H of halves) {
       const hc = H.halos.geometry.attributes.color;
       H.mine.forEach((c, i) => {
-        const p = pat(c, t), pwm = p.map(v => Math.max(0, v) ** 2.2 * S.level);
-        load += pwm[0] + pwm[1] + pwm[2];
-        col.setRGB(...pwm.map(v => v ** (1 / 2.2)));
+        shown(c);
         const out = inside ? 0.8 : 0.5 + 1.3 * Math.max(0, c.d.dot(dirCam)) ** 1.5;      // a cup throws its light out of its mouth
-        H.glow.setColorAt(i, tint.copy(col).multiplyScalar(out));
+        H.glow.setColorAt(i, tint.copy(col).add(heart).multiplyScalar(out));
         hc.setXYZ(i, col.r * out, col.g * out, col.b * out);
         H.bulbs.setColorAt(i, tint.copy(col).lerp(WHITE, 0.45 * Math.max(col.r, col.g, col.b)).addScalar(0.1));
         const l = H.labels[i];

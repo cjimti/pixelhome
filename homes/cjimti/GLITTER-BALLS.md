@@ -3,7 +3,8 @@
 Balls of clear plastic cups, open ends out, with a pixel through each cup's base. They will be props beside the
 roofline, on the K8-PB's unused ports (epic #191).
 
-**State, 2026-12-19:** the first ball exists as two halves of zip-tied cups, with no pixels in it. There will be six, one on each of the
+**State, 2026-12-19:** the first ball's two halves are zip-tied. The bottom one has its pixels in and runs on the desk WLED;
+the top one has none yet. There will be six, one on each of the
 K8-PB's unused ports. Where they go and how they are held is undecided (#189).
 
 [glitter-ball.json](glitter-ball.json) has the measurements and `pixelhome/glitterball.py` is the model. The site's page,
@@ -77,38 +78,41 @@ took that up by growing instead, it will measure larger than the model.
 
 ## Pixels and wiring
 
-One 12 V WS2811 pixel a cup, pushed in through the base from inside the ball: 82 pixels, 246 channels. Six balls are
-492 pixels, 1476 channels.
+One 12 V WS2811 pixel a cup, pushed in through the base from inside the ball, and three more hanging inside
+it: 85 pixels, 255 channels. Six balls are 510 pixels, 1530 channels.
 
 `wiring.png` numbers every cup as seen looking into each half's open side, the side the pixels go in from.
 
 - **Bottom half, 1-41**: data comes in by the pole, goes round row 4, then rows 3 and 2, and ends in row 1 at the seam.
-- **Top half, 42-82**: starts in the cup facing pixel 41 across the seam and goes back the same way, mirrored, to the
+- **Inside, 42-44**: hang in the hollow on the string between the halves, for an effect of their own behind the cups.
+- **Top half, 45-85**: starts in the cup facing pixel 41 across the seam and goes back the same way, mirrored, to the
   pole.
-- **At the seam**: a 3-pin plug between 41 and 42, so the ball still opens. The model has the halves' first rows facing
+- **At the seam**: a 3-pin plug among the inside pixels, so the ball still opens. Between 42 and 43 it leaves the bottom half
+  as wired, with 42 on its own string. The model has the halves' first rows facing
   cup to cup, which also gives 15 places to tie them together.
 - **Cable between pixels**: neighbours are 53-60 mm apart in a straight line. Strings with 3" (76 mm) of cable between
-  pixels reach with some slack; 2" (51 mm) ones don't.
+  pixels reach with some slack; 2" (51 mm) ones don't. The seam is 146 mm from the middle of the ball, so on 3" strings
+  the middle one of the three (43) just reaches it, with 42 and 44 halfway in. Tie them there so they don't swing or rest on a cup.
 - **Rain**: the top half's cups drain into the hollow, and the water leaves through the bottom half. Keep the seam's plug
   up at the seam, out of the bottom of the ball.
 
 ## Power
 
 A pixel draws 45 mA at full white at the 80% brightness the house runs at ([HARDWARE.md](HARDWARE.md) › Measured), so a
-ball draws **3.7 A (44 W)** at full white, less whatever the lead's voltage drop takes off.
+ball draws **3.9 A (46 W)** at full white, less whatever the lead's voltage drop takes off.
 
 - **One ball a port**, on ports 3-8: under each port's 5.2 A eFuse.
-- **Six balls**: 22 A at full white. The house is estimated at 11-17 A, so everything at full white at once is 33-39 A,
+- **Six balls**: 23 A at full white. The house is estimated at 11-17 A, so everything at full white at once is 34-40 A,
   over PSU1's 29 A. The K8-PB's one power terminal feeds all eight ports and is rated 32 A; the balls and the house's controller ends
-  (7-8.5 A) would put 29-31 A through it.
+  (7-8.5 A) would put 30-32 A through it.
 - **In use** it's far less: the `glitter` and `sweep` patterns draw about 0.5 A a ball (3 A for six), `rows` 2 A (12 A).
 
 Two ways to cover full white, to settle once the first ball's current is measured (#188):
 
-1. **Dim the balls**: their ports at 40% brightness instead of 80%. Six balls then draw 11 A, and everything 22-28 A, just inside
-   PSU1. No rewiring, and half the current looks like about three quarters of the brightness.
+1. **Dim the balls**: their ports at 35% brightness instead of 80%. Six balls then draw 10 A, and everything 21-27 A, inside
+   PSU1. No rewiring, and they look about 70% as bright.
 2. **Feed them from PSU2**, whose DC side isn't wired yet: each ball's 12 V from its own fuse, with the port giving only data and
-   ground. 22 A of PSU2's 29 A, and the K8-PB's terminal carries only the house.
+   ground. 23 A of PSU2's 29 A, and the K8-PB's terminal carries only the house.
 
 ## On the bench
 
@@ -117,18 +121,21 @@ ball's string goes on its first output, GPIO 16, set to 200 pixels in RGB order.
 input on, no gamma on live data, 2.5 s timeout back to its own effects.
 
 ```sh
-uv run python -m pixelhome glitterball 17          # the string as far as cup 17, which blinks: check each as it's fitted
+uv run python -m pixelhome glitterball 17          # the string as far as pixel 17, which blinks: check each as it's fitted
 uv run python -m pixelhome glitterball test        # red, green, blue, white: the colour order
 uv run python -m pixelhome glitterball wire        # a comet along the string: the wiring order
 uv run python -m pixelhome glitterball rows        # each row its colour (also sweep, glitter, white, off)
+uv run python -m pixelhome glitterball ember       # the inside pixels' own effects (also burst, and inside: only those three)
 ```
 
 `--level` (default 0.2) multiplies every pattern, and `--loop` repeats until Ctrl-C. The house runs at 0.8. Each run
 prints the most it should draw.
 
 - **The ball needs its own 12 V supply** on the bench, with its ground joined to the ESP32's.
-- **WLED's current limiter is on, at 850 mA.** It dims anything it reckons draws more, so full white can't be measured
-  until it's raised to what the bench supply can give. One ball wants 3.7 A at level 0.8, 4.6 A at level 1.
+- **WLED's current limiter is on, at 3 A** (raised from 850 mA on 2026-12-19; the bench supply is 10 A). It dims anything it
+  reckons draws more, and counts all 290 LEDs it's set up for. That covers one half. A whole ball at level 1 wants 4.8 A, so
+  raise it to 6 A then.
+- **WLED's own brightness multiplies `--level`.** It's 128 of 255 after a power cycle; 255 gives the level as asked.
 
 ## To check on the real ball
 

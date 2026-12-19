@@ -25,8 +25,8 @@
                                                 (build/glitterball/)
   python -m pixelhome glitterball PATTERN [--level L] [--seconds S] [--loop] [--host H]
                                                 stream a test pattern to the ball on the bench's WLED over DDP, live
-                                                (glitter, sweep, wire, rows, test, white, off, or a cup's number:
-                                                the string as far as that cup, which blinks)
+                                                (glitter, sweep, wire, rows, inside, ember, burst, test, white, off, or
+                                                a pixel's number: the string as far as that one, which blinks)
 
 `match` is a substring of a sequence id, code or title (case-insensitive).
 """
@@ -72,7 +72,7 @@ def main():
     t.add_argument('--host', help="the trees' controller (default: trees.json's)")
     g = sub.add_parser('glitterball')
     g.add_argument('what', nargs='?', default='model',
-                   help="model, a test pattern (glitter, sweep, wire, rows, test, white, off) or a cup's number")
+                   help="model, a test pattern (glitter, sweep, wire, rows, inside, ember, burst, test, white, off) or a pixel's number")
     g.add_argument('--home', default='cjimti')
     g.add_argument('--level', type=float, default=0.2, help='PWM multiplier, up to 1 (default 0.2; the house runs at 0.8)')
     g.add_argument('--seconds', type=float, help="the pattern's length (each has its own default)")
@@ -149,7 +149,7 @@ def glitterball_cmd(ap, a):
         elif a.what in PATTERNS:
             frames = PATTERNS[a.what](B, **kw)
         else:
-            ap.error(f"glitterball: {a.what!r} is not model, a pattern ({', '.join(PATTERNS)}) or a cup from 1 to {B.N}")
+            ap.error(f"glitterball: {a.what!r} is not model, a pattern ({', '.join(PATTERNS)}) or a pixel from 1 to {B.N}")
         if not 0 < a.level <= 1:
             ap.error('glitterball: --level must be above 0 and at most 1')
         from .ddp import play
