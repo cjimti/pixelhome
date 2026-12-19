@@ -77,33 +77,32 @@ took that up by growing instead, it will measure larger than the model.
 
 ## Pixels and wiring
 
-One 12 V WS2811 pixel a cup, pushed in through the base from inside the ball, and three more hanging inside
-it: 85 pixels, 255 channels. Six balls are 510 pixels, 1530 channels.
+One 12 V WS2811 pixel a cup, pushed in through the base from inside the ball, and two more hanging inside
+it: 84 pixels, 252 channels. Six balls are 504 pixels, 1512 channels.
 
 `wiring.png` numbers every cup as seen looking into each half's open side, the side the pixels go in from.
 
 - **Bottom half, 1-41**: data comes in by the pole, goes round row 4, then rows 3 and 2, and ends in row 1 at the seam.
-- **Inside, 42-44**: hang in the hollow on the string between the halves, for an effect of their own behind the cups.
-- **Top half, 45-85**: starts in the cup facing pixel 41 across the seam and goes back the same way, mirrored, to the
+- **Inside, 42 and 43**: hang in the hollow on the string between the halves, for an effect of their own behind the cups.
+- **Top half, 44-84**: starts in the cup facing pixel 41 across the seam and goes back the same way, mirrored, to the
   pole.
-- **At the seam**: a 3-pin plug among the inside pixels, so the ball still opens. Between 42 and 43 it leaves the bottom half
-  as wired, with 42 on its own string. The model has the halves' first rows facing
+- **At the seam**: a 3-pin plug between 42 and 43, so the ball still opens and each half keeps 42 pixels. The model has the halves' first rows facing
   cup to cup, which also gives 15 places to tie them together.
 - **Cable between pixels**: neighbours are 53-60 mm apart in a straight line. Strings with 3" (76 mm) of cable between
   pixels reach with some slack; 2" (51 mm) ones don't. The seam is 146 mm from the middle of the ball, so on 3" strings
-  the middle one of the three (43) just reaches it, with 42 and 44 halfway in. Tie them there so they don't swing or rest on a cup.
+  the two hang about halfway in. Tie them there so they don't swing or rest on a cup.
 - **Rain**: the top half's cups drain into the hollow, and the water leaves through the bottom half. Keep the seam's plug
   up at the seam, out of the bottom of the ball.
 
 ## Power
 
 A pixel draws 45 mA at full white at the 80% brightness the house runs at ([HARDWARE.md](HARDWARE.md) › Measured), so a
-ball draws **3.9 A (46 W)** at full white, less whatever the lead's voltage drop takes off.
+ball draws **3.8 A (46 W)** at full white, less whatever the lead's voltage drop takes off.
 
 - **One ball a port**, on ports 3-8: under each port's 5.2 A eFuse.
 - **Six balls**: 23 A at full white. The house is estimated at 11-17 A, so everything at full white at once is 34-40 A,
   over PSU1's 29 A. The K8-PB's one power terminal feeds all eight ports and is rated 32 A; the balls and the house's controller ends
-  (7-8.5 A) would put 30-32 A through it.
+  (7-8.5 A) would put 30-31 A through it.
 - **In use** it's far less: the `glitter` and `sweep` patterns draw about 0.5 A a ball (3 A for six), `rows` 2 A (12 A).
 
 Two ways to cover full white, to settle once the first ball's current is measured (#188):
@@ -129,12 +128,12 @@ The [README](../../README.md#glitter-balls) lists the patterns. What to look for
 
 1. **test**: red, green, blue, white, in that order. White the same at both poles; yellow or pink at the top means the
    voltage is sagging along the string.
-2. **rows**: from each pole, 4 blue, 9 green, 13 amber, 15 red, and the three inside white. A cup in the wrong colour is wired out
+2. **rows**: from each pole, 4 blue, 9 green, 13 amber, 15 red, and the two inside white. A cup in the wrong colour is wired out
    of order.
 3. **wire**: pixel 1 red at the bottom pole, and a comet that goes round each ring, through the inside and on to the top pole without
    skipping.
 4. **sweep**: a band that stays level all the way round as it climbs.
-5. **inside, ember, burst**: the three inside, and how far they show through the cups.
+5. **inside, ember, burst**: the two inside, and how far they show through the cups.
 6. **rainbow, glitter**: how it looks in use.
 
 Then feel the first connector and the first few inches of wire: warm is fine, hot is not.

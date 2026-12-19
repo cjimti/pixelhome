@@ -53,7 +53,7 @@ The patterns:
 | `rows`    | each ring in its colour: a cup wired out of order stands out |
 | `wire`    | a comet along the string, its first pixel red |
 | `sweep`   | a level band climbing the ball |
-| `inside`  | only the three pixels hanging inside |
+| `inside`  | only the two pixels hanging inside |
 | `ember`   | the inside breathing red-orange behind dim blue cups |
 | `burst`   | the inside flashes, and the flash runs out through the cups |
 | `rainbow` | colours turning round the ball |
