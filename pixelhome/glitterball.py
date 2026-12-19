@@ -1,6 +1,7 @@
 """The glitter ball: a model of a ball of plastic cups, read from homes/<id>/glitter-ball.json.
 
-The ball is two halves of zip-tied cups, open ends out, with one pixel through each cup's base. glitter-ball.json has
+The ball is two halves of zip-tied cups, open ends out, with one pixel through each cup's base and a few
+more hanging inside, on the string between the halves. glitter-ball.json has
 only what was measured: the cup, the holes made in it, the pixel, and how many cups are in each row of a half, from the
 seam to the pole. The rest follows from the cup's taper. Cups packed side by side all point at one centre, so a cup's walls, carried on to a
 point, meet at the middle of the ball, and that sets the ball's size. The first row lies on its side on the seam (as a
@@ -8,8 +9,9 @@ half does on a table), the last row's cups touch each other round the pole, and 
 The real ball is zip-tied and flexes: expect it to be out by some millimetres anywhere.
 
 Coordinates: mm from the ball's centre, y up through the poles, +z toward the viewer, the seam level at y = 0. Node
-index k is the k-th pixel in wiring order: in at the bottom pole, round each row and out to the seam, across to the cup
-opposite, then the same way back, mirrored, to the top pole.
+index k is the k-th pixel in wiring order: in at the bottom pole, round each row and out to the seam, through the pixels
+inside, on to the cup opposite, then the same way back, mirrored, to the top pole. A pixel inside has row and half -1.
+They're modelled as a loop from the seam in to the middle of the ball and back.
 """
 import json, os
 import numpy as np
@@ -48,14 +50,20 @@ class GlitterBall:
             lat.append(np.full(n, self.row_lat[r])); az.append(turn); row.append(np.full(n, r))
             at = turn[-1]
         lat, az, row = (np.concatenate(v) for v in (lat, az, row))
-        self.lat = np.concatenate([-lat, lat[::-1]])
-        self.az = np.concatenate([az, az[::-1]]) % (2 * np.pi)
-        self.row = np.concatenate([row, row[::-1]])               # 0 at the seam
-        self.half = np.repeat([0, 1], len(lat))                   # index into HALVES
-        self.N = len(self.lat)
+        m = self.spec['inside']
+        none, zero = np.full(m, -1), np.zeros(m)
+        self.lat = np.concatenate([-lat, zero, lat[::-1]])
+        self.az = np.concatenate([az, zero, az[::-1]]) % (2 * np.pi)
+        self.row = np.concatenate([row, none, row[::-1]])         # 0 at the seam
+        self.half = np.concatenate([0 * row, none, 0 * row + 1])  # index into HALVES
+        self.cups, self.N = 2 * len(lat), len(self.lat)           # cups, and pixels
+        self.inside = self.row < 0
         self.channels = self.N * 3
-        self.dir = unit(self.lat, self.az)                        # the way each cup faces
+        self.dir = unit(self.lat, self.az) * ~self.inside[:, None]        # the way each cup faces
         self.pos = self.dir * self.base_at                        # the pixels
+        a, b = self.pos[len(lat) - 1], self.pos[len(lat) + m]     # the cups either side of the seam
+        u = np.arange(1, m + 1)[:, None] / (m + 1) * 2            # 0 at one, 1 in the middle, 2 at the other
+        self.pos[self.inside] = a * np.clip(1 - u, 0, 1) + b * np.clip(u - 1, 0, 1)
         self.hops = np.linalg.norm(np.diff(self.pos, axis=0), axis=1)     # straight from each pixel to the next
 
     def fits(self, r):
@@ -109,7 +117,7 @@ def page_data(B):
     """What the site's 3D model draws (site/about/glitter-balls/ball.js): sizes in mm, and per pixel in wiring order its
     direction from the centre, half and row."""
     holes = dict(B.spec['holes'], ties=B.ties, drainAt=B.base - DRAIN_INSET)
-    return dict(cup=B.spec['cup'], pixel=B.spec['pixel'], holes=holes, halves=HALVES, balls=len(B.spec['ports']), rows=B.rows, radius=round(B.radius, 1), baseAt=round(B.base_at, 1),
+    return dict(cup=B.spec['cup'], pixel=B.spec['pixel'], holes=holes, halves=HALVES, inside=np.round(B.pos[B.inside], 1).tolist(), balls=len(B.spec['ports']), rows=B.rows, radius=round(B.radius, 1), baseAt=round(B.base_at, 1),
                 poleHole=round(B.pole_hole, 1), halfHeight=round(B.half_height, 1), squeeze=round(B.squeeze, 1),
                 hops=np.round(B.hops, 1).tolist(), dir=np.round(B.dir, 4).ravel().tolist(), half=B.half.tolist(),
                 row=B.row.tolist())
@@ -136,8 +144,8 @@ def _srgb(c):
 
 
 def row_frame(B):
-    """Each row in its own colour."""
-    return np.array([light(hexc(ROW_COLOURS[r % len(ROW_COLOURS)]), 1.0) for r in B.row])
+    """Each row in its own colour, and the pixels inside white."""
+    return np.array([light(hexc('#ffffff' if r < 0 else ROW_COLOURS[r % len(ROW_COLOURS)]), 1.0) for r in B.row])
 
 
 def draw_ball(B, img, centre, scale, view, frame):
@@ -209,7 +217,9 @@ def wiring_picture(B, path):
             d.text((x, y), str(k + 1), fill=(255, 255, 255), font=_font(17), anchor='mm')
         d.text((i * w + 16 * SS, 12 * SS), f'{half} half, looking into its open side: pixels {ks[0] + 1} to {ks[-1] + 1}',
                fill=INK, font=_font(17))
-        note = ('data in at 1 by the pole, out at the seam' if i == 0 else 'data in at the seam, ends by the pole')
+        core = np.flatnonzero(B.inside) + 1
+        note = (f'data in at 1 by the pole, out at the seam to {core[0]}-{core[-1]}, which hang inside the ball' if i == 0
+                else f'data in at the seam from {core[-1]}, ends by the pole')
         d.text((i * w + 16 * SS, 36 * SS), note, fill=DIM, font=_font(15))
     img.resize((2 * w // SS, h // SS), Image.LANCZOS).save(path)
 
@@ -217,7 +227,7 @@ def wiring_picture(B, path):
 def report(B):
     """The numbers the model works out, as lines of text."""
     inch = 25.4
-    out = [f'{B.N} cups and pixels, {B.channels} channels; a cup tapers {np.degrees(B.half_angle):.1f} degrees a side',
+    out = [f'{B.cups} cups, {B.N} pixels ({B.inside.sum()} inside the ball), {B.channels} channels; a cup tapers {np.degrees(B.half_angle):.1f} degrees a side',
            f'ball {2 * B.radius:.0f} mm ({2 * B.radius / inch:.1f} in) across the rims; a half on its open side stands '
            f'{B.half_height:.0f} mm ({B.half_height / inch:.1f} in)',
            f'hollow {2 * B.base_at:.0f} mm across between facing bases; straight way in at a pole {B.pole_hole:.0f} mm']
@@ -226,7 +236,7 @@ def report(B):
     out.append(f'neighbouring rows overlap up to {B.squeeze:.0f} mm at the rims where cups line up')
     top, drains = sum(B.rows), B.spec['holes']['drain']['count']
     dry = [sum(n * B.water(r, t) for r, n in enumerate(B.rows)) for t in (None, np.pi / drains, 0)]
-    out.append(f'holes a ball: {B.N} for pixels, {top * drains} drains (top half), roughly {round(B.N * B.ties, -2)} for ties ({B.ties} a cup, by eye)')
+    out.append(f'holes a ball: {B.cups} for pixels, {top * drains} drains (top half), roughly {round(B.cups * B.ties, -2)} for ties ({B.ties} a cup, by eye)')
     out.append(f'rain standing in the top half: {dry[0] / 1000:.1f} l with no drain holes, at most {dry[1]:.0f} ml with {drains} a '
                f'cup, {dry[2]:.1f} ml with one at each cup\'s lowest side')
     balls, full = len(B.spec['ports']), B.N * PIXEL_MA * 0.8 / 1000
@@ -272,6 +282,31 @@ def pattern_glitter(B, seconds=24):
                      for f in range(nframes(seconds))])
 
 
+def pattern_inside(B, seconds=10):
+    """Only the pixels inside, in warm white, the cups dark: how far they light the ball by themselves."""
+    up = np.minimum(1, np.arange(nframes(seconds)) * DT / 2)
+    return light(hexc('#ffe0b0'), up[:, None] * B.inside)
+
+
+def pattern_ember(B, seconds=24):
+    """The inside breathing red-orange behind dim blue cups."""
+    breath = 0.55 + 0.45 * np.sin(np.arange(nframes(seconds)) * DT * 2 * np.pi / 3)
+    return np.where(B.inside[:, None], light(hexc('#ff4a12'), breath[:, None] * np.ones(B.N)), light(hexc('#2f5bff'), np.full(B.N, 0.28)))
+
+
+def pattern_burst(B, seconds=24):
+    """The inside swells and flashes, and the flash runs through the cups from the poles to the seam. 4 s each."""
+    out, sparks = [], Glitter(B.N, 3)
+    for f in range(nframes(seconds)):
+        u = f * DT % 4
+        heart = light(hexc('#ff7a1e'), (u / 1.6) ** 2) if u < 1.6 else light(hexc('#ffffff'), np.exp(-(u - 1.6) * 2.5))
+        age = u - 1.6 - (len(B.rows) - 1 - B.row) * 0.12                # since the flash reached each row
+        glow = np.where(age > 0, np.exp(-np.clip(age, 0, None) * 1.8), 0)
+        cups = np.maximum(light(hexc('#ffb040'), glow), light(hexc('#fff6e8'), sparks(f * DT, 0.15) * np.where(age > 0.2, glow, 0)))
+        out.append(np.where(B.inside[:, None], heart, cups))
+    return np.array(out)
+
+
 def pattern_test(B, seconds=12):
     """Red, green, blue, white, 1.5 s each on every pixel: the colour order, and a dead channel."""
     cols = np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 1]], float)
@@ -288,16 +323,16 @@ def pattern_off(B, seconds=1):
     return np.zeros((nframes(seconds), B.N, 3))
 
 
-def pattern_to(B, cup, seconds=20):
-    """The string as far as `cup` (from 1): those before it dim, `cup` blinking, for checking each as it's fitted."""
+def pattern_to(B, n, seconds=20):
+    """The string as far as pixel n (from 1): those before it dim, pixel n blinking, for checking each as it's fitted."""
     out = np.zeros((nframes(seconds), B.N, 3))
-    out[:, :cup - 1] = light(hexc('#ffe9c8'), 0.45)
-    out[:, cup - 1] = light(hexc('#ffffff'), 0.6 + 0.4 * np.sin(np.arange(len(out)) * DT * 6))
+    out[:, :n - 1] = light(hexc('#ffe9c8'), 0.45)
+    out[:, n - 1] = light(hexc('#ffffff'), 0.6 + 0.4 * np.sin(np.arange(len(out)) * DT * 6))
     return out
 
 
 PATTERNS = {'glitter': pattern_glitter, 'sweep': pattern_sweep, 'wire': pattern_wire, 'rows': pattern_rows,
-            'test': pattern_test, 'white': pattern_white, 'off': pattern_off}
+            'inside': pattern_inside, 'ember': pattern_ember, 'burst': pattern_burst, 'test': pattern_test, 'white': pattern_white, 'off': pattern_off}
 PIXEL_MA = 45.3 / 0.8            # a pixel at full white and a level of 1 (HARDWARE.md measured 45.3 mA at 80%)
 
 
