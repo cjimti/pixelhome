@@ -11,7 +11,8 @@ The real ball is zip-tied and flexes: expect it to be out by some millimetres an
 Coordinates: mm from the ball's centre, y up through the poles, +z toward the viewer, the seam level at y = 0. Node
 index k is the k-th pixel in wiring order: in at the bottom pole, round each row and out to the seam, through the pixels
 inside, on to the cup opposite, then the same way back, mirrored, to the top pole. A pixel inside has row and half -1.
-They're modelled as a loop from the seam in to the middle of the ball and back.
+They're modelled as a loop from the seam in toward the middle of the ball and back, each half the way in from the last:
+about what 3" of cable reaches.
 """
 import json, os
 import numpy as np
@@ -62,8 +63,8 @@ class GlitterBall:
         self.dir = unit(self.lat, self.az) * ~self.inside[:, None]        # the way each cup faces
         self.pos = self.dir * self.base_at                        # the pixels
         a, b = self.pos[len(lat) - 1], self.pos[len(lat) + m]     # the cups either side of the seam
-        u = np.arange(1, m + 1)[:, None] / (m + 1) * 2            # 0 at one, 1 in the middle, 2 at the other
-        self.pos[self.inside] = a * np.clip(1 - u, 0, 1) + b * np.clip(u - 1, 0, 1)
+        j = np.arange(1, m + 1)[:, None]                          # counted from the first cup, and m + 1 - j from the other
+        self.pos[self.inside] = a * np.clip(1 - j / 2, 0, 1) + b * np.clip(1 - (m + 1 - j) / 2, 0, 1)
         self.hops = np.linalg.norm(np.diff(self.pos, axis=0), axis=1)     # straight from each pixel to the next
 
     def fits(self, r):

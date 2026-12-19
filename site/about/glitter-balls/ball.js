@@ -1,4 +1,4 @@
-/* The glitter ball in 3D: 82 clear cups, each lit by its pixel, and three pixels inside, to turn, open and step through as it's built. The cups'
+/* The glitter ball in 3D: 82 clear cups, each lit by its pixel, and two pixels inside, to turn, open and step through as it's built. The cups'
    places, rows and wiring order come from pixelhome/glitterball.py, which the build writes to the figure's data-model.
    Model space is mm from the ball's centre, y up through the poles. load.js fetches three.js when the figure comes near
    the screen, and it renders only while it is on screen. */

@@ -11,7 +11,7 @@ gtag('config', 'G-KQYBQLRBMP');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Glitter balls · Pixelhome</title>
-<meta name="description" content="Building pixel props from clear plastic cups: 82 cups and 85 pixels a ball, with a 3D model to turn, open and light, the wiring order, the test plan and the build log.">
+<meta name="description" content="Building pixel props from clear plastic cups: 82 cups and 84 pixels a ball, with a 3D model to turn, open and light, the wiring order, the test plan and the build log.">
 <meta name="theme-color" content="#0b0a09">
 <link rel="canonical" href="https://pixelhome.app/about/glitter-balls/">
 <meta property="og:type" content="website">
@@ -89,7 +89,7 @@ gtag('config', 'G-KQYBQLRBMP');
           <section class="bx-detail"><span class="bx-kicker" id="gb-where">Loading</span>
             <p id="gb-what" aria-live="polite">The 3D model loads as you scroll to it.</p>
             <div class="gb-step"><button type="button" id="gb-prev" aria-label="Previous cup">←</button>
-              <input type="range" id="gb-k" min="1" max="85" value="1" aria-label="Pixel, in wiring order">
+              <input type="range" id="gb-k" min="1" max="84" value="1" aria-label="Pixel, in wiring order">
               <button type="button" id="gb-next" aria-label="Next cup">→</button></div>
             <p class="bx-foot">Step along the wire with the arrows to see each pixel's cup as you fit it.</p></section>
         </div>
@@ -167,21 +167,21 @@ gtag('config', 'G-KQYBQLRBMP');
   <section id="pixels">
     <h2>Pixels and wiring</h2>
     <p>Each cup gets one 12V WS2811 pixel, the same kind as the roofline, pushed in through the base from inside the ball.
-      Three more hang inside. That makes 85 pixels on 255 channels. There will be six balls, one on each of the
-      <a href="/about/hardware/">controller</a>'s six spare ports: 510 pixels in all.</p>
+      Two more hang inside. That makes 84 pixels on 252 channels. There will be six balls, one on each of the
+      <a href="/about/hardware/">controller</a>'s six spare ports: 504 pixels in all.</p>
     <ul>
       <li><b>Order.</b> Pixel 1 is in the bottom half. Data goes in by the bottom pole, round each row and up to the seam, through
-        the three inside, across to the cup facing it, and on the same way to the top pole.</li>
-      <li><b>Inside.</b> Pixels 42, 43 and 44 hang in the hollow between the halves. They can do something of their own
+        the two inside, across to the cup facing it, and on the same way to the top pole.</li>
+      <li><b>Inside.</b> Pixels 42 and 43 hang in the hollow between the halves. They can do something of their own
         behind the cups: an ember, or a flash that bursts outward. Try Ember inside and Burst on the model above.</li>
-      <li><b>The seam.</b> A plug among those three lets the ball come apart again.</li>
+      <li><b>The seam.</b> A plug between those two lets the ball come apart again.</li>
       <li><b>Cable.</b> Neighbouring pixels are 53 to 60 mm apart in a straight line. Strings with 3 inches (76 mm) between pixels
-        reach with some slack. Ones with 2 inches (51 mm) don't. At 3 inches, the middle one of the three inside just reaches
-        the centre of the ball.</li>
+        reach with some slack. Ones with 2 inches (51 mm) don't. At 3 inches, the two inside hang about halfway
+        in to the centre of the ball.</li>
     </ul>
     <figure class="diagram" aria-labelledby="gb-map">
       <figcaption id="gb-map">The wiring map: each half from its open side, where the pixels go in</figcaption>
-      <a href="/data/cjimti/glitter-ball-wiring.png"><img class="gb-map" src="/data/cjimti/glitter-ball-wiring.png" width="1520" height="830" loading="lazy" alt="Two flattened halves with the pole in the middle. The bottom half is numbered 1 to 41 from the pole out to the seam, the top half 45 to 85 from the seam in to the pole."></a>
+      <a href="/data/cjimti/glitter-ball-wiring.png"><img class="gb-map" src="/data/cjimti/glitter-ball-wiring.png" width="1520" height="830" loading="lazy" alt="Two flattened halves with the pole in the middle. The bottom half is numbered 1 to 41 from the pole out to the seam, the top half 44 to 84 from the seam in to the pole."></a>
     </figure>
   </section>
 
@@ -189,7 +189,7 @@ gtag('config', 'G-KQYBQLRBMP');
     <h2>Testing</h2>
     <p>The first ball is wired and lit. The first tests run on my desk, on an ESP32 running
       <a href="https://kno.wled.ge/">WLED</a> that takes patterns straight from a script. After that the ball goes on
-      port 3 of the <a href="/about/hardware/">controller</a>, apart from the show. A pixel on the house draws 45 mA at full white, so a ball should draw about 3.9 A, under the port's 5.2 A fuse.</p>
+      port 3 of the <a href="/about/hardware/">controller</a>, apart from the show. A pixel on the house draws 45 mA at full white, so a ball should draw about 3.8 A, under the port's 5.2 A fuse.</p>
     <p>All six at full white would be about 23 A. The house can take 11 to 17 A more, and together that is past what one
       29 A supply gives. A pattern like Glitter draws about half an amp a ball, so it only matters when everything goes
       white at once. Running the balls at a bit under half the house's brightness would keep it all on one supply. The other way is to
@@ -202,8 +202,8 @@ gtag('config', 'G-KQYBQLRBMP');
           <tr><td>The gap at the pole</td><td>About 25 mm: room for the cable</td><td>To do</td></tr>
           <tr><td>One cup, one pixel, in the dark</td><td>How one pixel, at the depth its lips set, lights the cup</td><td>To do</td></tr>
           <tr><td>The bottom half, pixels 1 to 41, on the desk</td><td>The order matches the map, about 1.9 A at full white</td><td>Lit, order and current to check</td></tr>
-          <tr><td>The whole ball, 85 pixels, on the desk</td><td>Every pattern in turn, with nothing out of order and white the same at both poles</td><td>Lit, to check</td></tr>
-          <tr><td>The whole ball on port 3</td><td>About 3.9 A at full white, by the port's own sensor</td><td>To do</td></tr>
+          <tr><td>The whole ball, 84 pixels, on the desk</td><td>Every pattern in turn, with nothing out of order and white the same at both poles</td><td>Lit, to check</td></tr>
+          <tr><td>The whole ball on port 3</td><td>About 3.8 A at full white, by the port's own sensor</td><td>To do</td></tr>
           <tr><td>From the street, at night</td><td>It reads as a ball, not a blob, beside the roofline</td><td>To do</td></tr>
         </tbody>
       </table>
@@ -223,7 +223,7 @@ gtag('config', 'G-KQYBQLRBMP');
     <h2>Build log</h2>
     <ul class="pipe">
       <li><b>December 19, 2026</b><span>Both halves of the first ball are zip-tied, 41 cups each. No pixels yet. Cup measured, ball
-        modelled, its holes written up, and pixel 1 set in the bottom half. Settled on one pixel a cup, three more inside, and six balls.</span></li>
+        modelled, its holes written up, and pixel 1 set in the bottom half. Settled on one pixel a cup, two more inside, and six balls.</span></li>
       <li><b>December 19, 2026</b><span>First light: the bottom half ran its first patterns on the desk, and by the end of the day the whole ball was
         wired and ran them too.</span></li>
     </ul>
