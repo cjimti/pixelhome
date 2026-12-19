@@ -3,8 +3,7 @@
 Balls of clear plastic cups, open ends out, with a pixel through each cup's base. They will be props beside the
 roofline, on the K8-PB's unused ports (epic #191).
 
-**State, 2026-12-19:** the first ball's two halves are zip-tied. The bottom one has its pixels in and runs on the desk WLED;
-the top one has none yet. There will be six, one on each of the
+**State, 2026-12-19:** the first ball's two halves are zip-tied. Both have their pixels in, and the whole ball runs on the desk WLED. There will be six, one on each of the
 K8-PB's unused ports. Where they go and how they are held is undecided (#189).
 
 [glitter-ball.json](glitter-ball.json) has the measurements and `pixelhome/glitterball.py` is the model. The site's page,
@@ -122,19 +121,31 @@ input on, no gamma on live data, 2.5 s timeout back to its own effects.
 
 ```sh
 uv run python -m pixelhome glitterball 17          # the string as far as pixel 17, which blinks: check each as it's fitted
-uv run python -m pixelhome glitterball test        # red, green, blue, white: the colour order
-uv run python -m pixelhome glitterball wire        # a comet along the string: the wiring order
-uv run python -m pixelhome glitterball rows        # each row its colour (also sweep, glitter, white, off)
-uv run python -m pixelhome glitterball ember       # the inside pixels' own effects (also burst, and inside: only those three)
+uv run python -m pixelhome glitterball all --level 1 --loop      # the check for a finished ball: every pattern in turn
+uv run python -m pixelhome glitterball burst --level 1 --loop    # any one of them, over and over
 ```
+
+The [README](../../README.md#glitter-balls) lists the patterns. What to look for in `all`, in order:
+
+1. **test**: red, green, blue, white, in that order. White the same at both poles; yellow or pink at the top means the
+   voltage is sagging along the string.
+2. **rows**: from each pole, 4 blue, 9 green, 13 amber, 15 red, and the three inside white. A cup in the wrong colour is wired out
+   of order.
+3. **wire**: pixel 1 red at the bottom pole, and a comet that goes round each ring, through the inside and on to the top pole without
+   skipping.
+4. **sweep**: a band that stays level all the way round as it climbs.
+5. **inside, ember, burst**: the three inside, and how far they show through the cups.
+6. **rainbow, glitter**: how it looks in use.
+
+Then feel the first connector and the first few inches of wire: warm is fine, hot is not.
 
 `--level` (default 0.2) multiplies every pattern, and `--loop` repeats until Ctrl-C. The house runs at 0.8. Each run
 prints the most it should draw.
 
 - **The ball needs its own 12 V supply** on the bench, with its ground joined to the ESP32's.
-- **WLED's current limiter is on, at 3 A** (raised from 850 mA on 2026-12-19; the bench supply is 10 A). It dims anything it
-  reckons draws more, and counts all 290 LEDs it's set up for. That covers one half. A whole ball at level 1 wants 4.8 A, so
-  raise it to 6 A then.
+- **WLED's current limiter is on, at 6 A** (raised from 850 mA on 2026-12-19; the bench supply is 10 A). It dims anything it
+  reckons draws more, and counts all 290 LEDs it's set up for. A whole ball at level 1 wants 4.8 A: WLED put `all` at 5.1 A at
+  most, so nothing was dimmed.
 - **WLED's own brightness multiplies `--level`.** It's 128 of 255 after a power cycle; 255 gives the level as asked.
 
 ## To check on the real ball
