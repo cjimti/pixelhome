@@ -109,7 +109,7 @@ def page_data(B):
     """What the site's 3D model draws (site/about/glitter-balls/ball.js): sizes in mm, and per pixel in wiring order its
     direction from the centre, half and row."""
     holes = dict(B.spec['holes'], ties=B.ties, drainAt=B.base - DRAIN_INSET)
-    return dict(cup=B.spec['cup'], pixel=B.spec['pixel'], holes=holes, halves=HALVES, rows=B.rows, radius=round(B.radius, 1), baseAt=round(B.base_at, 1),
+    return dict(cup=B.spec['cup'], pixel=B.spec['pixel'], holes=holes, halves=HALVES, balls=len(B.spec['ports']), rows=B.rows, radius=round(B.radius, 1), baseAt=round(B.base_at, 1),
                 poleHole=round(B.pole_hole, 1), halfHeight=round(B.half_height, 1), squeeze=round(B.squeeze, 1),
                 hops=np.round(B.hops, 1).tolist(), dir=np.round(B.dir, 4).ravel().tolist(), half=B.half.tolist(),
                 row=B.row.tolist())
@@ -229,6 +229,9 @@ def report(B):
     out.append(f'holes a ball: {B.N} for pixels, {top * drains} drains (top half), roughly {round(B.N * B.ties, -2)} for ties ({B.ties} a cup, by eye)')
     out.append(f'rain standing in the top half: {dry[0] / 1000:.1f} l with no drain holes, at most {dry[1]:.0f} ml with {drains} a '
                f'cup, {dry[2]:.1f} ml with one at each cup\'s lowest side')
+    balls, full = len(B.spec['ports']), B.N * PIXEL_MA * 0.8 / 1000
+    out.append(f'{balls} balls, one a port: {balls * B.N} pixels, {balls * B.channels} channels, {full:.1f} A each and '
+               f'{balls * full:.1f} A in all at full white and the house\'s 80% brightness')
     out.append(f'pixel to pixel {B.hops.min():.0f}-{B.hops.max():.0f} mm in a straight line')
     return out
 

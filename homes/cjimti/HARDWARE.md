@@ -9,7 +9,7 @@ file is the controller, power, wiring and what it measures. Keep it current when
   10.5. Web UI and API over plain http (`http://fpp2.local`, no https). On Wi-Fi.
 - **Ports**: 8 pixel ports (BBB48String), each behind its own eFuse that trips at about 5.2 A. Kulp rates a port at
   800 pixels of data; power, not data, is the limit here. The board has **no reverse-polarity protection**. On rev 2.5
-  port 2's enable is always on. Board input V+ 5-18 V.
+  port 2's enable is always on. Board input V+ 5-18 V, on one terminal that feeds all 8 ports and that Kulp rates at 32 A.
 - **Storage**: FPP boots from the board's built-in storage (`mmcblk0`, about 64 GB, 47 GB free). A 128 GB microSD sits
   in the slot (`mmcblk1`) unused; FPP's storage page calls it "eMMC". FPP 10.4's Flash Copy/Create can't write it
   (its PocketBeagle 2 profile only targets `mmcblk0`).
@@ -44,7 +44,7 @@ output thread, and both push frames until `fppd` restarts. FPP's master has the 
 
 759 12 V WS2811 pixels in six runs, all at 2" spacing on the metal rail (see
 [The move to 2" spacing](#the-move-to-2-spacing)). The controller sits centrally, at the back-left corner of the porch;
-two ports carry the house, ports 3-8 are unused.
+two ports carry the house, ports 3-8 are for the [glitter balls](#glitter-balls), one each, and not in use yet.
 
 | port | runs, in data order                              | pixels | channels | power injection                                |
 |-----:|--------------------------------------------------|-------:|----------|------------------------------------------------|
@@ -237,7 +237,8 @@ Three Christmas trees indoors on their own controller, not yet part of the show 
 
 ## Glitter balls
 
-Plastic-cup balls with a pixel in every cup, for the unused ports 3-8 (epic #191). None is wired yet:
+Six plastic-cup balls with a pixel in every cup, one each on ports 3-8 (epic #191). None is wired yet, and six at full
+white need more than PSU1 has left:
 [GLITTER-BALLS.md](GLITTER-BALLS.md) has the build, the wiring order and the power budget.
 
 ## The move to 2" spacing
@@ -258,7 +259,7 @@ It runs on the same two ports and one supply. By the [full-white estimates](#ful
 fuses. Voltage drop is what keeps it there, at the cost of dimmer, warmer pixels far
 from a feed at full white. Earlier versions of this file multiplied 45 mA by every pixel (about 8 A an end) and called
 for a cap before injection; check the injection end with a clamp before deciding whether one is needed (#109). If part
-of a run looks starved, ports 3-8 are wired and unused, each with its own eFuse, and PSU2 is there for injection. Data
+of a run looks starved, PSU2 is there for injection; ports 3-8 are going to the glitter balls. Data
 is well inside the 800-pixel port rating.
 
 ## Re-stringing a run

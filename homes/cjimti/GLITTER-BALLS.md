@@ -3,8 +3,8 @@
 Balls of clear plastic cups, open ends out, with a pixel through each cup's base. They will be props beside the
 roofline, on the K8-PB's unused ports (epic #191).
 
-**State, 2026-12-19:** the first ball exists as two halves of zip-tied cups, with no pixels in it. How many balls, where
-they go and how they are held is undecided (#189).
+**State, 2026-12-19:** the first ball exists as two halves of zip-tied cups, with no pixels in it. There will be six, one on each of the
+K8-PB's unused ports. Where they go and how they are held is undecided (#189).
 
 [glitter-ball.json](glitter-ball.json) has the measurements and `pixelhome/glitterball.py` is the model. The site's page,
 [pixelhome.app/about/glitter-balls](https://pixelhome.app/about/glitter-balls/) (`site/about/glitter-balls/`), has the
@@ -77,8 +77,8 @@ took that up by growing instead, it will measure larger than the model.
 
 ## Pixels and wiring
 
-One 12 V WS2811 pixel a cup, pushed in through the base from inside the ball: 82 pixels, 246 channels. One a cup is the
-model's assumption; the test ball (#188) decides whether it's bright enough.
+One 12 V WS2811 pixel a cup, pushed in through the base from inside the ball: 82 pixels, 246 channels. Six balls are
+492 pixels, 1476 channels.
 
 `wiring.png` numbers every cup as seen looking into each half's open side, the side the pixels go in from.
 
@@ -97,10 +97,18 @@ model's assumption; the test ball (#188) decides whether it's bright enough.
 A pixel draws 45 mA at full white at the 80% brightness the house runs at ([HARDWARE.md](HARDWARE.md) › Measured), so a
 ball draws **3.7 A (44 W)** at full white, less whatever the lead's voltage drop takes off.
 
-- **One ball a port.** That is under a port's 5.2 A eFuse. Two balls on one port, or two pixels a cup, would be 7.4 A,
-  over it.
-- **The supply**: PSU1 is rated 29 A and the house is estimated at 11-17 A at full white. Two balls bring that to 24 A at
-  most. Three would be 28 A, too close: measure first, or bring in PSU2.
+- **One ball a port**, on ports 3-8: under each port's 5.2 A eFuse.
+- **Six balls**: 22 A at full white. The house is estimated at 11-17 A, so everything at full white at once is 33-39 A,
+  over PSU1's 29 A. The K8-PB's one power terminal feeds all eight ports and is rated 32 A; the balls and the house's controller ends
+  (7-8.5 A) would put 29-31 A through it.
+- **In use** it's far less: the `glitter` and `sweep` patterns draw about 0.5 A a ball (3 A for six), `rows` 2 A (12 A).
+
+Two ways to cover full white, to settle once the first ball's current is measured (#188):
+
+1. **Dim the balls**: their ports at 40% brightness instead of 80%. Six balls then draw 11 A, and everything 22-28 A, just inside
+   PSU1. No rewiring, and half the current looks like about three quarters of the brightness.
+2. **Feed them from PSU2**, whose DC side isn't wired yet: each ball's 12 V from its own fuse, with the port giving only data and
+   ground. 22 A of PSU2's 29 A, and the K8-PB's terminal carries only the house.
 
 ## On the bench
 

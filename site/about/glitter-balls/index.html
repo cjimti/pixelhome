@@ -82,8 +82,6 @@ gtag('config', 'G-KQYBQLRBMP');
             <label>Level <output id="gb-level-o"></output><input type="range" id="gb-level" min="5" max="100" value="100"></label>
             <label>Open the ball <output id="gb-open-o"></output><input type="range" id="gb-open" min="0" max="300" step="5" value="0"></label>
             <label>Pixel tip above the base <output id="gb-depth-o"></output><input type="range" id="gb-depth" min="0" max="60" step="0.5" value="13.5"></label>
-            <div class="gb-per" role="group" aria-label="Pixels a cup"><span>Pixels a cup</span>
-              <button type="button" data-per="1" aria-pressed="true">1</button><button type="button" data-per="2" aria-pressed="false">2</button></div>
           </section>
           <section class="bx-detail gb-power"><span class="bx-kicker">Current, estimated</span>
             <p><b id="gb-amps">–</b> now · <span id="gb-full">–</span> at full white</p>
@@ -168,8 +166,9 @@ gtag('config', 'G-KQYBQLRBMP');
 
   <section id="pixels">
     <h2>Pixels and wiring</h2>
-    <p>The plan is one 12V WS2811 pixel a cup, the same kind as the roofline, pushed in through the base from inside the
-      ball. That makes 82 pixels on 246 channels.</p>
+    <p>Each cup gets one 12V WS2811 pixel, the same kind as the roofline, pushed in through the base from inside the ball.
+      That makes 82 pixels on 246 channels. There will be six balls, one on each of the
+      <a href="/about/hardware/">controller</a>'s six spare ports: 492 pixels in all.</p>
     <ul>
       <li><b>Order.</b> Pixel 1 is in the bottom half. Data goes in by the bottom pole, round each row and up to the seam, across to
         the cup facing it, and on the same way to the top pole.</li>
@@ -187,15 +186,18 @@ gtag('config', 'G-KQYBQLRBMP');
     <h2>Testing</h2>
     <p>Nothing is lit yet. The first tests run on my desk, on an ESP32 running
       <a href="https://kno.wled.ge/">WLED</a> that takes patterns straight from a script. After that the ball goes on
-      port 3 of the <a href="/about/hardware/">controller</a>, apart from the show. A pixel on the house draws 45 mA at full white, so a ball should draw about 3.7 A, under the port's 5.2 A fuse.
-      Two balls on a port, or two pixels a cup, would be about 7.4 A, which is over it.</p>
+      port 3 of the <a href="/about/hardware/">controller</a>, apart from the show. A pixel on the house draws 45 mA at full white, so a ball should draw about 3.7 A, under the port's 5.2 A fuse.</p>
+    <p>All six at full white would be about 22 A. The house can take 11 to 17 A more, and together that is past what one
+      29 A supply gives. A pattern like Glitter draws about half an amp a ball, so it only matters when everything goes
+      white at once. Running the balls at half the house's brightness would keep it all on one supply. The other way is to
+      feed them from the second one. The first ball's readings will settle it.</p>
     <div class="tablewrap prose">
       <table>
         <thead><tr><th>Test</th><th>What it should show</th><th>Result</th></tr></thead>
         <tbody>
           <tr><td>Measure a half, open side down</td><td>454 mm across, 226 mm tall</td><td>To do</td></tr>
           <tr><td>The gap at the pole</td><td>About 25 mm: room for the cable</td><td>To do</td></tr>
-          <tr><td>One cup, one pixel, in the dark</td><td>Whether one pixel, at the depth its lip sets, lights the whole cup</td><td>To do</td></tr>
+          <tr><td>One cup, one pixel, in the dark</td><td>How one pixel, at the depth its lips set, lights the cup</td><td>To do</td></tr>
           <tr><td>The bottom half, pixels 1 to 41, on the desk</td><td>The order matches the map, about 1.9 A at full white</td><td>To do</td></tr>
           <tr><td>The whole ball on port 3</td><td>About 3.7 A at full white, by the port's own sensor</td><td>To do</td></tr>
           <tr><td>From the street, at night</td><td>It reads as a ball, not a blob, beside the roofline</td><td>To do</td></tr>
@@ -207,9 +209,9 @@ gtag('config', 'G-KQYBQLRBMP');
   <section id="open">
     <h2>Still to decide</h2>
     <ul>
-      <li>How many balls, and where they go.</li>
+      <li>Where the six balls go.</li>
       <li>Whether they hang, stand on stakes or sit on the ground.</li>
-      <li>One pixel a cup or two.</li>
+      <li>How they're powered at full white: dimmed on one supply, or fed from the second.</li>
     </ul>
   </section>
 
@@ -217,7 +219,7 @@ gtag('config', 'G-KQYBQLRBMP');
     <h2>Build log</h2>
     <ul class="pipe">
       <li><b>December 19, 2026</b><span>Both halves of the first ball are zip-tied, 41 cups each. No pixels yet. Cup measured, ball
-        modelled, its holes written up, and pixel 1 set in the bottom half.</span></li>
+        modelled, its holes written up, and pixel 1 set in the bottom half. Settled on one pixel a cup and six balls.</span></li>
     </ul>
   </section>
 
