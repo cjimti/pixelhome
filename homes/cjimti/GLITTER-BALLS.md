@@ -110,8 +110,15 @@ straight after the house's in the order listed. FPP makes an overlay model of ea
 | Glitter Ball 6 | 8    | 3538-3789 |
 
 The channels move if a run of the house is re-strung: run the script again. No sequence draws on them yet (#190), so the balls
-are dark unless tested. To test one over a playing show, use FPP's test mode (`POST /api/testmode`, `RGBFill`, on the ball's
-channels). FSEQ effects and overlay fills didn't show over a playing playlist when tried that day.
+are dark unless tested. Two ways to light one over a playing show, both tried 2026-12-22:
+
+- **FPP's test mode**: `POST /api/testmode`, `RGBFill`, on the ball's channels. One colour, and it hides the models below.
+- **The ball's overlay model**: a fill (`PUT /api/overlays/model/<name>/state` 1, then `/fill`), or one of FPP's effects
+  (the `Overlay Model Effect` command; `WLED - Solid Glitter` is a base colour with single pixels flashing).
+
+FSEQ effects (`FSEQ Effect Start`) didn't reach the balls while a playlist was playing.
+
+**Levels**, judged outside at night: a whole ball at 50% (channel value 128) is plenty. 80-90% is for single pixels flashing.
 
 ### Measured
 
