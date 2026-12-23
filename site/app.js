@@ -122,50 +122,9 @@
     const offGeo = new THREE.BufferGeometry();
     offGeo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
     group.add(new THREE.Points(offGeo, new THREE.PointsMaterial({ size: 3, color: 0x3a332c, transparent: true, opacity: 0.6, depthWrite: false })));
-    const balls = layout.balls && layout.balls.places.length ? buildBalls(layout.balls, group) : null;
+    const balls = layout.balls && layout.balls.places.length ? GlitterBalls.build(layout.balls, group, GLOWS) : null;
     scene.add(group);
-    H = { home, N, channels: (N + (balls ? balls.count : 0)) * 3, span, group, runs, pixelGeo, colors, balls };
-  }
-
-  // The glitter balls, to scale where they hang. Their pixels follow the house's in every frame.
-  function buildBalls(B, group) {
-    const n = B.pixels.length / 3, pos = [], rims = [], lines = [];
-    const v = (a, k) => new THREE.Vector3(a[k*3], a[k*3+1], a[k*3+2]);
-    for (const p of B.places) {
-      const at = new THREE.Vector3(...p.at);
-      for (let k = 0; k < n; k++) pos.push(...v(B.pixels, k).add(at).toArray());
-      for (let k = 0; k < B.dir.length / 3; k++) {            // each cup's rim
-        const d = v(B.dir, k), a = new THREE.Vector3(0, 1, 0).cross(d).normalize(), b = d.clone().cross(a);
-        const edge = (i) => d.clone().multiplyScalar(B.rimAt).addScaledVector(a, B.rim * Math.cos(i * Math.PI / 8))
-          .addScaledVector(b, B.rim * Math.sin(i * Math.PI / 8)).add(at).toArray();
-        for (let i = 0; i < 16; i++) rims.push(...edge(i), ...edge(i + 1));
-      }
-      if (p.hung) lines.push(...p.eaves, p.at[0], p.at[1] + B.radius, p.at[2]);
-      else lines.push(p.at[0], p.at[1] + B.radius, p.at[2], p.at[0], p.at[1] + B.radius * 3, p.at[2]);   // up to a branch
-    }
-    const segments = (a, color, opacity) => {
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(a, 3));
-      group.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color, transparent: true, opacity, depthWrite: false })));
-    };
-    segments(rims, 0xb98a3c, 0.35);
-    segments(lines, 0x8a8078, 0.8);
-    const geo = new THREE.BufferGeometry(), count = pos.length / 3, colors = new Float32Array(count * 3);
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    for (const [size, map, opacity] of [[16, GLOWS[1][1], 0.45], [5, GLOWS[2][1], 1]]) {
-      const p = new THREE.Points(geo, new THREE.PointsMaterial({ size, map, vertexColors: true, transparent: true, opacity,
-        blending: THREE.AdditiveBlending, depthWrite: false }));
-      p.renderOrder = 2;
-      group.add(p);
-    }
-    return { geo, colors, count };
-  }
-
-  function paintBalls(d, base) {
-    const { geo, colors, count } = H.balls;
-    for (let i = 0, j = base + H.N * 3; i < count * 3; i++, j++) colors[i] = gammaLUT[d[j]];
-    geo.attributes.color.needsUpdate = true;
+    H = { home, N, span, group, runs, pixelGeo, colors, balls };
   }
 
   // ---------- camera ----------
@@ -457,7 +416,7 @@
       const data = await cached(meta.introData);
       if (token !== loadToken) return;
       const im = { ...meta, kind: 'show', audio: meta.introAudio, introOf: meta };
-      seq = { meta: im, data, channels: H.channels, fps: 40, frames: meta.introFrames };
+      seq = { meta: im, data, channels: data.length / meta.introFrames, fps: 40, frames: meta.introFrames };
       $('nowCode').textContent = `${meta.code} · INTRO`;
       exposure.value = 1;
       exposure.dispatchEvent(new Event('input'));
@@ -482,7 +441,7 @@
     try {
       const data = await cached(meta.data);
       if (token !== loadToken) return;
-      seq = { meta, data, channels: H.channels, fps: meta.fps, frames: meta.frames };
+      seq = { meta, data, channels: data.length / meta.frames, fps: meta.fps, frames: meta.frames };
       exposure.value = meta.kind === 'ambient' ? 4 : 1;
       exposure.dispatchEvent(new Event('input'));
       t = startAt;
@@ -655,7 +614,7 @@
     const d = seq.data;
     for (let i = 0; i < N * 3; i++) colors[i] = gammaLUT[d[base + i]];
     pixelGeo.attributes.color.needsUpdate = true;
-    if (H.balls) paintBalls(d, base);
+    if (H.balls && seq.channels >= (N + H.balls.count) * 3) GlitterBalls.paint(H.balls, d, base + N * 3, gammaLUT);
     for (const r of runs) {
       let R = 0, G = 0, B = 0;
       for (let k = r.start; k < r.end; k++) { R += colors[k*3]; G += colors[k*3+1]; B += colors[k*3+2]; }

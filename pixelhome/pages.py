@@ -355,7 +355,11 @@ REDIRECT = """<script>(function () {       // old links: #live, and #<home>/<pla
 SCRIPTS = """<script>addEventListener('load', function () {     // the 3D player after the page has painted
   var three = document.createElement('script');
   three.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
-  three.onload = function () { var app = document.createElement('script'); app.src = '/app.js'; document.body.appendChild(app); };
+  three.onload = function () {
+    var balls = document.createElement('script'), app = document.createElement('script');
+    balls.src = '/balls.js'; app.src = '/app.js'; balls.async = app.async = false;      // in this order
+    document.body.appendChild(balls); document.body.appendChild(app);
+  };
   document.body.appendChild(three);
 });</script>"""
 

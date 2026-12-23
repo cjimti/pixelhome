@@ -104,6 +104,8 @@
   offGeo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
   scene.add(new THREE.Points(offGeo, new THREE.PointsMaterial({ size: 3, color: 0x3a332c, transparent: true, opacity: 0.6, depthWrite: false })));
 
+  const balls = layout.balls && layout.balls.places.length ? GlitterBalls.build(layout.balls, scene, GLOWS) : null;
+
   // the same three views as the main page (a little closer, for a phone); a tap eases between them
   const VIEWS = { street: { az: 0, el: 0.2, dist: 1.12 }, corner: { az: -0.62, el: 0.34, dist: 1.06 }, above: { az: 0, el: 1.4, dist: 1.21 } };
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -281,6 +283,7 @@
     cur = null;
     colors.fill(0);
     pixelGeo.attributes.color.needsUpdate = true;
+    if (balls) { balls.colors.fill(0); balls.geo.attributes.color.needsUpdate = true; }
     for (const r of runs) r.light.intensity = 0;
     $('bar').style.width = '0';
     show(kicker, title, desc, on);
@@ -485,9 +488,11 @@
     if (!cur) return;
     const at = audioClock() ? music.currentTime : livePos();
     const f = Math.max(0, Math.min(cur.frames - 1, Math.floor(at * cur.fps)));
-    const base = f * home.channels, d = cur.bytes, L = cur.lut;
+    const d = cur.bytes, L = cur.lut;
+    const wide = d.length / cur.frames, base = f * wide;            // a frame is the house, then the glitter balls
     for (let i = 0; i < N * 3; i++) colors[i] = L[d[base + i]];
     pixelGeo.attributes.color.needsUpdate = true;
+    if (balls && wide >= (N + balls.count) * 3) GlitterBalls.paint(balls, d, base + N * 3, L);
     for (const r of runs) {
       let R = 0, G = 0, B = 0;
       for (let k = r.start; k < r.end; k++) { R += colors[k*3]; G += colors[k*3+1]; B += colors[k*3+2]; }
