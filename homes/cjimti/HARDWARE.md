@@ -6,7 +6,7 @@ file is the controller, power, wiring and what it measures. Keep it current when
 ## Controller: Kulp K8-PB at `fpp2.local`
 
 - **Board**: [Kulp K8-PB](https://kulplights.com/manuals/boards/k8-pb/) rev 2.5 on a PocketBeagle 2, running FPP
-  10.5. Web UI and API over plain http (`http://fpp2.local`, no https). On Wi-Fi.
+  10.6. Web UI and API over plain http (`http://fpp2.local`, no https). On Wi-Fi.
 - **Ports**: 8 pixel ports (BBB48String), each behind its own eFuse that trips at about 5.2 A. Kulp rates a port at
   800 pixels of data; power, not data, is the limit here. The board has **no reverse-polarity protection**. On rev 2.5
   port 2's enable is always on. Board input V+ 5-18 V, on one terminal that feeds all 8 ports and that Kulp rates at 32 A.
@@ -16,7 +16,7 @@ file is the controller, power, wiring and what it measures. Keep it current when
 - **Audio**: no sound card (output "Dummy"). Music reaches the street from the site's Live page and the QR code.
 - **Live mode**: pushes to `live.pixelhome.app` from fpp2.
 - **Provisioning**: everything on fpp2 comes from this repo (`scripts/fpp_sync.py --apply`); nothing is changed on the
-  device by hand. One backup of its settings is kept off-repo. The exception is the pixel ports' virtual strings
+  device by hand. Backups of its settings are kept off-repo. The exception is the pixel ports' virtual strings
   (name, pixel count, start channel, 80%, gamma 1.0 per run, as in the table below and `home.json`, no null
   nodes): `fpp_sync` doesn't write them. `scripts/fpp_strings.py --apply` sets each string's pixel count and start
   channel from `home.json`, and clears any null nodes, when
@@ -34,7 +34,8 @@ output thread, and both push frames until `fppd` restarts. FPP's master has the 
 - **Workaround, on since that night**: `alwaysTransmit` = 1 (`PUT /api/settings/alwaysTransmit`, then restart `fppd`).
   The output thread then runs all the time instead of starting again for each sequence. Over the next 15 minutes every
   piece ran at 0.9999-1.0000 of real time. It is a reading of FPP's source, not a proven cure: if the lights run fast
-  again, restart `fppd`, which clears it. Set it back to 0 once fpp2 runs a release with the fix.
+  again, restart `fppd`, which clears it. fpp2 has run 10.6, which has
+  the fix, since 2026-12-23 (45 s of playback took 45 s that day); set this back to 0 after a good full night on it.
 - **To check**: `GET /api/fppd/status` twice, a minute apart in one sequence; `seconds_played` should move a minute.
   Do it after every FPP update, settings change or restart.
 - **To rejoin a night's program**: "Start Playlist At Item" counts the playlist's own blocks from 1, not the songs
