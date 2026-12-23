@@ -100,10 +100,11 @@ BALLS = [(0, _jump(), balls.shower('S', WHITE, 0.3)),
          (T_KINGDOM, balls.stars([WHITE, BLUE], 0.3, 0.85), balls.glow([NAVY, BLUE, VIOLET], 0.55, 7.0)),
          (T_BECOME, balls.burst([T_BECOME], [SUN], 1.0), balls.climb('S', [ORANGE, GOLD, SUN], fill=0.7), balls.glitter(SUN, 0.10))]
 for _k, _s in enumerate(STEPS):
-    BALLS += [(_s, balls.burst([_s], [SUN], 1.0), balls.orbit(JEWELS, 1.4 - 0.15 * _k, 3, 0.25, 1.0, 1.0), balls.glow([GOLD], 0.6 + 0.05 * _k), balls.shower(('A', 'T', 'B'), WHITE, 0.15 + 0.05 * _k))]
+    BALLS += [(_s, balls.burst([_s], [SUN], 1.0), balls.orbit(JEWELS, 1.4 - 0.15 * _k, 3, 0.25, 1.0, 1.0), balls.glow([GOLD], 0.6 + 0.05 * _k), balls.shower(('A', 'T', 'B'), WHITE, 0.15 + 0.05 * _k),
+               balls.trio('build' if _k % 2 == 0 else 'wave', ('A', 'T', 'B'), [GOLD, *JEWELS]))]
 BALLS += [(T_KINGS_END, _jump(1.0), balls.burst(('Tr1', 'Tr2'), SHELLS, 0.5, turn=True), balls.shower('Timp', WHITE, 0.45)),
           (T_PAUSE, balls.gather([GOLD, ORANGE], 0.7, 0.5, 0.0, 2.2), balls.ember([ORANGE], 0.5)),
-          (T_PAUSE_END, balls.burst([x for x in _sop if x >= T_PAUSE_END - 0.05], [RED, GOLD, BLUE, SUN], 1.3), balls.glow([GOLD, RED], 0.55), balls.glitter(WHITE, 0.06)),
+          (T_PAUSE_END, balls.burst([x for x in _sop if x >= T_PAUSE_END - 0.05], [RED, GOLD, BLUE, SUN], 1.3), balls.glow([GOLD, RED], 0.55), balls.glitter(WHITE, 0.06), balls.trio('together')),
           (T_LAST, balls.burst([T_LAST], [SUN], 1.0), balls.spin(RAINBOW, balls.every(0.35, T_LAST), 8, 0.8, soft=0.6), balls.glitter([WHITE, GOLD, PINK, TURQ], 0.22))]
 
 

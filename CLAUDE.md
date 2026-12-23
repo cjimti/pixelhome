@@ -50,7 +50,9 @@ pixel and time so renders stay deterministic. A lit run should have texture, not
 Three balls (84 px each: tree, porch, Right) follow the house's pixels in every FSEQ; `render()` still returns only the house.
 A sequence choreographs them with `BALLS = [(seconds, move, ...), ...]` and `BALL_GLOW = [colours]` before `render()`, built from
 its own bars, parts and colours; without a sheet they follow the roofline near them. Every Christmas and Messiah piece has its own
-sheet. They are never dark (a low glow and sparkle is always under the cues), a whole ball stays at 50% PWM or less, and 80-90% is
+sheet. They are a trio, not three copies: each has its own colour, and they pass notes along, answer each other and hit together at
+the peaks (`conduct()` chooses by phrase, `balls.trio(mode)` in a cue overrides). A ball may go dark between notes, up to about two
+seconds, then a low glow comes up. A whole ball stays at 50% PWM or less, and 80-90% is
 only for single-pixel sparkles. `homes/cjimti/GLITTER-BALLS.md` › What they play has the rest.
 
 ## Rules that matter

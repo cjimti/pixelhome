@@ -108,7 +108,7 @@ for _k, _v in enumerate(VERSES):
               (BAR[_v + 8], balls.spin([RED, WHITE, GREEN, WHITE], 'Mel', 8, 0.6), balls.glitter(GOLD, 0.06)),
               (BAR[_v + 12], balls.halves('Mel', RED, GREEN), balls.shower('Mel', WHITE, 0.3)),
               (BAR[_v + 16], _hark, balls.glitter(GOLD, 0.08)),
-              (BAR[_v + 18], balls.burst('Mel', [GOLD, WHITE], 0.9), balls.glow([GOLD, RED], 0.6), balls.shower('Mel', GOLD, 0.6))]
+              (BAR[_v + 18], balls.burst('Mel', [GOLD, WHITE], 0.9), balls.glow([GOLD, RED], 0.6), balls.shower('Mel', GOLD, 0.6), balls.trio('together'))]
 BALLS += [(BAR[LIFT], balls.rise([GREEN, RED, GOLD], WHITE), balls.glitter(WHITE, 0.12))]
 
 

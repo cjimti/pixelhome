@@ -107,7 +107,8 @@ for _k, _v in enumerate(VERSES):
                    ('l6', balls.rows('Mel', [RED, WHITE, GREEN, WHITE])), ('r1', balls.burst('Mel', [GREEN, RED, WHITE], 0.6, turn=True))):
         _at = [e['t'] for e in EVENTS if e['v'] == _k and e['ph'] == _p]
         if _at:
-            BALLS += [(min(_at) - 0.02, _m, balls.stars([RED, GREEN], 0.4, 0.55), balls.shower('Mel', WHITE, 0.45 if _p in ('news', 'r1') else 0.2))]
+            BALLS += [(min(_at) - 0.02, _m, balls.stars([RED, GREEN], 0.4, 0.55), balls.shower('Mel', WHITE, 0.45 if _p in ('news', 'r1') else 0.2),
+                       *([balls.trio('together')] if _p == 'news' else []))]
 BALLS += [(BAR[LIFT], balls.rise([RED, WHITE, GREEN], WHITE), balls.glitter(WHITE, 0.12)),
           (BAR[TAG], balls.toll(balls.beats(BAR, TAG, 2), [RED, GREEN], 0.8), balls.glitter(WHITE, 0.10)),
           (BAR[LAST], balls.burst([BAR[LAST]], [WHITE], 1.2), balls.gather([RED, GREEN], 0.85, 1.0), balls.glitter(WHITE, 0.14))]

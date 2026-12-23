@@ -103,9 +103,9 @@ BALLS = [(0, balls.toll('Mel', [RED, GREEN], 0.4, turn=True), balls.glitter(WHIT
 for _k, _v in enumerate(VERSES):
     _a, _b = (GREEN, RED) if _k % 2 else (RED, GREEN)
     BALLS += [(BAR[_v], balls.spin([_a, WHITE, _b], balls.beats(BAR, _v, 3), 6), balls.shower('Mel', WHITE, 0.2)),
-              (BAR[_v + 6], balls.burst('Mel', [_a, GOLD], 0.6), balls.stars([_b], 0.4, 0.5), balls.shower('Mel', GOLD, 0.5))]
+              (BAR[_v + 6], balls.burst('Mel', [_a, GOLD], 0.6), balls.stars([_b], 0.4, 0.5), balls.shower('Mel', GOLD, 0.5), balls.trio('together', cols=[RED, GREEN, GOLD]))]
     if _k < 4:
-        BALLS += [(BAR[_v + 8], balls.climb('Mel', [GREEN, WHITE, RED]), balls.glitter(WHITE, 0.05)),
+        BALLS += [(BAR[_v + 8], balls.climb('Mel', [GREEN, WHITE, RED]), balls.glitter(WHITE, 0.05), balls.trio('answer')),
                   (BAR[_v + 14], balls.burst('Mel', [GOLD, _b], 0.6), balls.shower('Mel', WHITE, 0.5))]
 BALLS += [(BAR[LIFT], balls.rise([RED, GREEN], WHITE), balls.glitter(WHITE, 0.12)),
           (BAR[VERSES[4] + 8], balls.spin([RED, WHITE, GREEN, WHITE], balls.beats(BAR, 75, 3), 8, 0.8), balls.glitter(WHITE, 0.12)),

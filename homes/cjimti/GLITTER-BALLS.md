@@ -131,9 +131,13 @@ FSEQ effects (`FSEQ Effect Start`) didn't reach the balls while a playlist was p
 - **A cue sheet**: a sequence's `BALLS`, a list of `(seconds, move, move, ...)`. The moves use the ball's shape (its poles, the seam,
   the rings of cups, the two pixels inside) and take their timing from the piece's own notes, by part: `toll` and `burst` ring,
   `climb` follows a tune up and down, `spin` turns stripes a step a beat, `fire`, `candle`, `snow`, `gather`, `orbit`... Every
-  Christmas and Messiah piece has one, and `turn=True` hands a part's notes from ball to ball.
-- **Otherwise** they follow the roofline nearest each one: its colours and its level, with sparkles.
-- **Always** something: under every cue is a low glow that breathes and the odd sparkle, in the piece's `BALL_GLOW`.
+  Christmas and Messiah piece has one.
+- **As a trio**: the three play together, not alike. Phrase by phrase each has its own colour and a role (`MODES`): the notes go
+  from ball to ball, a beat sweeps across them, one answers another, each takes a part, they join one by one, and at the big
+  moments all three hit at once and swap colours. `conduct()` picks the role from how busy and how loud the phrase is;
+  `balls.trio('together')` in a cue chooses it. They also brighten and dim with the roofline beside them.
+- **Without a sheet** they follow the roofline nearest each one: its colours and its level, with sparkles.
+- **Dark is allowed, briefly**: a pulse needs dark after it. A ball with nothing to play for about two seconds comes up to a low glow.
 
 It keeps to the levels above, and evens out a ball that would flash more than about three times a second.
 `python -m pixelhome preview` writes a picture of the balls beside the timeline.

@@ -48,7 +48,7 @@ WARM = hexc('#ffd8a8')
 # The balls are lanterns, a candle breathing inside each. In the second verse gold drifts down them from the star, in the
 # third they shimmer all over, and they end as they began.
 BALL_GLOW = [FLAME, GLOW]
-BALLS = [(0, balls.candle([FLAME, CORE], 0.6, 'Mel'), balls.stars([STAR], 0.10, 0.5, 0.35)),
+BALLS = [(0, balls.candle([FLAME, CORE], 0.6, 'Mel'), balls.stars([STAR], 0.10, 0.5, 0.35), balls.trio('swell')),
          (BAR[V1 + 8], balls.candle([FLAME, CORE], 0.65, 'Mel'), balls.stars([STAR], 0.22, 0.7, 0.4)),
          (BAR[V2], balls.candle([FLAME, CORE], 0.6, 'Mel'), balls.snow(GLOW, 0.12, 0.28, 0.75)),
          (BAR[LIFT], balls.rise([FLAME, GLOW, WARM], CORE, 0.75)),

@@ -1,23 +1,33 @@
-"""The glitter balls' part in a sequence: moves that use a ball as a ball, played from the piece's own notes.
+"""The glitter balls' part in a sequence: three balls that play as a trio, from the piece's own notes.
 
 A sequence may define `BALLS`, a cue sheet: [(start in seconds, move, move, ...), ...]. A cue's moves play together
-until the next cue. `BALL_GLOW` lists the colours of the
-low glow they rest in. Without a sheet the balls follow the house: its colours, its level and a few sparkles (`follow()`).
-Whatever is playing, a ball is never dark: under everything there is a low glow that breathes, with the odd sparkle.
+until the next cue, and say what the balls are made of there: bells, stripes, fire, snow. How the three share the music
+is the trio's business (`conduct()`): phrase by phrase each has its own colour and a role, and they pass the notes
+along, answer each other, take a part each, join one by one, or all hit together when the music is at its biggest.
+`BALL_GLOW` lists colours the trio may also use. Without a sheet the balls follow the house (`follow()`).
 
     BALLS = [(BAR[1], balls.toll('S', [WHITE, ICE, BLUE], turn=True), balls.stars([ICE])),
-             (BAR[34], balls.spin([RED, WHITE], balls.beats(BAR, 34, 4)), balls.glitter(WHITE, 0.08))]
+             (BAR[34], balls.spin([RED, WHITE], balls.beats(BAR, 34, 4)), balls.trio('turns'))]
+
+A cue is conducted by itself unless it holds a `trio(mode)`, which chooses the role, or has moves that already share the
+balls out (`turn=True`, or `who`), which are left alone. Modes: see `MODES`.
 
 What drives a move (`src`) is a part's name or a tuple of them (its notes), a list of times, or `every(period, start)` /
 `beats(BAR, bar, per_bar)`. `who` picks balls by letter: t (the tree), p (the porch), r (on Right). `turn=True` hands the
 notes round the balls one each; `lag` makes a hit reach each ball a little after the last, tree to right.
 
+A ball goes dark between its notes, which is what makes them read; one left dark for more than a couple of seconds comes
+up to a low glow until its next note. All three get brighter and dimmer with the roofline beside them.
+
 Levels (judged on the house at night, homes/cjimti/GLITTER-BALLS.md): a move's level 1 is 50% PWM, which is plenty for a
-whole ball. Only sparks, single pixels, go to 90%. Where moves overlap the brighter one has the pixel, so colours stay
-clean. A whole ball is never flashed more than about three times a second (`oratorio.steady()`).
+whole ball. Only sparks, single pixels, go to 90%. A whole ball is never flashed more than about three times a second
+(`oratorio.steady()`).
 
 Pixels are in the ball's wiring order: y -1 (bottom pole) to 1 (top), az round from the street, two inside.
 """
+import functools
+import inspect
+
 import numpy as np
 
 from .fx import DT, hexc, perc, smoothstep
@@ -127,6 +137,21 @@ def _move(kind, who='tpr'):
     return wrap
 
 
+def _effect(make):
+    """A move remembers its name and what it was made with, for the trio."""
+    sig = inspect.signature(make)
+
+    @functools.wraps(make)
+    def made(*a, **k):
+        f = make(*a, **k)
+        got = sig.bind(*a, **k)
+        got.apply_defaults()
+        f.name, f.spec = make.__name__, got.arguments
+        return f
+    return made
+
+
+@_effect
 def glow(cols, lv=0.5, period=6.0, turns=0.6, who=WHO):
     """Soft bands of colour drifting up the ball while it breathes."""
     @_move('body', who)
@@ -138,6 +163,7 @@ def glow(cols, lv=0.5, period=6.0, turns=0.6, who=WHO):
     return f
 
 
+@_effect
 def ember(cols, lv=0.8, src=None, tau=0.5, cups=0.3, who=WHO):
     """Light from the inside: the two pixels in the middle glow, the cups catch a little. Breathes, or swells on notes."""
     @_move('body', who)
@@ -153,6 +179,7 @@ def ember(cols, lv=0.8, src=None, tau=0.5, cups=0.3, who=WHO):
     return f
 
 
+@_effect
 def candle(cols, lv=0.7, src=None, who=WHO):
     """A flame inside the ball: a flickering heart, warm below and fading up the cups, brighter on notes."""
     @_move('body', who)
@@ -167,6 +194,7 @@ def candle(cols, lv=0.7, src=None, who=WHO):
     return f
 
 
+@_effect
 def fire(cols, lv=1.0, height=1.0, src=None, who=WHO):
     """The ball burns: flames climb it from the bottom pole, licking higher at random, and leap on notes."""
     @_move('body', who)
@@ -188,6 +216,7 @@ def fire(cols, lv=1.0, height=1.0, src=None, who=WHO):
     return f
 
 
+@_effect
 def toll(src, cols, tau=0.7, lv=1.0, turn=False, lag=0.0, apart=0.24, who=WHO):
     """A bell: every note strikes the ball in the next colour, and its light rocks from side to side as it dies away."""
     @_move('body', who)
@@ -202,6 +231,7 @@ def toll(src, cols, tau=0.7, lv=1.0, turn=False, lag=0.0, apart=0.24, who=WHO):
     return f
 
 
+@_effect
 def burst(src, cols, tau=0.55, lv=1.0, turn=False, lag=0.0, apart=0.3, who=WHO):
     """The inside flashes, and the light bursts out through the cups, from the seam to both poles."""
     @_move('body', who)
@@ -216,6 +246,7 @@ def burst(src, cols, tau=0.55, lv=1.0, turn=False, lag=0.0, apart=0.3, who=WHO):
     return f
 
 
+@_effect
 def shower(src, col, density=0.5, tau=0.5, turn=False, lag=0.0, who=WHO):
     """Sparks thrown off by every note: random cups flash white-hot and die away."""
     @_move('spark', who)
@@ -229,7 +260,7 @@ def shower(src, col, density=0.5, tau=0.5, turn=False, lag=0.0, who=WHO):
 def _sparks(c, density, rate, salt, sharp=2.0):
     x = c.t[:, None] * rate + hash01(c.k, c.seed, salt)
     j = np.floor(x)
-    return (hash01(c.k, j, c.seed + salt + 1) < density) * (1 - (x - j)) ** sharp
+    return (hash01(c.k, j, c.seed + salt + 1) < 0.65 * density) * (1 - (x - j)) ** sharp
 
 
 def _spark_col(c, col):
@@ -239,6 +270,7 @@ def _spark_col(c, col):
     return pal[(hash01(c.k, np.floor(c.t * 2)[:, None], c.seed + 9) * len(pal)).astype(int) % len(pal)]
 
 
+@_effect
 def glitter(col, density=0.05, rate=4.0, who=WHO):
     """Single cups flashing at random, like a mirror ball. The density is the share of cups in each slot."""
     @_move('spark', who)
@@ -247,6 +279,7 @@ def glitter(col, density=0.05, rate=4.0, who=WHO):
     return f
 
 
+@_effect
 def stars(cols, density=0.3, lv=0.75, rate=0.6, who=WHO):
     """Cups swelling and fading slowly on their own, like stars."""
     @_move('body', who)
@@ -259,6 +292,7 @@ def stars(cols, density=0.3, lv=0.75, rate=0.6, who=WHO):
     return f
 
 
+@_effect
 def snow(col, density=0.22, speed=0.55, lv=1.0, who=WHO):
     """Flakes falling down the outside of the ball."""
     @_move('body', who)
@@ -272,6 +306,7 @@ def snow(col, density=0.22, speed=0.55, lv=1.0, who=WHO):
     return f
 
 
+@_effect
 def spin(cols, src, stripes=None, tilt=0.0, soft=0.25, lv=0.95, step=1.0, accent=0.25, way=1, who=WHO):
     """Stripes running pole to pole that turn round the ball, a stripe to every beat or note. `tilt` leans them into a
     barber's pole; soft 1 with many colours is a turning rainbow."""
@@ -290,6 +325,7 @@ def spin(cols, src, stripes=None, tilt=0.0, soft=0.25, lv=0.95, step=1.0, accent
     return f
 
 
+@_effect
 def orbit(col, period=2.0, n=1, tilt=0.35, lv=1.0, tail=1.6, way=1, src=None, who=WHO):
     """A light circling the ball with a tail behind it, on a leaning orbit: once every `period` seconds, or a lap a note."""
     @_move('body', who)
@@ -309,6 +345,7 @@ def orbit(col, period=2.0, n=1, tilt=0.35, lv=1.0, tail=1.6, way=1, src=None, wh
     return f
 
 
+@_effect
 def climb(src, cols, lv=1.0, width=0.3, fill=0.35, tau=1.2, turn=False, who=WHO):
     """The tune: a band of light at the height of every note, low at the bottom pole, high at the top, the ball dimly
     filled up to it."""
@@ -328,6 +365,7 @@ def climb(src, cols, lv=1.0, width=0.3, fill=0.35, tau=1.2, turn=False, who=WHO)
     return f
 
 
+@_effect
 def ripple(src, cols, up=True, lv=1.0, speed=2.6, tau=0.7, turn=False, lag=0.0, who=WHO):
     """Every note sends a ring over the ball, bottom to top (or down), glowing behind it. Rings follow one another."""
     @_move('body', who)
@@ -352,6 +390,7 @@ def ripple(src, cols, up=True, lv=1.0, speed=2.6, tau=0.7, turn=False, lag=0.0, 
     return f
 
 
+@_effect
 def rows(src, cols, lv=0.95, way=1, accent=0.35, dark=0.0, who=WHO):
     """The rings of cups in the palette's colours, moved one ring along on every note."""
     @_move('body', who)
@@ -367,6 +406,7 @@ def rows(src, cols, lv=0.95, way=1, accent=0.35, dark=0.0, who=WHO):
     return f
 
 
+@_effect
 def halves(src, c1, c2, lv=0.95, tau=0.8, who=WHO):
     """The ball in two halves that change places on every note."""
     @_move('body', who)
@@ -380,6 +420,7 @@ def halves(src, c1, c2, lv=0.95, tau=0.8, who=WHO):
     return f
 
 
+@_effect
 def bulbs(cols, lv=0.75, src=None, who=WHO):
     """Every cup a painted bulb of its own colour, each drifting brighter and dimmer; notes brighten their colour."""
     @_move('body', who)
@@ -396,6 +437,7 @@ def bulbs(cols, lv=0.75, src=None, who=WHO):
     return f
 
 
+@_effect
 def rise(cols, edge, lv=0.9, down=False, over=None, who=WHO):
     """The ball fills with light from the bottom to the top behind a bright edge, over the cue (or `over` seconds)."""
     @_move('body', who)
@@ -410,6 +452,7 @@ def rise(cols, edge, lv=0.9, down=False, over=None, who=WHO):
     return f
 
 
+@_effect
 def gather(cols, lv=0.8, frm=0.0, to=1.0, over=None, who=WHO):
     """Cups come on one at a time at random, from a share `frm` of the ball to `to`, and twinkle."""
     @_move('body', who)
@@ -422,6 +465,7 @@ def gather(cols, lv=0.8, frm=0.0, to=1.0, over=None, who=WHO):
     return f
 
 
+@_effect
 def bolt(times, col, lv=1.0, who=WHO):
     """Lightning: a jagged side of the ball flares at each time, twice, and is gone."""
     @_move('body', who)
@@ -434,6 +478,7 @@ def bolt(times, col, lv=1.0, who=WHO):
     return f
 
 
+@_effect
 def eyes(cols, period=3.2, who=WHO):
     """Two eyes facing the street, that look left and right and blink; each ball its own colour."""
     @_move('body', who)
@@ -451,10 +496,208 @@ def eyes(cols, period=3.2, who=WHO):
 
 # ---------------------------------------------------------------------------- playing them
 
-def _mix(c, moves):
-    """A cue's moves on one ball -> PWM (F, N, 3)."""
+MODES = {
+    'turns': 'the notes go from ball to ball, one each',
+    'bounce': 'the same, there and back',
+    'wave': 'every beat sweeps across all three, one after another',
+    'pairs': 'the outer two against the middle one, note about',
+    'hands': 'each ball plays a part of its own: high, middle, low',
+    'answer': 'one ball sings a bar while the others wait, then the next',
+    'swell': 'slow and soft: the light passes from one to the next, overlapping',
+    'build': 'one ball, then two, then three',
+    'together': 'all three hit at once, in three colours that change places on every hit',
+    'free': 'not conducted: every ball plays the whole cue',
+}
+LOUD = ('together', 'turns', 'wave', 'bounce', 'together', 'pairs')
+MIDDLE = ('turns', 'answer', 'pairs', 'hands', 'bounce', 'wave')
+SLOW = ('swell', 'hands', 'answer', 'turns')
+OWN_LOOK = {'fire', 'candle', 'rise', 'gather', 'snow', 'bolt', 'eyes'}        # keep their own colours
+BUSY = {'spin', 'rows', 'halves', 'bulbs', 'climb', 'gather', 'fire'}          # too much going on to lie behind notes going round
+PLAIN = 0.42                                                                  # how much of a lit ball shows between its patterns
+
+
+def trio(mode, src=None, cols=None):
+    """In a cue: how the three share it (`MODES`), the notes they share, and a colour for each."""
+    assert mode in MODES, mode
+    return {'mode': mode, 'src': src, 'cols': cols}
+
+
+def _three(cols):
+    """Three colours as unlike each other as these allow, strong ones before white."""
+    pal = [np.asarray(c, float) for c in cols if np.max(c) > 0.04]
+    pal = [c / c.max() * max(c.max(), 0.55) for c in pal] or [WARM]
+    rich = [0.35 + 0.65 * (1 - c.min() / c.max()) for c in pal]           # white is the last choice, not the first
+    got = [pal[int(np.argmax(rich))]]
+    while len(got) < 3:
+        far = [min(np.abs(c - g).sum() for g in got) * w for c, w in zip(pal, rich)]
+        got.append(pal[int(np.argmax(far))] if max(far) > 0.12 else got[len(got) - 2] * (0.55 if len(got) == 1 else 1))
+    return np.array(got)
+
+
+def _thin(on, apart):
+    keep, last = [], -9.0
+    for x in on:
+        if x - last >= apart - 1e-3:
+            keep.append(x); last = x
+    return np.array(keep)
+
+
+def _hits(t, on, tau):
+    """1 on each time, dying away; and which one it was."""
+    if not len(on):
+        return np.zeros(len(t)), np.zeros(len(t), int)
+    j = np.searchsorted(on, t + 1e-6, side='right') - 1
+    age = np.where(j >= 0, t - on[np.clip(j, 0, None)], 1e3)
+    return np.exp(-age / tau), np.clip(j, 0, None)
+
+
+def _notes_of(notes, src, t0, t1):
+    """The times a driver hits between t0 and t1."""
+    if isinstance(src, every):
+        per, start = src
+        on = start + per * np.arange(np.ceil((t0 - start) / per - 1e-3), np.ceil((t1 - start) / per - 1e-3))
+    elif isinstance(src, (str, tuple)):
+        ps = (src,) if isinstance(src, str) else src
+        on = np.array(sorted({n[0] for n in notes if n[5] in ps}))
+    else:
+        on = np.array(sorted(src), float)
+    on = on[(on >= t0 - 0.02) & (on < t1 - 0.02)] if len(on) else on
+    return on[np.r_[True, np.diff(on) > 0.03]] if len(on) else on
+
+
+def _voices(notes, t0, t1):
+    """The parts playing between t0 and t1, highest first: [(name, times)]."""
+    got = {}
+    for n in notes:
+        if t0 - 0.02 <= n[0] < t1 - 0.02:
+            got.setdefault(n[5], []).append((n[0], n[2]))
+    got = [(np.mean([x[1] for x in v]), p, np.array(sorted({x[0] for x in v}))) for p, v in got.items() if len(v) >= 2]
+    return [(p, on) for _, p, on in sorted(got, key=lambda g: -g[0])]
+
+
+def _phrases(bars, t0, t1, long):
+    """A cue cut at the bars into phrases of about `long` seconds."""
+    cuts = [t0]
+    for b in bars:
+        if b - cuts[-1] >= long - 0.1 and t1 - b >= 0.6 * long:
+            cuts.append(b)
+    return list(zip(cuts, cuts[1:] + [t1]))
+
+
+def conduct(cues, starts, notes, bars, t, near, seed, glows=()):
+    """Who plays when: (gate (F, 3) 0..1, colour (F, 3, 3), and the cues that are conducted)."""
+    gate, hue = np.ones((len(t), 3)), np.ones((len(t), 3, 3))
+    led, turn_no, was = set(), seed, None
+    loud = near.mean(1)
+    full = max(np.percentile(loud, 95), 1e-3)
+    for k, cue in enumerate(cues):
+        t0, t1 = starts[k], starts[k + 1]
+        moves = [m for m in cue[1:] if not isinstance(m, dict)]
+        said = next((m for m in cue[1:] if isinstance(m, dict)), None)
+        body = [m for m in moves if m.kind == 'body']
+        shared = (any(m.who != WHO or m.name == 'eyes' for m in body)
+                  or any(m.spec.get('turn') for m in body) and not any(m.name in BUSY for m in body))
+        if t1 <= t0 or (said['mode'] == 'free' if said else shared):
+            continue
+        led.add(k)
+        srcs = [m.spec.get('src', m.spec.get('times')) for m in moves if m.kind == 'body'] + [m.spec.get('src') for m in moves]
+        src = said and said['src'] or next((x for x in srcs if x is not None), None)
+        cols = said and said['cols']
+        if cols is None:
+            cols = [c for m in moves for key in ('cols', 'col', 'c1', 'c2', 'edge') if key in m.spec for c in _pal(m.spec[key])]
+            cols = cols + list(glows)
+        pal = _three(cols)
+        spans = _phrases(bars, t0, t1, 4.4)
+        for q, (a, b) in enumerate(spans):
+            f = (t >= a - 1e-6) & (t < b - 1e-6)
+            if not f.any():
+                continue
+            tt = t[f]
+            voices = _voices(notes, a, b)
+            on = _notes_of(notes, src, a, b) if src is not None else (voices[0][1] if voices else np.array([]))
+            if len(on) < 2:                                            # nothing of its own here: the busiest part, or a slow pulse
+                on = max((v[1] for v in voices), key=len, default=on)
+            if len(on) < 2:
+                on = np.arange(a, b, 1.2)
+            rate, e = len(on) / (b - a), loud[f].mean() / full
+            if said:
+                mode = said['mode']
+            elif any(m.name == 'rise' for m in moves) and b - a > 1.2:
+                mode = 'build'
+            elif k == len(cues) - 1 and q == len(spans) - 1:
+                mode = 'together'
+            else:
+                pick = SLOW if rate < 1.1 else LOUD if e > 0.8 else MIDDLE
+                if q == 0 and e > 0.8 and rate >= 1.1 and was != 'together':
+                    mode = 'together'
+                else:
+                    turn_no += 1
+                    mode = pick[turn_no % len(pick)]
+                    if mode == was or (mode == 'hands' and len(voices) < 3):
+                        turn_no += 1
+                        mode = pick[turn_no % len(pick)]
+                    if mode == 'hands' and len(voices) < 3:
+                        mode = 'turns'
+            was = mode
+            gap = float(np.median(np.diff(on))) if len(on) > 1 else 0.6
+            g, order = np.zeros((len(tt), 3)), np.roll(np.arange(3), -(q % 3))
+            colour = np.broadcast_to(pal[(np.arange(3) + q + k) % 3], (len(tt), 3, 3)).copy()
+            if mode in ('turns', 'bounce'):
+                on = _thin(on, 0.15)
+                walk = [0, 1, 2] if mode == 'turns' else [0, 1, 2, 1]
+                walk = walk if (q + k) % 2 == 0 or mode == 'bounce' else walk[::-1]
+                tau = np.clip(1.1 * gap, 0.22, 0.9)
+                for i in range(3):
+                    g[:, i] = _hits(tt, on[[walk[j % len(walk)] == i for j in range(len(on))]], tau)[0]
+            elif mode == 'wave':
+                on = _thin(on, 0.62)
+                for i in range(3):
+                    late = 0.13 * (i if (q + k) % 2 == 0 else 2 - i)
+                    g[:, i] = _hits(tt, on + late, 0.3)[0]
+            elif mode == 'pairs':
+                on = _thin(on, 0.2)
+                for i in range(3):
+                    g[:, i] = _hits(tt, on[(i == 1)::2], np.clip(1.2 * gap, 0.25, 0.7))[0]
+                colour[:, 2] = colour[:, 0]
+            elif mode == 'hands':
+                pick = [voices[0], voices[len(voices) // 2], voices[-1]] if len(voices) > 2 else [voices[j % len(voices)] for j in range(3)] if voices else [('', on)] * 3
+                for i in range(3):
+                    mine = _thin(pick[i][1], 0.3)
+                    g[:, i] = _hits(tt, mine, np.clip(0.9 * float(np.median(np.diff(mine))) if len(mine) > 1 else 0.8, 0.3, 1.1))[0]
+            elif mode in ('answer', 'swell'):
+                cuts = [x for x, _ in _phrases(bars, a, b, 1.4 if mode == 'answer' else 2.0)]
+                if len(cuts) < 2:
+                    cuts = list(np.linspace(a, b, 4)[:3])
+                j = np.searchsorted(cuts, tt + 1e-6, side='right') - 1
+                beat = _hits(tt, _thin(on, 0.3), np.clip(0.8 * gap, 0.25, 0.8))[0]
+                for i in range(3):
+                    mine = np.array([order[int(x) % 3] == i for x in range(len(cuts))])[j].astype(float)
+                    if mode == 'swell':
+                        w = np.hanning(61)
+                        mine = np.convolve(np.pad(mine, 30, mode='edge'), w / w.sum(), 'valid')
+                        g[:, i] = mine ** 0.7 * (0.8 + 0.2 * beat)
+                    else:
+                        g[:, i] = mine * (0.35 + 0.65 * beat)
+            elif mode == 'build':
+                beat = _hits(tt, _thin(on, 0.3), np.clip(gap, 0.25, 0.8))[0]
+                for i in range(3):
+                    x = tt - (a + (b - a) * i / 3)
+                    g[:, order[i]] = (x >= 0) * np.clip(0.55 + 0.3 * beat + np.exp(-np.maximum(x, 0) / 0.25), 0, 1)
+            else:                                                       # together
+                on = _thin(on, 0.36)
+                hit, j = _hits(tt, on, np.clip(1.1 * gap, 0.28, 0.8))
+                g[:] = hit[:, None]
+                colour = pal[(np.arange(3)[None] + j[:, None] + q) % 3]
+            gate[f], hue[f] = g, colour
+    return gate, hue, led
+
+
+def _mix(c, moves, gate=None, hue=None):
+    """A cue's moves on one ball -> PWM (F, N, 3). `gate` (F,) is how much of it this ball plays, in its colour `hue`."""
     lv, col = np.zeros((len(c.t), c.G.N)), np.zeros((len(c.t), c.G.N, 3))
     sl, sc = np.zeros_like(lv), np.zeros_like(col)
+    turns = any(m.kind == 'body' and m.spec.get('turn') for m in moves)
+    own = any(m.name in OWN_LOOK for m in moves if m.kind == 'body')
     for m in moves:
         if WHO[c.i] not in m.who:
             continue
@@ -464,18 +707,40 @@ def _mix(c, moves):
             up = a > sl
             sl, sc = np.where(up, a, sl), np.where(up[..., None], b, sc)
         else:
+            if gate is None and turns and not m.spec.get('turn') and m.who == WHO:
+                a = a * 0.4                                             # what lies behind notes that go round stays behind
+            if gate is not None and m.name not in OWN_LOOK:             # in this ball's colour, a little of the pattern's own left
+                b = 0.8 * hue[:, None] + 0.2 * b
             up = a > lv
             lv, col = np.where(up, a, lv), np.where(up[..., None], b, col)
+    if gate is not None:
+        if not own:
+            up = lv < PLAIN
+            lv, col = np.maximum(lv, PLAIN), np.where(up[..., None], hue[:, None], col)
+            lv = lv / max(np.percentile(lv, 90), 0.75)                  # whoever has the note plays it out
+        lv, sl = lv * gate[:, None], sl * np.sqrt(gate)[:, None]
     body = perc(np.clip(lv, 0, 1))[..., None] * col * BODY
     w = np.clip(sl, 0, 1)[..., None]
     return np.maximum(body * (1 - w), w ** 1.6 * sc * SPARK)
 
 
-def _floor(c, cols):
-    """What a ball always has: a low glow that breathes, and the odd sparkle."""
-    f = glow(cols, 0.36, 5.0)
-    g = glitter(_pal(cols)[0] * 0.5 + 0.5, 0.012, 2.0)
-    return _mix(c, [f, g])
+def _wake(x, c, cols, wait=1.6, over=0.8):
+    """A ball left dark for more than about two seconds comes up to a low glow until something plays on it."""
+    lum = np.sqrt(x.max(2).mean(1))
+    dark = lum < 0.12
+    age, n = np.zeros(len(x)), 0
+    for f, d in enumerate(dark):
+        n = n + 1 if d else 0
+        age[f] = n * DT
+    up = smoothstep(wait, wait + over, age)
+    left = np.zeros(len(x))                                             # and doesn't snap off when it does
+    v = 0.0
+    for f in range(len(x)):
+        v = max(up[f], v - DT / 0.4)
+        left[f] = v
+    if not left.any():
+        return x
+    return np.maximum(x, _mix(c, [glow(cols, 0.42, 4.0), glitter(_pal(cols)[0] * 0.5 + 0.5, 0.015, 2.0)]) * left[:, None, None])
 
 
 def _house_colours(home, frames, place):
@@ -524,12 +789,17 @@ def follow(G, home, frames, places, kind, seed=5, day=False):
     return out
 
 
-def render(G, cues, notes, F, floor=(WARM,), seed=3):
-    """A cue sheet -> PWM (F, 3, G.N, 3), the balls in the order t, p, r. Cues run into each other over a quarter second."""
+def render(G, cues, notes, F, floor=(WARM,), seed=3, bars=(), near=None):
+    """A cue sheet -> PWM (F, 3, G.N, 3), the balls in the order t, p, r. Cues run into each other over a quarter second.
+    `bars`: when the piece's bars begin. `near`: the roofline's level beside each ball (F, 3)."""
     t = np.arange(F) * DT
     out = np.zeros((F, 3, G.N, 3))
     cues = sorted(cues, key=lambda q: q[0])
     starts = [0.0] + [float(q[0]) for q in cues[1:]] + [F * DT]
+    near = np.ones((F, 3)) if near is None else near
+    gate, hue, led = conduct(cues, starts, notes, bars, t, near, seed, floor)
+    top = np.maximum(np.percentile(near, 92, axis=0), 1e-3)
+    with_house = 0.6 + 0.4 * np.clip(near / top, 0, 1)                   # brighter and dimmer with the roofline beside it
     X = 0.25
     for k, cue in enumerate(cues):
         t0, t1 = starts[k], starts[k + 1]
@@ -539,13 +809,15 @@ def render(G, cues, notes, F, floor=(WARM,), seed=3):
         w = np.clip((t[a:b] - t0) / X, 0, 1) if k else np.ones(b - a)
         if k + 1 < len(cues):
             w = w * np.clip((t1 + X - t[a:b]) / X, 0, 1)
+        moves = [m for m in cue[1:] if not isinstance(m, dict)]
         for i in range(3):
             c = Ctx(G, notes, t[a:b], t0, t1, i, seed + 17 * i)
-            out[a:b, i] += _mix(c, cue[1:]) * w[:, None, None]
+            g = (gate[a:b, i], hue[a:b, i]) if k in led else ()
+            out[a:b, i] += _mix(c, moves, *g) * w[:, None, None]
     for i in range(3):
-        was = out[:, i].copy()
+        was = np.clip(out[:, i] * perc(with_house[:, i])[:, None, None], 0, SPARK)
         out[:, i] = np.minimum(steady(was, 3.0, 0.04), np.maximum(was, BODY))     # evened out, but no cup above its ceiling
-        np.maximum(out[:, i], _floor(Ctx(G, notes, t, 0, F * DT, i, seed + 17 * i), floor), out=out[:, i])
+        out[:, i] = _wake(out[:, i], Ctx(G, notes, t, 0, F * DT, i, seed + 17 * i), floor)
     return out
 
 
@@ -554,8 +826,10 @@ def part(module, s, home, frames):
     G, places = home.ball, [p['at'] for p in home.ball_places]
     cues = getattr(module, 'BALLS', None)
     if cues:
-        ex = getattr(module, 'EX', None)
-        got = render(G, cues, ex['notes'] if ex else [], len(frames), getattr(module, 'BALL_GLOW', [WARM]))
+        ex = getattr(module, 'EX', None) or {'notes': [], 'bars': []}
+        near = np.stack([_house_colours(home, frames, np.asarray(at))[1] for at in places], 1)
+        seed = sum(ord(ch) for ch in s.code)                            # every piece starts the trio somewhere else
+        got = render(G, cues, ex['notes'], len(frames), getattr(module, 'BALL_GLOW', [WARM]), seed, [b[1] for b in ex['bars']], near)
     else:
         got = follow(G, home, frames, places, s.kind, day=s.playlist == 'daytime')
     return np.clip(got, 0, 1).reshape(len(frames), -1, 3)

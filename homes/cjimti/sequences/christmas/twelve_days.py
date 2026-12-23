@@ -141,7 +141,8 @@ for (_t, _n), (_a, _t0, _t1) in zip(VERSE_AT, [(k, min(n[0] for n in INTRO[k + 1
     BALLS += [(_t0, balls.gather([RED, GREEN], 0.9, (_n - 1) / 12, _n / 12, 1.0), balls.shower('Mel', WHITE, 0.2)),
               (_gifts, balls.toll('Mel', [RED, GREEN, WHITE], 0.45, turn=True), balls.gather([RED, GREEN], 0.6, _n / 12, _n / 12), balls.shower('Mel', WHITE, 0.2))]
 for _a, _b, _n in RINGS:
-    BALLS += [(_a, balls.orbit([GOLD], 1.1, 2, 0.7, tail=2.2), balls.burst([n[0] for n in GOLDS], [GOLD], 0.9), balls.glitter(WHITE, 0.10)),
+    BALLS += [(_a, balls.orbit([GOLD], 1.1, 2, 0.7, tail=2.2), balls.burst([n[0] for n in GOLDS], [GOLD], 0.9), balls.glitter(WHITE, 0.10),
+               balls.trio('together', [n[0] for n in GOLDS], [GOLD, GOLD, GOLD])),
               (_b, balls.toll('Mel', [RED, GREEN, WHITE], 0.45, turn=True), balls.gather([RED, GREEN], 0.6, _n / 12, _n / 12), balls.shower('Mel', WHITE, 0.2))]
 BALLS += [(FINAL, balls.burst([FINAL], [GOLD], 1.0), balls.gather([RED, GREEN], 0.9, 1.0), balls.glitter(WHITE, 0.16))]
 

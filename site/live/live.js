@@ -283,7 +283,7 @@
     cur = null;
     colors.fill(0);
     pixelGeo.attributes.color.needsUpdate = true;
-    if (balls) { balls.colors.fill(0); balls.geo.attributes.color.needsUpdate = true; }
+    if (balls) GlitterBalls.dark(balls);
     for (const r of runs) r.light.intensity = 0;
     $('bar').style.width = '0';
     show(kicker, title, desc, on);

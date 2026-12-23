@@ -88,7 +88,7 @@ for _k, _v in enumerate(VERSES):
               (BAR[_v + 6], balls.candle([AMBER, GOLD, CORE], 0.72 + 0.1 * _k, 'Mel'), balls.stars([GOLD], 0.3, 0.7, 0.5)),
               (BAR[_v + 10], balls.rise([AMBER, GOLD, WARM], WHITE, 0.9), balls.shower('Mel', CORE, 0.12)),
               (BAR[_v + 14], balls.burst([BAR[_v + 14]] + sorted({n[0] for n in MEL if n[1] > 1.6 and n[0] > BAR[_v + 14] + 0.5}), [WHITE, GOLD], 1.6),
-               balls.glow([GOLD, AMBER], 0.8, 7.0), balls.glitter(WHITE, 0.10)),
+               balls.glow([GOLD, AMBER], 0.8, 7.0), balls.glitter(WHITE, 0.10), balls.trio('together', 'Mel')),
               (BAR[_v + 18], balls.ripple('Mel', [CORE, GOLD], speed=1.5, tau=1.3), balls.glow([GOLD, AMBER], 0.65, 7.0), balls.glitter(WHITE, 0.05)),
               (BAR[_v + 22], balls.climb('Mel', [AMBER, GOLD, WHITE], tau=2.0, fill=0.5), balls.glitter(GOLD, 0.05))]
 BALLS += [(BAR[OUT], balls.glow([GOLD, WARM], 0.7, 7.0), balls.snow(CORE, 0.12, 0.3, 0.8)),

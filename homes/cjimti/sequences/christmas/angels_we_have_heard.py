@@ -106,9 +106,9 @@ BALLS = []
 for _k, _v in enumerate(VERSES):
     _c = [WHITE, ICE, GOLD][_k]
     BALLS += [(BAR[_v], balls.toll('Mel', [_c, HALO], 0.9, 0.85, turn=True), balls.stars([_c], 0.3, 0.6)),
-              (BAR[_v + 8], balls.spin([GOLD, _c], 'Mel', 4, 0.8, soft=0.6), balls.shower('Mel', WHITE, 0.4)),
+              (BAR[_v + 8], balls.spin([GOLD, _c], 'Mel', 4, 0.8, soft=0.6), balls.shower('Mel', WHITE, 0.4), balls.trio('bounce', 'Mel')),
               (BAR[_v + 11], balls.ripple('Mel', [WHITE, GOLD]), balls.glitter(GOLD, 0.08)),
-              (BAR[_v + 14], balls.spin([GOLD, _c], 'Mel', 4, -0.8, soft=0.6, way=-1), balls.shower('Mel', WHITE, 0.4)),
+              (BAR[_v + 14], balls.spin([GOLD, _c], 'Mel', 4, -0.8, soft=0.6, way=-1), balls.shower('Mel', WHITE, 0.4), balls.trio('turns', 'Mel')),
               (BAR[_v + 17], balls.burst('Mel', [GOLD, _c], 0.7), balls.gather([GOLD, _c], 0.7), balls.glitter(WHITE, 0.10))]
 BALLS += [(BAR[LIFT], balls.rise([ICE, WHITE, GOLD], WHITE), balls.glitter(WHITE, 0.12)),
           (BAR[64], balls.gather([GOLD, WHITE], 0.85, 1.0), balls.glitter(GOLD, 0.14))]

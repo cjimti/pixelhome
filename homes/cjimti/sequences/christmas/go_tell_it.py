@@ -113,7 +113,7 @@ for _k in range(5):
              balls.ripple('Mel', [GOLD, SUN, AMBER]), balls.spin([SUN, EMBER, GOLD, AMBER], 'Mel', 8, 0.8)][_k]
     BALLS += [(BAR[_r], balls.burst(_shouts, [SUN, GOLD], 1.0), _look, balls.shower('Mel', WHITE, 0.2 + 0.07 * _k)),
               (BAR[_r + 4], _look, balls.burst(_shouts, [GOLD, SUN], 0.8), balls.glitter(SUN, 0.04 + 0.02 * _k))]
-for _k, _look in enumerate(((balls.fire([EMBER, AMBER, GOLD], 0.7, 0.6, who='p'), balls.stars([STAR, GOLD], 0.4, 0.85)),
+for _k, _look in enumerate(((balls.fire([EMBER, AMBER, GOLD], 0.7, 0.6, who='p'), balls.stars([STAR, GOLD], 0.4, 0.85), balls.trio('answer')),
                             (balls.toll('Mel', [WHITE, GOLD], 0.7, turn=True), balls.stars([STAR], 0.35, 0.7), balls.shower('Mel', WHITE, 0.2)),
                             (balls.ember([GOLD, AMBER], 1.0, 'Mel', cups=0.6), balls.stars([STAR], 0.2, 0.6)))):
     BALLS += [(BAR[_sec['v%d' % _k]], *_look)]
