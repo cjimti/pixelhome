@@ -20,7 +20,7 @@ file is the controller, power, wiring and what it measures. Keep it current when
   (name, pixel count, start channel, 80%, gamma 1.0 per run, as in the table below and `home.json`, no null
   nodes): `fpp_sync` doesn't write them. `scripts/fpp_strings.py --apply` sets each string's pixel count and start
   channel from `home.json`, and clears any null nodes, when
-  a run's count changes (see [Re-stringing a run](#re-stringing-a-run)), after the sync has put FSEQs with the new
+  a run's count changes, and writes the glitter balls' strings from `glitter-ball.json` (see [Re-stringing a run](#re-stringing-a-run)), after the sync has put FSEQs with the new
   channel count on the player.
 - **Settings**: brightness 80% on both ports, gamma 1.0. Sequences are rendered for that.
 
@@ -44,7 +44,8 @@ output thread, and both push frames until `fppd` restarts. FPP's master has the 
 
 759 12 V WS2811 pixels in six runs, all at 2" spacing on the metal rail (see
 [The move to 2" spacing](#the-move-to-2-spacing)). The controller sits centrally, at the back-left corner of the porch;
-two ports carry the house, ports 3-8 are for the [glitter balls](#glitter-balls), one each, and not in use yet.
+two ports carry the house, ports 3-8 are for the [glitter balls](#glitter-balls), one each,
+all set up on fpp2 since 2026-12-22; three balls are built this season, the rest come next season.
 
 | port | runs, in data order                              | pixels | channels | power injection                                |
 |-----:|--------------------------------------------------|-------:|----------|------------------------------------------------|
@@ -237,7 +238,8 @@ Three Christmas trees indoors on their own controller, not yet part of the show 
 
 ## Glitter balls
 
-Six plastic-cup balls with a pixel in every cup, one each on ports 3-8 (epic #191). None is wired yet, and six at full
+Six plastic-cup balls with a pixel in every cup, one each on ports 3-8 (epic #191). All six ports' strings are
+set on fpp2; three balls this season, the rest next season. Six at full
 white need more than PSU1 has left:
 [GLITTER-BALLS.md](GLITTER-BALLS.md) has the build, the wiring order and the power budget.
 

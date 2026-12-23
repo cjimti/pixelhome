@@ -4,7 +4,7 @@ Balls of clear plastic cups, open ends out, with a pixel through each cup's base
 roofline, on the K8-PB's unused ports (epic #191).
 
 **State, 2026-12-19:** the first ball's two halves are zip-tied. Both have their pixels in, and the whole ball runs on the desk WLED. There will be six, one on each of the
-K8-PB's unused ports. Where they go and how they are held is undecided (#189).
+K8-PB's unused ports: three this season, the rest next season. Where they go and how they are held is undecided (#189).
 
 [glitter-ball.json](glitter-ball.json) has the measurements and `pixelhome/glitterball.py` is the model. The site's page,
 [pixelhome.app/about/glitter-balls](https://pixelhome.app/about/glitter-balls/) (`site/about/glitter-balls/`), has the
@@ -94,6 +94,41 @@ it: 84 pixels, 252 channels. Six balls are 504 pixels, 1512 channels.
 - **Rain**: the top half's cups drain into the hollow, and the water leaves through the bottom half. Keep the seam's plug
   up at the seam, out of the bottom of the ball.
 
+## On the K8-PB
+
+`balls` in [glitter-ball.json](glitter-ball.json) lists the balls, built or planned, each with its name and port.
+`scripts/fpp_strings.py --apply` gives each one a string on its port, at the house's 80% and gamma 1.0, on the channels
+straight after the house's in the order listed. FPP makes an overlay model of each, by the same name. Set on fpp2 2026-12-22:
+
+| ball           | port | channels  |
+|----------------|-----:|-----------|
+| Glitter Ball 1 | 3    | 2278-2529 |
+| Glitter Ball 2 | 4    | 2530-2781 |
+| Glitter Ball 3 | 5    | 2782-3033 |
+| Glitter Ball 4 | 6    | 3034-3285 |
+| Glitter Ball 5 | 7    | 3286-3537 |
+| Glitter Ball 6 | 8    | 3538-3789 |
+
+The channels move if a run of the house is re-strung: run the script again. No sequence draws on them yet (#190), so the balls
+are dark unless tested. To test one over a playing show, use FPP's test mode (`POST /api/testmode`, `RGBFill`, on the ball's
+channels). FSEQ effects and overlay fills didn't show over a playing playlist when tried that day.
+
+### Measured
+
+Three balls, plugged into ports 4, 5 and 7 on 2026-12-22, each lit alone in FPP test mode at the ports' 80%, by the port's own
+sensor (`GET /api/fppd/ports`). Expected is 45.3 mA a pixel:
+
+| level | port 4 | port 5 | port 7 | expected |
+|---|---:|---:|---:|---:|
+| red        | 1.23 A | 1.20 A | 1.22 A | 1.27 A |
+| green      | 1.20 A | 1.24 A | 1.26 A | 1.27 A |
+| blue       | 1.25 A | 1.22 A | 1.26 A | 1.27 A |
+| white 50%  | 1.81 A | 1.83 A | 1.80 A | 1.91 A |
+| white 100% | 3.21 A | 3.16 A | 3.15 A | 3.81 A |
+
+All three at full white together drew 9.5 A and no fuse tripped. Full white is about 17% under, probably voltage drop along the
+lead and the string. The current doesn't show the order of the pixels: the patterns haven't been run on these ports.
+
 ## Power
 
 A pixel draws 45 mA at full white at the 80% brightness the house runs at ([HARDWARE.md](HARDWARE.md) › Measured), so a
@@ -103,6 +138,7 @@ ball draws **3.8 A (46 W)** at full white, less whatever the lead's voltage drop
 - **Six balls**: 23 A at full white. The house is estimated at 11-17 A, so everything at full white at once is 34-40 A,
   over PSU1's 29 A. The K8-PB's one power terminal feeds all eight ports and is rated 32 A; the balls and the house's controller ends
   (7-8.5 A) would put 30-31 A through it.
+- **Three balls**, this season: 9.5 A measured at full white, so everything at once is about 21-27 A, inside PSU1's 29 A.
 - **In use** it's far less: the `glitter` and `sweep` patterns draw about 0.5 A a ball (3 A for six), `rows` 2 A (12 A).
 
 Two ways to cover full white, to settle once the first ball's current is measured (#188):
