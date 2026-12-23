@@ -19,6 +19,7 @@ chorus; the chorus sung on strings with oboes and a bassoon doubling, the organ 
 
 render() and score() both read the notes from the excerpt."""
 import numpy as np
+from pixelhome import balls
 from pixelhome.carols import House
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.oratorio import Onsets, cycle, finish, from_porch, over
@@ -93,6 +94,21 @@ def track(p, F):
 
 
 RACE = {p: track(p, nframes(D)) for p in START}                # the lights run on these and the score pans by them
+
+
+# Crucibles. The balls are molten, and as each voice races it washes its own: sopranos pink on the tree, altos gold on the porch,
+# basses blue on Right, until all three are clean, bright metal, turning.
+BALL_GLOW = [LAVA[1], LAVA[0]]
+_first = {p: min(n[0] for n in PART[p]) for p in 'SATB'}
+_lava = lambda lv=0.75, who='tpr': balls.fire(LAVA, lv, 0.9, who=who)
+_race = lambda p, w: balls.climb(p, [COLOUR[p], SUN], width=0.4, fill=0.45, who=w)
+BALLS = [(0, _lava(), balls.glitter(SUN, 0.03)), (_first['S'], _race('S', 't'), _lava(0.7), balls.shower('S', SILVER, 0.25, who='t')),
+         (_first['B'], _race('B', 'r'), _race('S', 't'), _lava(0.65), balls.shower('B', SILVER, 0.25, who='r')),
+         (_first['A'], _race('A', 'p'), _race('B', 'r'), _race('S', 't'), _lava(0.6), balls.shower('A', SILVER, 0.25, who='p')),
+         (_first['T'], _race('T', 'p'), _race('B', 'r'), _race('S', 't'), balls.stars(METAL, 0.4, 0.7), _lava(0.5), balls.glitter(SILVER, 0.06)),
+         (T_CLOSE, balls.burst('S', [SILVER, AQUA], 0.6), balls.stars(METAL, 0.55, 0.85), balls.glitter(SILVER, 0.10)),
+         (T_CLEAN, balls.burst([T_CLEAN], [SILVER], 0.9), balls.spin([AQUA, GOLD, VIOLET], 'S', 6, 0.5), balls.shower('Vn1', SILVER, 0.25)),
+         (T_NESS, balls.burst('S', [SUN, GOLD], 0.7), balls.glow([GOLD, SUN], 0.85), balls.glitter(SUN, 0.14))]
 
 
 def render(G, seed=6):

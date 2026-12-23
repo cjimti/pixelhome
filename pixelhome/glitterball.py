@@ -114,6 +114,29 @@ class GlitterBall:
         return d * at + r * (np.cos(t) * a + np.sin(t) * b)
 
 
+def places(B, home):
+    """Where the balls hang on the house -> [{name, at, eaves, hung}], in layout units, in the order of their channels.
+    glitter-ball.json gives each ball that is up a place, by a
+    run of the roofline, in feet: from the run's left or right end as seen from the street (or its middle), out toward
+    the street, and the ball's middle down from the eaves. `hung` is from the eaves; if not, it hangs from something else."""
+    out, foot = [], 12 * home.inch
+    for p in (b['place'] for b in B.spec.get('balls', []) if 'place' in b):
+        run = home.pos[home.seg[p['run']]]
+        left, right = run[run[:, 0].argmin()], run[run[:, 0].argmax()]
+        eaves = {'left': left + [p['feet'] * foot, 0, 0], 'right': right - [p['feet'] * foot, 0, 0],
+                 'middle': (left + right) / 2 + [p['feet'] * foot, 0, 0]}[p['end']] + [0, 0, p['out'] * foot]
+        out.append(dict(name=p['name'], at=np.round(eaves - [0, p['drop'] * foot, 0], 1).tolist(),
+                        eaves=np.round(eaves, 1).tolist(), hung=p['hung']))
+    return out
+
+
+def player_data(B, home):
+    """What the site's 3D player needs to draw the balls on the house: one ball's shape in layout units, and the places."""
+    mm = home.inch / 25.4
+    return dict(places=places(B, home), radius=round(B.radius * mm, 2), rim=round(B.rim * mm, 2), rimAt=round(B.rim_at * mm, 2),
+                dir=np.round(B.dir[~B.inside], 3).ravel().tolist(), pixels=np.round(B.pos * mm, 2).ravel().tolist())
+
+
 def page_data(B):
     """What the site's 3D model draws (site/about/glitter-balls/ball.js): sizes in mm, and per pixel in wiring order its
     direction from the centre, half and row."""

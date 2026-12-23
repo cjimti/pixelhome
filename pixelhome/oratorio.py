@@ -56,14 +56,15 @@ def flashes(y, step=0.08):
     return np.array(turns, int)
 
 
-def steady(out, most=2.0):
+def steady(out, most=2.0, step=0.08):
     """No strobing. Where the whole house's brightness flashes more than `most` times a second, even it out over about
-    a third of a second; the colours, the steps and everything moving stay as they are, and slower beats aren't touched."""
+    a third of a second; the colours, the steps and everything moving stay as they are, and slower beats aren't touched.
+    `step` is how far the brightness has to swing to count as a flash."""
     out = np.clip(out, 0, 1)
     for _ in range(3):
         y = (out @ np.array([0.2126, 0.7152, 0.0722])).mean(1)
         hits = np.zeros(len(y))
-        hits[flashes(y)] = 0.5
+        hits[flashes(y, step)] = 0.5
         rate = np.convolve(hits, np.ones(40), 'same')                    # flashes in the second around each frame
         need = np.convolve(np.pad(rate > most, 10, mode='edge'), np.ones(21) / 21, 'valid')
         if not need.any():

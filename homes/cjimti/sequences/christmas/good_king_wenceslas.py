@@ -23,6 +23,7 @@ timed into good_king_wenceslas.score.json): a brass choir for the first verse, w
 third, low strings and wind for the fourth, and the whole band with tubular bells for the fifth.
 render() and score() read the same notes."""
 import numpy as np
+from pixelhome import balls
 from pixelhome.carols import House, bar_finder, bar_times, onsets, part, porch_light, sections
 from pixelhome.fx import DT, colormap, hexc, light, nframes, smoothstep
 from pixelhome.ring import Orchestra, excerpt
@@ -71,6 +72,20 @@ def steps(H):
         for i, n in enumerate(notes):
             out.append((n[0], d0 + (i + 0.5) / len(notes) * (d1 - d0), v, n[1] > 0.8))
     return out
+
+
+# A night for each verse: snow falls on the balls in moonlight, then stars, then they are the fire at the forest fence, then
+# the storm streaks round them, and in the last verse the master's red and the page's green step up them.
+BALL_GLOW = [MOON, GOLD]
+BALLS = [(0, balls.snow([SNOW, MOON], 0.28), balls.ember([GOLD], 0.8, 'Mel')),
+         (BAR[VERSES[1]], balls.stars([MOON, SNOW], 0.4, 0.85), balls.ember([GOLD], 0.9, 'Mel'), balls.toll('Bass', [GREEN], 0.3, 0.5, who='t')),
+         (BAR[VERSES[2]], balls.fire([hexc('#ff2a00'), hexc('#ff7a08'), GOLD], 0.85, 0.75, 'Mel'), balls.snow(SNOW, 0.10, who='tr')),
+         (BAR[VERSES[2] + 8], balls.fire([hexc('#ff2a00'), hexc('#ff7a08'), GOLD], 1.0, 1.1, 'Mel'), balls.glitter(GOLD, 0.05)),
+         (BAR[VERSES[3]], balls.orbit([SNOW, MOON], 0.9, 3, 0.5, 0.85, 1.4), balls.glow([hexc('#1040a0')], 0.45), balls.glitter(SNOW, 0.10)),
+         (BAR[LIFT], balls.rise([RED, GREEN], GOLD), balls.glitter(SNOW, 0.08)),
+         (BAR[VERSES[4]], balls.rows('Mel', [RED, RED, GREEN, GREEN]), balls.shower('Mel', SNOW, 0.25)),
+         (BAR[VERSES[4] + 8], balls.spin([RED, GOLD, GREEN, GOLD], 'Mel', 8, 0.6), balls.glitter(SNOW, 0.10)),
+         (BAR[86], balls.glow([GOLD, RED, GREEN], 0.8), balls.glitter(GOLD, 0.10))]
 
 
 def render(G, seed=7):

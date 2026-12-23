@@ -24,6 +24,7 @@ verse, violins over an organ with horns in the second, oboe with harp and soft s
 full orchestra with timpani in the fourth; a tubular bell on every "Noel", rung from the star, and a harp's rising
 spread under each ring. render() and score() read the same notes."""
 import numpy as np
+from pixelhome import balls
 from pixelhome.carols import House, bar_finder, bar_times, organ, part, porch_light, sections
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.sparkle import Firework, Glitter, Twinkle, comet, dissolve, rank, ring
@@ -72,6 +73,20 @@ def noel_times(v):
 def israel(v):
     """The last note of a verse's refrain, "el"."""
     return BAR[VERSES[v] + 23]
+
+
+# Three stars. They twinkle on the shepherds' night, send rays round in the second verse, are the three kings' lanterns in the
+# third (gold, white and pale blue, a ball each), and every "Noel" rings out of all three, wider each time.
+BALL_GLOW = [STARGOLD, NIGHT]
+BALLS = [(0, balls.stars([STARW, STARGOLD], 0.3, 0.85), balls.ember([STARGOLD], 0.8, 'Mel')),
+         (BAR[VERSES[1]] - 0.55, balls.spin([STARGOLD, NIGHT * 2], 'Mel', 6, 0.7, soft=0.7), balls.shower('Mel', STARW, 0.2)),
+         (BAR[VERSES[2]] - 0.55, balls.toll('Mel', [GOLD], 0.7, who='t'), balls.toll('Mel', [WHITE], 0.7, who='p'), balls.toll('Mel', [ICE], 0.7, who='r'),
+          balls.stars([STARW], 0.25, 0.6)),
+         (BAR[VERSES[3]] - 0.55, balls.ripple('Mel', [GOLD, WHITE]), balls.glow([GOLD, STARGOLD], 0.65), balls.glitter(WHITE, 0.08))]
+for _k, _v in enumerate(VERSES):
+    BALLS += [(BAR[_v + 16] - 0.55, balls.burst(sorted({n[0] for n in MEL if n[1] > 1.0}), [STARGOLD, WHITE], 1.1),
+               balls.stars([STARW, GOLD], 0.35 + 0.08 * _k, 0.8), balls.shower('Mel', WHITE, 0.15 + 0.08 * _k))]
+BALLS += [(BAR[TAG], balls.gather([STARGOLD, WHITE], 0.85, 1.0, 0.25), balls.glitter(WHITE, 0.08))]
 
 
 def render(G, seed=12):

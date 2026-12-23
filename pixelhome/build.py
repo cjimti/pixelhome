@@ -3,7 +3,7 @@ import glob, hashlib, json, os, re, shutil, subprocess, sys, time
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image
-from . import catalog, glitterball, intro, pages, rendering, schedule, share
+from . import balls, catalog, glitterball, intro, pages, rendering, schedule, share
 from .fx import DT
 from .occasions import BY_ID, OCCASIONS, KINDS, PLAYLIST, playlists
 
@@ -27,12 +27,18 @@ def _home_json(s):
     return os.path.join(catalog.HOMES, s.home, 'home.json')
 
 
+def _ball_json(s):
+    p = os.path.join(catalog.HOMES, s.home, 'glitter-ball.json')
+    return [p] if os.path.exists(p) else []
+
+
 def _key(s):
-    return rendering.key('render', s.path, rendering.__file__, os.path.join(rendering.PKG, 'home.py'), _home_json(s))
+    return rendering.key('render', s.path, rendering.__file__, os.path.join(rendering.PKG, 'home.py'), _home_json(s),
+                         *_ball_json(s))
 
 
 def _intro_key(s, js):
-    return rendering.key('intro', intro.__file__, s.path, js, _home_json(s))
+    return rendering.key('intro', intro.__file__, s.path, js, _home_json(s), *_ball_json(s))
 
 
 def _cached(key, make):
@@ -199,11 +205,13 @@ def build(out, want):
         os.makedirs(os.path.join(out, 'fseq', h))
         os.makedirs(os.path.join(out, 'data', h))
         mv, mt = home.mesh()
+        ball = glitterball.GlitterBall(home.dir) if os.path.exists(os.path.join(home.dir, 'glitter-ball.json')) else None
+        layout = dict(pixels=np.round(home.pos, 1).ravel().tolist(), meshVerts=mv, meshTris=mt)
+        if ball:
+            layout['balls'] = glitterball.player_data(ball, home)
         with open(os.path.join(out, 'data', h, 'layout.json'), 'w') as f:
-            json.dump(dict(pixels=np.round(home.pos, 1).ravel().tolist(), meshVerts=mv, meshTris=mt),
-                      f, separators=(',', ':'))
-        if os.path.exists(os.path.join(home.dir, 'glitter-ball.json')):      # for site/about/glitter-balls/
-            ball = glitterball.GlitterBall(home.dir)
+            json.dump(layout, f, separators=(',', ':'))
+        if ball:                                         # for site/about/glitter-balls/
             with open(os.path.join(out, 'data', h, 'glitter-ball.json'), 'w') as f:
                 json.dump(glitterball.page_data(ball), f, separators=(',', ':'))
             glitterball.wiring_picture(ball, os.path.join(out, 'data', h, 'glitter-ball-wiring.png'))
@@ -299,8 +307,8 @@ def stills(home, frames, path, gain, n=12):
 
 
 def preview(want, out, occasion=None, video=False):
-    """Per matching sequence: timeline PNG (time down at 10 rows/s, roofline path across), stills PNG,
-    optional MP4, and a line of numbers."""
+    """Per matching sequence: timeline PNG (time down at 10 rows/s, roofline path across), stills PNG, balls PNG
+    (time down, each glitter ball's cups from bottom to top), optional MP4, and a line of numbers."""
     os.makedirs(out, exist_ok=True)
     for h in catalog.homes():
         home = catalog.load_home(h)
@@ -314,6 +322,8 @@ def preview(want, out, occasion=None, video=False):
             img = (rows * 255).astype(np.uint8)
             Image.fromarray(img).resize((img.shape[1] * 2, img.shape[0] * 2), Image.NEAREST).save(name + ' timeline.png')
             stills(home, frames, name + ' stills.png', gain)
+            if home.ball_pixels:
+                balls.sheet(home, balls.part(s.load(), s, home, frames), name + ' balls.png', gain)
             if video:
                 idx, wts, node = _splat(home)
                 outline = np.zeros(H * W)

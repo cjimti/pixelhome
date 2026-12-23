@@ -2,7 +2,7 @@
 
 759 RGB pixels along the roofline in six straight runs, FPP on a Kulp K8-PB (`fpp2.local`), rendered for
 80% brightness and gamma 1.0. The controller, power, wiring and measured current are in [HARDWARE.md](HARDWARE.md).
-The glitter balls, props not yet in the show, are in [GLITTER-BALLS.md](GLITTER-BALLS.md).
+The glitter balls, three props that play along with the roofline, are in [GLITTER-BALLS.md](GLITTER-BALLS.md).
 
 ## Shape
 

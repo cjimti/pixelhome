@@ -20,6 +20,7 @@ an oboe, a harpsichord continuo in the recitative.
 
 render() and score() both read the notes from the excerpt."""
 import numpy as np
+from pixelhome import balls
 from pixelhome.carols import House
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.oratorio import Onsets, cycle, finish, from_porch, over, rings
@@ -65,6 +66,20 @@ SUN = hexc('#ffe6a0')
 QUILT = np.array([RED, GOLD, PINK, ORANGE, MAGENTA, GOLD])
 DUNES = [MAGENTA, ORANGE, PURPLE, hexc('#ff3040')]
 PATCH = 58.0                                # a patch's width
+
+
+# The balls are out in the snow; each "Comfort ye" wraps them in the quilt, a patch a cup, plumping up on the strings. Then the
+# desert at sunset turns in them and the highway's lights race round.
+BALL_GLOW = [ICE, BLUE]
+BALLS = [(0, balls.snow(SNOW, 0.24), balls.glow([BLUE, NAVY], 0.6), balls.ember([ICE], 0.7, S_ON.tolist())),
+         (T_COMFORT[0], balls.gather(QUILT, 0.85, 0.05, 0.4, 3.0), balls.snow(SNOW, 0.18), balls.glow([BLUE, NAVY], 0.5)),
+         (T_COMFORT[1], balls.gather(QUILT, 0.9, 0.4, 0.8, 4.0), balls.snow(SNOW, 0.12), balls.glow([BLUE], 0.5)),
+         (T_ADLIB, balls.gather(QUILT, 0.95, 0.8, 1.0, 2.5), balls.shower('Tenor', SUN, 0.2)),
+         (T_RECIT, balls.ripple('Tenor', [SUN, GOLD]), balls.glow([MAGENTA, PURPLE, ORANGE], 0.75, 5.0, 1.0)),
+         (T_PREPARE, balls.gather([SNOW, ORANGE], 0.9, 0.05, 0.6), balls.glow([PURPLE, MAGENTA], 0.6), balls.shower('Tenor', SUN, 0.25)),
+         (T_STRAIGHT, balls.orbit([SNOW, RED], 1.4, 4, 0.0, 1.0, 1.2), balls.glow([PURPLE, MAGENTA], 0.5)),
+         (T_HIGHWAY, balls.orbit([SNOW, RED], 0.7, 4, 0.0, 1.0, 1.2), balls.glow([MAGENTA], 0.5), balls.glitter(SUN, 0.06)),
+         (T_GOD, balls.burst('Tenor', [SUN, GOLD], 1.0), balls.glow([GOLD, ORANGE], 0.85), balls.glitter(SUN, 0.16))]
 
 
 def render(G, seed=2):

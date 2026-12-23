@@ -5,6 +5,7 @@ Node index k is the k-th pixel in controller channel order (channels 3k..3k+2, z
 """
 import json, os
 import numpy as np
+from . import glitterball
 
 
 class Home:
@@ -38,9 +39,16 @@ class Home:
         self.pi = np.empty(self.N, int)     # path index, by node
         self.pi[self.path] = np.arange(self.N)
         self.length = path_d[-1]
+        self.inch = float(np.median(steps)) / 2     # layout units: every run has a pixel each 2 inches
         self.seg_of = np.empty(self.N, object)
         for name, idx in self.seg.items():
             self.seg_of[idx] = name
+
+        # the glitter balls that are up: their pixels follow the house's in every FSEQ, a ball after another
+        path = os.path.join(self.dir, 'glitter-ball.json')
+        self.ball = glitterball.GlitterBall(self.dir) if os.path.exists(path) else None
+        self.ball_places = glitterball.places(self.ball, self) if self.ball else []
+        self.ball_pixels = len(self.ball_places) * self.ball.N if self.ball else 0
 
     def path_segments(self):
         """[(name, path indices)] in path order."""

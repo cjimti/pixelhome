@@ -24,6 +24,7 @@ the sample library, so the voices are played on instruments: glockenspiel and ha
 strings carry the voices, and the third time the full orchestra comes in with brass, timpani and tubular bells. No
 words: the English lyrics are still in copyright. render() and score() read the same notes."""
 import numpy as np
+from pixelhome import balls
 from pixelhome.carols import House, bar_times, decay, held, part, porch_light
 from pixelhome.fx import DT, Flicker, hexc, light, nframes, smoothstep
 from pixelhome.sparkle import Glitter, Twinkle, comet, dissolve, marquee, rank
@@ -81,6 +82,22 @@ def tagged(notes, rows):
         if k is not None and r in rows:
             out.append(n)
     return out
+
+
+# The balls are three hand bells: the four-note ostinato is passed round them a note each, white, ice and blue. The altos
+# toll all three, the sopranos' falls and scales run down and up them, and the tenors glow red inside.
+BALL_GLOW = [BLUE, ICE]
+BALLS = [(0, balls.toll('S', [WHITE, ICE, BLUE], 0.5, turn=True), balls.stars([BLUE], 0.3, 0.55))]
+for _b, _e in PASSES:
+    BALLS += [
+        (BAR[_b], balls.toll('S', [WHITE, ICE, BLUE], 0.55, 0.8 + 0.2 * _e, turn=True), balls.stars([BLUE], 0.3, 0.5),
+         balls.glitter(WHITE, 0.05 * _e)),
+        (BAR[_b + 15], balls.toll('A', [ICE, WHITE, BLUE]), balls.shower('S', WHITE, 0.3)),
+        (BAR[_b + 19], balls.ripple('S', [WHITE, ICE], up=False), balls.ember([RED], 1.0, 'B')),
+        (BAR[_b + 23], balls.climb('S', [BLUE, ICE, WHITE]), balls.shower('S', WHITE, 0.25)),
+        (BAR[_b + 27], balls.ripple('S', [WHITE, ICE, BLUE]), balls.ember([RED], 1.0, 'T'), balls.glitter(SILVER, 0.08 * _e))]
+BALLS += [(BAR[ENDING], balls.stars([ICE, WHITE], 0.55, 0.9), balls.toll('T', [RED], 0.4, 0.7)),
+          (BAR[ENDING + 3], balls.toll('S', [WHITE], 1.2))]
 
 
 def render(G, seed=1):

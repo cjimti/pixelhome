@@ -27,6 +27,7 @@ and the air.
 
 render() and score() both read the notes from the excerpt."""
 import numpy as np
+from pixelhome import balls
 from pixelhome.carols import House
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.oratorio import Onsets, cycle, finish, from_porch, over, rings
@@ -74,6 +75,26 @@ SUN = hexc('#ffe6a0')
 # the sky, a step further into the sunrise after every "arise"
 SKY = [[INDIGO, VIOLET, MAGENTA, VIOLET], [VIOLET, MAGENTA, ROSE, MAGENTA], [MAGENTA, CORAL, VIOLET, CORAL],
        [CORAL, ORANGE, MAGENTA, ORANGE], [ORANGE, GOLD, CORAL, GOLD]]
+
+
+# Night, with her voice in rose; "Emmanuel" lights the balls from inside. Then each "Arise" lifts a sunrise up them, a step
+# further from violet to gold, and at "the glory" they are three suns turning.
+BALL_GLOW = [VIOLET, ROSE]
+_dance = lambda cols, lv=0.7: balls.spin(cols, balls.every(DOTTED, T_AIR), 4, 0.6, soft=1.0, lv=lv, accent=0.2)
+_run = lambda: balls.orbit([SUN], src='Alto', tilt=0.4)
+BALLS = [(0, balls.ripple('Alto', [ROSE, MAGENTA], speed=1.6, tau=1.1), balls.glow([NAVY, INDIGO, VIOLET], 0.65, 7.0)),
+         (T_EMMANUEL, balls.ember([GOLD], 1.0, 'Alto', cups=0.6), balls.glow([INDIGO], 0.55)),
+         (T_GODWITH, balls.gather([GOLD, SUN], 0.9, 0.05, 1.0), balls.glow([INDIGO], 0.5)),
+         (T_AIR, _run(), _dance([VIOLET, MAGENTA, INDIGO, MAGENTA]), balls.shower('Vn1', SUN, 0.12))]
+_sky = [[MAGENTA, CORAL], [CORAL, ORANGE], [ORANGE, GOLD], [GOLD, SUN]]
+for _k, _a in enumerate(ARISES):
+    BALLS += [(_a, balls.rise(_sky[_k], SUN, 0.95, over=1.6), balls.shower('Alto', SUN, 0.3)),
+              (_a + 2.0, _run(), _dance(_sky[_k] * 2, 0.75), balls.shower('Vn1', SUN, 0.15))]
+BALLS += [(T_CHORUS, balls.climb('S', [ROSE, SUN], fill=0.55, who='p'), _dance([ORANGE, GOLD, CORAL, GOLD], 0.7), balls.shower('S', SUN, 0.2)),
+          (ENTRY['B'], balls.climb('S', [ROSE, SUN], fill=0.55, who='p'), balls.climb('B', [ORANGE, GOLD], fill=0.55, who='t'), balls.climb('T', [GOLD, SUN], fill=0.55, who='r'),
+           balls.glitter(SUN, 0.06)),
+          (T_TUTTI, balls.burst(list(TUTTI), [SUN, GOLD], 1.4), _dance([ORANGE, GOLD, CORAL, GOLD], 0.8), balls.glitter(SUN, 0.10)),
+          (T_GLORY, balls.spin([GOLD, ORANGE, SUN, ORANGE], balls.every(DOTTED / 2, T_AIR), 8, 0.0), balls.shower('S', SUN, 0.4))]
 
 
 def render(G, seed=7):

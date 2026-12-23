@@ -23,6 +23,7 @@ scored them; the bass's line on cellos and a bassoon, the alto's on violas and a
 
 render() and score() both read the notes from the excerpt."""
 import numpy as np
+from pixelhome import balls
 from pixelhome.carols import House
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.oratorio import Onsets, cycle, finish, from_porch, over, rings, shake
@@ -81,6 +82,24 @@ def heat_at(t):
 
 def burning(t):
     return T_FIRE <= t < T_ADAGIO or t >= T_FIRE2
+
+
+# "I will shake": the balls' halves jolt red and blue on every stroke. Violet calm while the alto asks. Then the refiner's fire:
+# all three burn from the bottom up, with a white-hot burst for every "fire".
+BALL_GLOW = [VIOLET, NAVY]
+BALLS = [(0, balls.halves('Vn1', RED, BLUE), balls.burst('Bass', [ORANGE], 0.4), balls.shower('Vn1', WHITE, 0.15)),
+         (T_SHAKE0, balls.halves(balls.every(0.26, T_SHAKE0), RED, BLUE), balls.glitter(SUN, 0.16)),
+         (T_SHAKE1, balls.burst(list(T_HEAVENS) + [T_SHAKE1], [WHITE, ORANGE], 0.8), balls.glow([RED, BLUE], 0.6), balls.glitter(SUN, 0.08)),
+         (T_LARGO, balls.ripple('Alto', [PINK, VIOLET], speed=1.4, tau=1.2, lv=0.85), balls.glow([VIOLET, NAVY, PINK], 0.6, 7.0)),
+         (T_FIRE, balls.fire(FIRE, 1.0, 1.0, 'Bassi'), balls.burst(list(FIRE_WORDS), [WHITE], 0.8), balls.glitter(SUN, 0.08)),
+         (RUNS[0][0], balls.fire(FIRE, 1.0, 1.3, 'Bassi'), balls.orbit([WHITE], 0.6, 2, 0.5, 1.0, 0.9), balls.glitter(SUN, 0.12)),
+         (RUNS[0][1], balls.burst([FIRE_WORDS[0]], [WHITE], 0.8), balls.fire(FIRE, 1.0, 1.0, 'Bassi'), balls.glitter(SUN, 0.08)),
+         (RUNS[1][0], balls.fire(FIRE, 1.0, 1.35, 'Bassi'), balls.orbit([WHITE], 0.55, 2, -0.5, 1.0, 0.9), balls.glitter(SUN, 0.14)),
+         (RUNS[1][1], balls.burst([FIRE_WORDS[1]], [WHITE], 1.0), balls.fire(FIRE, 1.0, 0.9), balls.glitter(SUN, 0.10)),
+         (T_ADAGIO, balls.ember([RED, ORANGE], 0.75), balls.ripple('Alto', [VIOLET, PINK], speed=1.3, tau=1.2, lv=0.7), balls.glow([VIOLET], 0.45)),
+         (T_FIRE2, balls.fire(FIRE, 1.0, 1.5, 'Bassi'), balls.glitter(SUN, 0.14)),
+         (T_HAMMER, balls.burst('Vn1', [WHITE, GOLD, ORANGE, RED], 0.5), balls.glow([RED], 0.6), balls.shower('Vn1', WHITE, 0.5)),
+         (T_LAST + 0.6, balls.ember([RED, ORANGE], 0.8), balls.glitter(ORANGE, 0.05))]
 
 
 def render(G, seed=5):

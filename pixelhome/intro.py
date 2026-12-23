@@ -11,7 +11,7 @@ committed, and the build turns the JSON into the FSEQ. Voices are ~10 s referenc
 """
 import hashlib, json, os, re, subprocess, unicodedata
 import numpy as np
-from . import catalog, fseq
+from . import balls, catalog, fseq
 from .fx import DT, hexc, light, smoothstep, to_bytes
 from .occasions import BY_ID
 
@@ -155,7 +155,11 @@ def write_lights(s, home, js, dest):
     from PIL import Image
     with open(js) as f:
         env = json.load(f)['env']
-    data = to_bytes(frames(home, env, colour_of(s.occasion), s.title, spoken_text(s)))
+    lit = frames(home, env, colour_of(s.occasion), s.title, spoken_text(s))
+    if home.ball_pixels:
+        places = [p['at'] for p in home.ball_places]
+        lit = np.concatenate([lit, balls.follow(home.ball, home, lit, places, 'show').reshape(len(lit), -1, 3)], 1)
+    data = to_bytes(lit)
     fseq.write(os.path.join(dest, 'intro.fseq'), data, int(round(DT * 1000)))
     Image.fromarray(data.reshape(len(data), -1, 3), 'RGB').save(os.path.join(dest, 'intro.png'), optimize=True)
     return len(data)

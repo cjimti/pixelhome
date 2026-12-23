@@ -17,6 +17,7 @@ The music is Mason's four parts (joy_to_the_world.notes, from his 1839 print, tr
 and timed into joy_to_the_world.score.json), orchestrated by verse: a brass choir, then strings, then woodwinds with
 strings, then everyone with timpani, cymbals and tubular bells. render() and score() read the same notes."""
 import numpy as np
+from pixelhome import balls
 from pixelhome.carols import House, bar_finder, bar_times, part, porch_light, sections
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.sparkle import Firework, Glitter, Twinkle, comet, dissolve, rank, ring
@@ -89,6 +90,21 @@ def paths():
     for t0, dd, kind, a in EVENTS:
         out.setdefault((a['v'], kind), []).append((t0, dd, a))
     return out
+
+
+# The opening scale falls down the balls and climbs back; "heaven and nature sing" spins them red and green, and the high
+# "heaven" goes up as fireworks.
+BALL_GLOW = [RED, GREEN]
+BALLS = []
+for _k, _v in enumerate(VERSES):
+    _a, _b = (GREEN, RED) if _k % 2 else (RED, GREEN)
+    BALLS += [(BAR[_v], balls.climb('Mel', [_b, WHITE, _a], fill=0.55), balls.shower('Mel', WHITE, 0.3)),
+              (BAR[_v + 8], balls.toll('Mel', [_a, _b], 0.6, turn=True), balls.stars([_a, _b], 0.4, 0.55), balls.shower('Mel', GOLD, 0.25)),
+              (BAR[_v + 12], [balls.spin([RED, WHITE, GREEN, WHITE], 'Mel', 8), balls.halves('Mel', RED, GREEN),
+                              balls.ripple('Mel', [RED, GREEN]), balls.spin([RED, GOLD, GREEN, GOLD], 'Mel', 8, 0.8)][_k], balls.glitter(WHITE, 0.07)),
+              (BAR[_v + 16], balls.burst('Mel', [GOLD, _a, _b], 0.6), balls.stars([_a, _b], 0.4, 0.55), balls.shower('Mel', WHITE, 0.55))]
+BALLS += [(BAR[LIFT], balls.rise([GREEN, RED, GOLD], WHITE), balls.glitter(WHITE, 0.12)),
+          (BAR[81], balls.burst([BAR[81]], [GOLD], 0.8), balls.spin([RED, WHITE, GREEN, WHITE], balls.beats(BAR, 80, 2), 8, 0.8), balls.glitter(WHITE, 0.16))]
 
 
 def render(G, seed=10):

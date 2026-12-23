@@ -26,6 +26,7 @@ with an oboe. A soft cymbal swell rises into the glory.
 
 render() and score() both read the notes from the excerpt."""
 import numpy as np
+from pixelhome import balls
 from pixelhome.carols import House
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.oratorio import Onsets, cycle, finish, from_porch, over, rings, shake
@@ -88,6 +89,24 @@ RED = hexc('#ff0810')
 FIRE = [hexc('#ff2000'), hexc('#ff7000'), hexc('#ffc030')]
 JOY = [ROSE, ORANGE, GOLD, AQUA, BLUE, VIOLET]
 FIRES = 125.0                               # the fires' spacing along the house
+
+
+# Campfires in the balls; the angel's wings beat up them four steps to a beat; glory fills them with gold; two flashes for "sore
+# afraid"; and at the end the star, white-gold, turns in each.
+BALL_GLOW = [ORANGE, BLUE]
+BALLS = [(0, balls.fire(FIRE, 0.75, 0.65), balls.toll('Soprano', [SILVER], 0.4, 0.7, turn=True), balls.glitter(SILVER, 0.02)),
+         (T_LO, balls.rows(balls.every(BEAT_LO / 4, T_LO), [BLUE, CYAN, VIOLET, SILVER], 0.7, accent=0.25), balls.fire(FIRE, 0.45, 0.4)),
+         (0.5 * (T_LO + T_GLORY), balls.rows(balls.every(BEAT_LO / 4, T_LO), [BLUE, CYAN, SILVER, SUN], 0.95), balls.glitter(SILVER, 0.08)),
+         (T_GLORY, balls.burst([T_GLORY], [SUN], 1.2), balls.spin([GOLD, ORANGE, ROSE, GOLD], balls.every(BEAT_LO / 2, T_GLORY), 4, 0.8, soft=0.8), balls.glitter(SUN, 0.10)),
+         (T_AFRAID, balls.halves(balls.every(BEAT_LO / 2, T_AFRAID), RED, VIOLET), balls.bolt(list(T_JOLT), SILVER), balls.glitter(RED, 0.06)),
+         (T_JOLT[1] + 0.5, balls.ember([VIOLET, RED], 0.7)),
+         (T_ANGEL, balls.ripple('Soprano', [AQUA, VIOLET], speed=1.6, tau=1.1), balls.glow([BLUE, AQUA], 0.6)),
+         (T_TIDINGS, balls.ripple('Soprano', JOY), balls.glow(JOY, 0.6), balls.shower('Soprano', SUN, 0.2)),
+         (T_PEOPLE[0], balls.burst(list(T_PEOPLE), [SUN, GOLD], 0.7), balls.spin(JOY, balls.every(0.4, T_PEOPLE[0]), 6), balls.glitter(SUN, 0.12)),
+         (T_BORN, balls.gather([GOLD, ORANGE], 0.85, 0.05, 0.8), balls.glow([NAVY], 0.5), balls.shower('Soprano', SILVER, 0.12)),
+         (T_SAVIOUR, balls.spin([SUN, NAVY], balls.every(0.55, T_SAVIOUR), 6, 0.6, soft=0.6), balls.ember([SUN], 1.0, cups=0.5), balls.glitter(SUN, 0.06)),
+         (T_CHRIST, balls.ripple('Soprano', [SUN, GOLD]), balls.glow([GOLD, SUN], 0.75), balls.glitter(SUN, 0.10)),
+         (T_LORD[0], balls.burst(list(T_LORD), [SUN], 1.4), balls.glow([GOLD], 0.85), balls.glitter(SUN, 0.16))]
 
 
 def render(G, seed=11):

@@ -19,6 +19,7 @@ The music is our arrangement of Nos Galan (deck_the_halls.notes, transcribed to 
 deck_the_halls.score.json): a small band with walking pizzicato bass and piano, the tune on clarinet, then strings,
 then trumpets, the fa-la-las answered by xylophone and glockenspiel. render() and score() read the same notes."""
 import numpy as np
+from pixelhome import balls
 from pixelhome.carols import Filament, House, bar_times, decay, part, porch_light
 from pixelhome.fx import DT, Flicker, hexc, light, nframes, smoothstep
 from pixelhome.sparkle import Glitter, Twinkle
@@ -68,6 +69,21 @@ def lines():
 
 
 NOTES = lines()
+
+
+# The balls are clusters of the same painted C9 bulbs, a cup each. They come on as the hall is decked, a colour brightens
+# on every note, and the fa-la-las chase round them.
+BALL_GLOW = [C9[0], WARM]
+BALLS = [(0, balls.gather(C9, 0.8, 0.05, 1.0, BAR[V1 + 14] - BAR[V1]), balls.shower('Mel', WARM, 0.15)),
+         (BAR[V1 + 14], balls.spin(C9, 'Mel', 5), balls.glitter(WARM, 0.08))]
+for _v in (V2, V3):
+    for _l, _way in ((0, 1), (4, -1), (12, 1)):
+        BALLS += [(BAR[_v + _l], balls.bulbs(C9, 0.9, 'Mel'), balls.glitter(WARM, 0.04)),
+                  (BAR[_v + _l + 2], balls.spin(C9, 'Mel', 5, 0.5, way=_way), balls.shower('Mel', WARM, 0.2))]
+    BALLS += [(BAR[_v + 8], balls.climb('Mel', [C9[2], C9[1], C9[4], C9[0]]), balls.glitter(WARM, 0.05))]
+BALLS += [(BAR[LIFT], balls.halves(balls.beats(BAR, LIFT, 4), C9[0], C9[1]), balls.glitter(WARM, 0.08)),
+          (BAR[TAG], balls.rows(balls.beats(BAR, TAG, 4), C9), balls.glitter(WARM, 0.12)),
+          (BAR[FINAL], balls.burst([BAR[FINAL]], [WARM], 1.0), balls.bulbs(C9, 1.0), balls.glitter(WARM, 0.15))]
 
 
 def render(G, seed=3):

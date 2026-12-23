@@ -26,6 +26,7 @@ into what_child_is_this.score.json), with our own harmony: a harp rocking in eig
 then clarinet with violins, then violins with horns; our counter-voice on clarinet, violas and then horns; cellos and
 basses on the roots, a soft timpani roll and a tubular bell at the end. render() and score() read the same notes."""
 import numpy as np
+from pixelhome import balls
 from pixelhome.carols import House, bar_finder, bar_times, part, porch_light, sections
 from pixelhome.fx import hexc, light, nframes, smoothstep, DT
 from pixelhome.ring import Orchestra, excerpt
@@ -61,6 +62,21 @@ def where(t):
     if name in ('intro', 'lift'):
         return name, (0 if name == 'intro' else 2), p
     return {'v': 'verse', 'r': 'refrain', 'i': 'interlude'}[name[0]], int(name[1]), p
+
+
+# Holly balls, green leaves with red berries that light a cluster a note. A lullaby light sways round them in the first verse,
+# lanterns pass in the second, and the refrains swell up them.
+BALL_GLOW = [GREEN, DEEP]
+BALLS = [(0, balls.gather([DEEP * 2, DEEP * 2, GREEN, RED], 0.75, 0.0, 1.0)),
+         (BAR[V[0]], balls.bulbs([GREEN, DEEP * 2, RED, DEEP * 2], 0.75, 'Mel'), balls.glitter(SILVER, 0.012, 2.0)),
+         (BAR[INTERLUDE], balls.toll(balls.beats(BAR, INTERLUDE, 2), [GREEN], 1.0, 0.8), balls.stars([RED], 0.3, 0.7)),
+         (BAR[V[1]], balls.orbit([GREEN, RED], BAR[2] - BAR[1], 2, 0.3, 0.9, 2.0), balls.stars([GREEN, RED], 0.35, 0.65)),
+         (BAR[LIFT], balls.rise([DEEP * 2, GREEN], SILVER), balls.stars([RED], 0.4, 0.9)),
+         (BAR[V[2]], balls.ripple('Mel', [GREEN, RED], speed=1.8, tau=1.1), balls.bulbs([DEEP * 2, GREEN, RED], 0.6), balls.glitter(SILVER, 0.03))]
+for _k, _r in enumerate(R):
+    BALLS += [(BAR[_r], balls.climb('Mel', [GREEN, GREEN, SILVER, RED], tau=2.0, fill=0.45), balls.stars([RED], 0.3, 0.7), balls.shower('Mel', SILVER, 0.12 + 0.08 * _k)),
+              (BAR[_r + 4], balls.spin([GREEN, RED], balls.beats(BAR, _r + 4, 2), 6, 0.6, soft=0.2, lv=0.8, accent=0.15), balls.shower('Mel', SILVER, 0.12 + 0.08 * _k))]
+BALLS += [(BAR[53], balls.bulbs([GREEN, DEEP * 2, RED, DEEP * 2], 0.7), balls.glitter(SILVER, 0.03))]
 
 
 def render(G, seed=17):

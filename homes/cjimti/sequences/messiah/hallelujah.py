@@ -25,6 +25,7 @@ doubling, and the organ under the chorus throughout.
 
 render() and score() both read the notes from the excerpt."""
 import numpy as np
+from pixelhome import balls
 from pixelhome.carols import House
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.oratorio import Onsets, cycle, finish, from_porch, over
@@ -85,6 +86,25 @@ BLOCKS = [RED, GOLD, GREEN, GOLD, BLUE, GOLD]
 RAINBOW = [RED, ORANGE, GOLD, GREEN, TURQ, BLUE, VIOLET, PINK]
 SHELLS = [GOLD, PINK, TURQ, SUN, GREEN]
 JEWELS = [RED, GREEN, BLUE]
+
+
+# Every Hallelujah jumps the balls' rings of cups a colour on. The unison turns them as one rainbow; trumpets are fireworks,
+# a ball each; the kingdom of this world is stars; the King of Kings is crowned in gold with jewels circling; and after the
+# grand pause each syllable bursts out of all three.
+BALL_GLOW = [GOLD, BLUE]
+_sop = sorted({n[0] for n in PART['S']})
+_jump = lambda lv=0.95: balls.rows(('S', 'A', 'T', 'B'), BLOCKS, lv)
+BALLS = [(0, _jump(), balls.shower('S', WHITE, 0.3)),
+         (T_UNISON, balls.spin(RAINBOW, 'S', 8, 0.8, soft=1.0), balls.glitter(WHITE, 0.08)),
+         (T_UNISON_END, _jump(0.85), balls.burst(('Tr1', 'Tr2'), SHELLS, 0.5, turn=True), balls.shower('Tr1', WHITE, 0.4)),
+         (T_KINGDOM, balls.stars([WHITE, BLUE], 0.3, 0.85), balls.glow([NAVY, BLUE, VIOLET], 0.55, 7.0)),
+         (T_BECOME, balls.burst([T_BECOME], [SUN], 1.0), balls.climb('S', [ORANGE, GOLD, SUN], fill=0.7), balls.glitter(SUN, 0.10))]
+for _k, _s in enumerate(STEPS):
+    BALLS += [(_s, balls.burst([_s], [SUN], 1.0), balls.orbit(JEWELS, 1.4 - 0.15 * _k, 3, 0.25, 1.0, 1.0), balls.glow([GOLD], 0.6 + 0.05 * _k), balls.shower(('A', 'T', 'B'), WHITE, 0.15 + 0.05 * _k))]
+BALLS += [(T_KINGS_END, _jump(1.0), balls.burst(('Tr1', 'Tr2'), SHELLS, 0.5, turn=True), balls.shower('Timp', WHITE, 0.45)),
+          (T_PAUSE, balls.gather([GOLD, ORANGE], 0.7, 0.5, 0.0, 2.2), balls.ember([ORANGE], 0.5)),
+          (T_PAUSE_END, balls.burst([x for x in _sop if x >= T_PAUSE_END - 0.05], [RED, GOLD, BLUE, SUN], 1.3), balls.glow([GOLD, RED], 0.55), balls.glitter(WHITE, 0.06)),
+          (T_LAST, balls.burst([T_LAST], [SUN], 1.0), balls.spin(RAINBOW, balls.every(0.35, T_LAST), 8, 0.8, soft=0.6), balls.glitter([WHITE, GOLD, PINK, TURQ], 0.22))]
 
 
 def render(G, seed=15):

@@ -1,10 +1,11 @@
 # Glitter balls
 
-Balls of clear plastic cups, open ends out, with a pixel through each cup's base. They will be props beside the
+Balls of clear plastic cups, open ends out, with a pixel through each cup's base. They are props beside the
 roofline, on the K8-PB's unused ports (epic #191).
 
-**State, 2026-12-19:** the first ball's two halves are zip-tied. Both have their pixels in, and the whole ball runs on the desk WLED. There will be six, one on each of the
-K8-PB's unused ports: three this season, the rest next season. Where they go and how they are held is undecided (#189).
+**State, 2026-12-22:** three balls are built and lit from the K8-PB. There will be six, one on each of its unused ports: three
+this season, the rest next season. The three have planned places (below), to be hung and measured (#189), and every
+Christmas and Messiah piece plays on them (#190).
 
 [glitter-ball.json](glitter-ball.json) has the measurements and `pixelhome/glitterball.py` is the model. The site's page,
 [pixelhome.app/about/glitter-balls](https://pixelhome.app/about/glitter-balls/) (`site/about/glitter-balls/`), has the
@@ -98,19 +99,22 @@ it: 84 pixels, 252 channels. Six balls are 504 pixels, 1512 channels.
 
 `balls` in [glitter-ball.json](glitter-ball.json) lists the balls, built or planned, each with its name and port.
 `scripts/fpp_strings.py --apply` gives each one a string on its port, at the house's 80% and gamma 1.0, on the channels
-straight after the house's in the order listed. FPP makes an overlay model of each, by the same name. Set on fpp2 2026-12-22:
+straight after the house's in the order listed. FPP makes an overlay model of each, by the same name.
 
-| ball           | port | channels  |
-|----------------|-----:|-----------|
-| Glitter Ball 1 | 3    | 2278-2529 |
-| Glitter Ball 2 | 4    | 2530-2781 |
-| Glitter Ball 3 | 5    | 2782-3033 |
-| Glitter Ball 4 | 6    | 3034-3285 |
-| Glitter Ball 5 | 7    | 3286-3537 |
-| Glitter Ball 6 | 8    | 3538-3789 |
+| ball           | port | channels  | place (planned)                                           |
+|----------------|-----:|-----------|-----------------------------------------------------------|
+| Glitter Ball 1 | 4    | 2278-2529 | Tree: 5 ft past Left's porch end, 5 ft out, eaves height  |
+| Glitter Ball 2 | 5    | 2530-2781 | Porch: the middle of Porch Front, 2 ft down               |
+| Glitter Ball 3 | 7    | 2782-3033 | Right: 10 ft along from its porch end, 2 ft down          |
+| Glitter Ball 4 | 3    | 3034-3285 | next season                                               |
+| Glitter Ball 5 | 6    | 3286-3537 | next season                                               |
+| Glitter Ball 6 | 8    | 3538-3789 | next season                                               |
 
-The channels move if a run of the house is re-strung: run the script again. No sequence draws on them yet (#190), so the balls
-are dark unless tested. Two ways to light one over a playing show, both tried 2026-12-22:
+The channels belong to the place, not the port: the light data always has the tree's ball first, then the porch's, then
+Right's. When a ball is plugged in somewhere else, change its `port` and run the script. `place` puts it in the site's 3D model:
+`feet` along the eaves from an end of a run, `out` toward the street and `drop` below the eaves.
+
+The channels move if a run of the house is re-strung: run the script again. Two ways to light one over a playing show, both tried 2026-12-22:
 
 - **FPP's test mode**: `POST /api/testmode`, `RGBFill`, on the ball's channels. One colour, and it hides the models below.
 - **The ball's overlay model**: a fill (`PUT /api/overlays/model/<name>/state` 1, then `/fill`), or one of FPP's effects
@@ -119,6 +123,20 @@ are dark unless tested. Two ways to light one over a playing show, both tried 20
 FSEQ effects (`FSEQ Effect Start`) didn't reach the balls while a playlist was playing.
 
 **Levels**, judged outside at night: a whole ball at 50% (channel value 128) is plenty. 80-90% is for single pixels flashing.
+
+## What they play
+
+`pixelhome/balls.py` lights them, after the house's pixels in every sequence and intro:
+
+- **A cue sheet**: a sequence's `BALLS`, a list of `(seconds, move, move, ...)`. The moves use the ball's shape (its poles, the seam,
+  the rings of cups, the two pixels inside) and take their timing from the piece's own notes, by part: `toll` and `burst` ring,
+  `climb` follows a tune up and down, `spin` turns stripes a step a beat, `fire`, `candle`, `snow`, `gather`, `orbit`... Every
+  Christmas and Messiah piece has one, and `turn=True` hands a part's notes from ball to ball.
+- **Otherwise** they follow the roofline nearest each one: its colours and its level, with sparkles.
+- **Always** something: under every cue is a low glow that breathes and the odd sparkle, in the piece's `BALL_GLOW`.
+
+It keeps to the levels above, and evens out a ball that would flash more than about three times a second.
+`python -m pixelhome preview` writes a picture of the balls beside the timeline.
 
 ### Measured
 

@@ -22,6 +22,7 @@ them, with a harpsichord continuo; the soprano's line on a flute with an oboe.
 
 render() and score() both read the notes from the excerpt."""
 import numpy as np
+from pixelhome import balls
 from pixelhome.carols import House
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.oratorio import Onsets, cycle, finish, from_porch, over, rings
@@ -101,6 +102,25 @@ def loudness():
         last = v[i]
     k = np.ones(10) / 10
     return np.convolve(v, k, mode='same')
+
+
+# Carnival lanterns: stripes turning a step a beat, streamers for the violins, her plain notes in gold bursts, a comet lapping
+# every ball for each of her runs, and a shout for each ball and one for all.
+BALL_GLOW = [PINK, TURQ]
+_stripes = lambda lv=0.85: balls.spin(STRIPES, balls.every(BEAT, 0), 4, 0.8, soft=0.15, lv=lv)
+_plain = [n[0] for n in PLAIN]
+BALLS = [(0, _stripes(), balls.shower('Vn1', PAPER, 0.2)),
+         (SOP[0][0], balls.burst(_plain, [GOLD, SUN], 0.5), _stripes(0.65), balls.shower('Vn1', PAPER, 0.15)),
+         (T_CODA, _stripes(1.0), balls.shower('Vn1', PAPER, 0.35)),
+         (T_LAST, balls.burst([T_LAST, END - 0.7], [SUN], 1.0), balls.spin(TAIL, balls.every(BEAT / 2, 0), 8, soft=1.0), balls.glitter(PAPER, 0.25))]
+for _k, _r in enumerate(RUNS):
+    _z = _r[-1][0] + _r[-1][1]
+    BALLS += [(_r[0][0], balls.orbit([WHITE], 0.68, 1, 0.5, 1.0, 0.7, (-1) ** _k), balls.spin(TAIL, 'Soprano', 8, 0.6, soft=1.0, lv=0.8, way=(-1) ** _k), balls.shower('Soprano', WHITE, 0.2)),
+              (_z, balls.burst(_plain, [GOLD, SUN], 0.5), _stripes(0.7), balls.shower('Vn1', PAPER, 0.2))]
+BALLS = [q for q in BALLS if not SHOUTS[0] - 0.05 <= q[0] <= SHOUTS[3] + 0.8]
+for _k, (_t, _w) in enumerate(zip(SHOUTS, ('t', 'r', 'p', 'tpr'))):
+    BALLS += [(_t, balls.burst([_t], [BLAST[_k]], 0.9, who=_w), balls.shower([_t], SUN, 0.8, who=_w), _stripes(0.45))]
+BALLS += [(SHOUTS[3] + 0.9, balls.burst(_plain, [GOLD, SUN], 0.5), _stripes(0.7), balls.shower('Vn1', PAPER, 0.2))]
 
 
 def render(G, seed=13):

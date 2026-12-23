@@ -37,7 +37,7 @@ def _camera(pos, W=W, H=H, az=-0.62, el=0.34, dist=1.35, fov=38):
 def _frame(home, png):
     """The most colourful, most fully lit frame of a rendered sequence, as (N,3) PWM in node order, and its score
     (how lit and how colourful it is)."""
-    data = np.asarray(Image.open(png), float).reshape(-1, home.N, 3) / 255
+    data = np.asarray(Image.open(png), float)[:, :home.N] / 255
     p = data ** (1 / 2.2)
     score = (p.max(axis=2) > 0.15).mean(axis=1) * ((p.max(axis=2) - p.min(axis=2)) ** 2).mean(axis=1)
     k = int(np.argmax(score))

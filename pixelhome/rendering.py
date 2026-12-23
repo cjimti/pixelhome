@@ -8,7 +8,7 @@ aren't followed (in this code they fetch audio constants for score()), so a rend
 import ast, functools, hashlib, os, time
 import numpy as np
 from PIL import Image
-from . import fseq
+from . import balls, fseq
 from .fx import DT, to_bytes, to_bytes_dithered
 
 PKG = os.path.dirname(os.path.abspath(__file__))
@@ -17,9 +17,9 @@ WEB_MAX_SECONDS = 120        # longer sequences go to the web player at half fra
 MAX_SECONDS = 15 * 60
 
 
-def frames(s, home):
+def frames(s, home, module=None):
     """One sequence -> float frames (F, N, 3), checked."""
-    out = np.asarray(s.load().render(home))
+    out = np.asarray((module or s.load()).render(home))
     if out.ndim != 3 or out.shape[1:] != (home.N, 3):
         raise ValueError(f'{s.path}: render returned {out.shape}, expected (frames, {home.N}, 3)')
     if not np.isfinite(out).all():
@@ -29,10 +29,16 @@ def frames(s, home):
     return out
 
 
+def with_balls(s, home, module, out):
+    """The house's frames with the glitter balls' after them, (F, N + home.ball_pixels, 3)."""
+    return np.concatenate([out, balls.part(module, s, home, out)], 1) if home.ball_pixels else out
+
+
 def write(s, home, dest):
     """Render a sequence into dest/ as seq.fseq, seq.png and meta.json."""
     t0 = time.time()
-    data = frames(s, home)
+    module = s.load()
+    data = with_balls(s, home, module, frames(s, home, module))
     data = to_bytes_dithered(data) if s.kind == 'ambient' else to_bytes(data)
     step = int(round(DT * 1000))
     fseq.write(os.path.join(dest, 'seq.fseq'), data, step)

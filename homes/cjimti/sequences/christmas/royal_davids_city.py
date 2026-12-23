@@ -25,6 +25,7 @@ joining in the third verse, trumpets in the fourth, and the whole orchestra in t
 flute and violins, tubular bells and timpani. The tune is legato, every note held just into the next. render() and
 score() read the same notes."""
 import numpy as np
+from pixelhome import balls
 from pixelhome.carols import House, bar_finder, bar_times, decay, organ, part, porch_light
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.sparkle import Firework, Glitter, Twinkle, dissolve, hash01, rank, ring
@@ -84,6 +85,20 @@ def line_span(v, k):
 
 def melody_in(t0, t1):
     return [n for n in MEL if t0 - 1e-6 <= n[0] < t1 - 1e-6]
+
+
+# One candle, then a procession of them: only the porch ball burns for the solo, the other two are lit in the second verse, and
+# they grow to torches and a gold blaze with the descant.
+BALL_GLOW = [FLAME, AMBER]
+BALLS = [(0, balls.candle([EMBER, FLAME, CORE], 0.65, 'Mel', who='p'), balls.stars([GOLD], 0.12, 0.55, 0.35, who='tr')),
+         (BAR[VERSES[1]], balls.candle([EMBER, FLAME, CORE], 0.7, 'Mel'), balls.stars([GOLD], 0.15, 0.6, 0.4)),
+         (BAR[VERSES[2]], balls.toll('Mel', [CORE, GOLD], 0.8, 0.85, turn=True), balls.candle([EMBER, FLAME, CORE], 0.65), balls.shower('Mel', GOLD, 0.12)),
+         (BAR[VERSES[2] + 8], balls.ripple('Mel', [CORE, GOLD], speed=1.5, tau=1.2), balls.candle([EMBER, FLAME, CORE], 0.65), balls.shower('Mel', GOLD, 0.15)),
+         (BAR[VERSES[3]], balls.orbit([GOLD, AMBER], BAR[3] - BAR[2], 2, 0.4, 0.95, 2.2), balls.ember([EMBER], 0.7)),
+         (BAR[VERSES[3] + 8], balls.climb('Mel', [EMBER, AMBER, GOLD], tau=2.0, fill=0.5), balls.stars([GOLD], 0.3, 0.7)),
+         (BAR[VERSES[4]], balls.fire([EMBER, FLAME, GOLD, CORE], 1.0, 1.1, 'Mel'), balls.shower('Des', WHITE, 0.4)),
+         (BAR[VERSES[4] + 8], balls.burst('Des', [GOLD, WHITE], 0.9), balls.glow([GOLD, AMBER], 0.75), balls.glitter(WHITE, 0.10)),
+         (BAR[LAST], balls.burst([BAR[LAST]], [WHITE], 2.0), balls.glow([GOLD, CORE], 0.85), balls.glitter(WHITE, 0.10))]
 
 
 def render(G, seed=30):

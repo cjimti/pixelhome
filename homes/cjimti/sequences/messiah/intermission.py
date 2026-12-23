@@ -12,6 +12,7 @@ landing as the gold meets in the middle."""
 import os
 
 import numpy as np
+from pixelhome import balls
 from pixelhome.fx import DT, Flicker, hexc, light, smoothstep
 from pixelhome.intermission import MARKS, SECONDS, countdown
 from pixelhome.ring import Orchestra, excerpt
@@ -28,6 +29,13 @@ NIGHT = hexc('#14204a')                     # the bed
 GOLD = hexc('#ffb020')                      # the fill
 EDGE = hexc('#fff2c8')                      # its bright front, white-gold
 STAR = hexc('#fff4e0')
+
+
+# The balls keep the time too: gold fills each from the bottom as the wings fill, over the same five minutes, with a swell for the
+# last call. Until it rises they are night blue with a few stars.
+BALL_GLOW = [NIGHT * 2, GOLD]
+BALLS = [(0, balls.rise([GOLD, GOLD, EDGE], EDGE, 0.72, over=FULL), balls.stars([STAR], 0.12, 0.65, 0.35), balls.glow([NIGHT * 2], 0.42, 9.0)),
+         (FULL, balls.burst([FULL], [EDGE], 2.5, 0.9), balls.glow([GOLD, EDGE], 0.7, 6.0), balls.stars([STAR], 0.25, 0.8, 0.5))]
 
 
 def render(G, seed=16):

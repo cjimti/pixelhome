@@ -45,6 +45,14 @@ Texture (`pixelhome/sparkle.py`): `Glitter` (random pixels flashing, tinsel and 
 bulbs and stars), `comet`, `ring`, `Firework`, `rank`/`dissolve`, `marquee` (theatre chase) and `flame`, all hashed per
 pixel and time so renders stay deterministic. A lit run should have texture, not a flat wash of one colour.
 
+## Glitter balls (`pixelhome/balls.py`)
+
+Three balls (84 px each: tree, porch, Right) follow the house's pixels in every FSEQ; `render()` still returns only the house.
+A sequence choreographs them with `BALLS = [(seconds, move, ...), ...]` and `BALL_GLOW = [colours]` before `render()`, built from
+its own bars, parts and colours; without a sheet they follow the roofline near them. Every Christmas and Messiah piece has its own
+sheet. They are never dark (a low glow and sparkle is always under the cues), a whole ball stays at 50% PWM or less, and 80-90% is
+only for single-pixel sparkles. `homes/cjimti/GLITTER-BALLS.md` › What they play has the rest.
+
 ## Rules that matter
 
 - Intensities are perceptual; colours/frames are PWM. `light()` converts. Don't apply gamma twice.
@@ -183,7 +191,8 @@ make verify                                     # full build, required before co
 make serve-only                                 # serve the last build without building
 ```
 
-`preview` validates the render and writes two images to look at with an image viewer:
+`preview` validates the render and writes images to look at with an image viewer (`... balls.png` is the glitter balls:
+time down, a column a ball, its cups bottom to top):
 `... timeline.png` (time down at 10 rows/s, the roofline path left to right: Side, Left, Porch
 Left, Porch Front, Porch Right, Right) and `... stills.png` (12 moments of the house from above,
 street at the bottom). It prints peak, mean, how much of the house is lit, the largest frame-to-

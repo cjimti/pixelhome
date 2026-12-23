@@ -37,6 +37,7 @@ over low strings in the quiet fifth, and trumpets, horns and violins over the or
 refrain at "the playing of the merry organ", a glockenspiel rises with the sun and a harp runs with the deer. render()
 and score() read the same notes."""
 import numpy as np
+from pixelhome import balls
 from pixelhome.carols import House, bar_finder, bar_times, decay, organ, part, porch_light
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.sparkle import Firework, Glitter, Twinkle, comet, hash01, rank, ring
@@ -93,6 +94,26 @@ def notes_in(t0, t1):
 def refrain_times(v):
     """(sun, deer, organ, choir) start times of a refrain's four pictures (each two bars, from the upbeat before)."""
     return [bt(v, 8 + 2 * k) for k in range(4)]
+
+
+# Holly balls: ivy creeps up them and a berry lights on every note; white blossom, red berries, sharp thorns and quiet bark in
+# their verses, and at "the rising of the sun" gold climbs every one.
+BALL_GLOW = [IVY, RED]
+_ivy = lambda lv=0.55: balls.glow([IVY, IVY * 0.5, GREEN], lv, 7.0)
+_look = [(balls.gather([IVY, IVY, RED], 0.8, 0.0, 1.0), balls.shower('Mel', RED, 0.3)),
+         (balls.gather([IVY, WHITE, IVY], 0.85, 0.3, 1.0), balls.shower('Mel', WHITE, 0.3)),
+         (balls.burst('Mel', [RED], 0.6, turn=True), balls.stars([RED], 0.45, 0.85), _ivy()),
+         (balls.spin([RED, GREEN], balls.beats(BAR, VS[3], 3), 10, soft=0.1), balls.shower('Mel', WHITE, 0.25)),
+         (balls.ember([DEEPRED], 0.85), balls.ripple('Mel', [IVY], speed=1.2, tau=1.4, lv=0.65)),
+         (balls.climb('Mel', [GREEN, RED, GOLD], fill=0.5), balls.bulbs([IVY, GREEN, RED], 0.65), balls.glitter(WHITE, 0.08))]
+BALLS = [(0, _ivy(0.6), balls.shower('Mel', RED, 0.25))]
+for _k, _v in enumerate(VS):
+    BALLS += [(BAR[_v], *_look[_k]),
+              (BAR[_v + 8], balls.rise([RED, SUN, SUNHOT], WHITE, 0.95, over=BAR[_v + 11] - BAR[_v + 8]), _ivy(), balls.shower('Mel', GOLD, 0.25)),
+              (BAR[_v + 12], balls.spin([GREEN, RED, GREEN, GOLD], 'Mel', 8, 0.5), balls.shower('Mel', WHITE, 0.15 + 0.04 * _k))]
+BALLS += [(BAR[LIFT], balls.rise([IVY, GREEN, RED], WHITE), balls.glitter(WHITE, 0.12)),
+          (BAR[TAG], balls.bulbs([GREEN, RED, GREEN, GOLD], 0.9, 'Mel'), balls.glitter(WHITE, 0.10)),
+          (BAR[LAST], balls.burst([BAR[LAST]], [GOLD], 1.4), balls.bulbs([GREEN, RED], 0.8), balls.glitter(WHITE, 0.12))]
 
 
 def render(G, seed=23):
