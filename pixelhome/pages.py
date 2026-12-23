@@ -299,7 +299,7 @@ def top(current, extra=''):
       <svg viewBox="0 0 32 32" aria-hidden="true"><use href="/favicon.svg#mark"/></svg>
       <span>Pixel<b>home</b></span>
     </a>
-    <a class="by" href="https://github.com/cjimti">by cjimti</a>
+    <p class="byline"><a href="https://github.com/cjimti">by cjimti</a> · <span class="version"></span></p>
   </div>
   {nav(current, extra)}
 </header>"""
