@@ -13,12 +13,12 @@
   "inside": 2,
   "ports": [3, 4, 5, 6, 7, 8],
   "balls": [
-    {"name": "Glitter Ball 1", "port": 4, "place":
-      {"name": "Tree", "run": "Left", "end": "right", "feet": -5, "out": 5, "drop": 0, "hung": false}},
-    {"name": "Glitter Ball 2", "port": 5, "place":
-      {"name": "Porch", "run": "Porch Front", "end": "middle", "feet": 0, "out": 0, "drop": 2, "hung": true}},
-    {"name": "Glitter Ball 3", "port": 7, "place":
-      {"name": "Right", "run": "Right", "end": "left", "feet": 10, "out": 0, "drop": 2, "hung": true}},
+    {"name": "Glitter Ball 1", "port": 5, "place":
+      {"name": "Left", "run": "Porch Front", "end": "left", "feet": 3.8, "out": 15.5, "drop": 2.8, "on": "stake"}},
+    {"name": "Glitter Ball 2", "port": 7, "place":
+      {"name": "Middle", "run": "Porch Front", "end": "left", "feet": 7.9, "out": 23, "drop": 4.1, "on": "stake"}},
+    {"name": "Glitter Ball 3", "port": 4, "place":
+      {"name": "Right", "run": "Porch Front", "end": "right", "feet": 3.1, "out": 15, "drop": 3.4, "on": "stake"}},
     {"name": "Glitter Ball 4", "port": 3},
     {"name": "Glitter Ball 5", "port": 6},
     {"name": "Glitter Ball 6", "port": 8}

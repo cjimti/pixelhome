@@ -115,10 +115,10 @@ class GlitterBall:
 
 
 def places(B, home):
-    """Where the balls hang on the house -> [{name, at, eaves, hung}], in layout units, in the order of their channels.
+    """Where the balls are by the house -> [{name, at, eaves, on}], in layout units, in the order of their channels.
     glitter-ball.json gives each ball that is up a place, by a
     run of the roofline, in feet: from the run's left or right end as seen from the street (or its middle), out toward
-    the street, and the ball's middle down from the eaves. `hung` is from the eaves; if not, it hangs from something else."""
+    the street, and the ball's middle down from the eaves. `on` is what holds it: a `stake` in the ground, or the `eaves`."""
     out, foot = [], 12 * home.inch
     for p in (b['place'] for b in B.spec.get('balls', []) if 'place' in b):
         run = home.pos[home.seg[p['run']]]
@@ -126,7 +126,7 @@ def places(B, home):
         eaves = {'left': left + [p['feet'] * foot, 0, 0], 'right': right - [p['feet'] * foot, 0, 0],
                  'middle': (left + right) / 2 + [p['feet'] * foot, 0, 0]}[p['end']] + [0, 0, p['out'] * foot]
         out.append(dict(name=p['name'], at=np.round(eaves - [0, p['drop'] * foot, 0], 1).tolist(),
-                        eaves=np.round(eaves, 1).tolist(), hung=p['hung']))
+                        eaves=np.round(eaves, 1).tolist(), on=p['on']))
     return out
 
 

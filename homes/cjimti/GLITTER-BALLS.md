@@ -4,7 +4,7 @@ Balls of clear plastic cups, open ends out, with a pixel through each cup's base
 roofline, on the K8-PB's unused ports (epic #191).
 
 **State, 2026-12-22:** three balls are built and lit from the K8-PB. There will be six, one on each of its unused ports: three
-this season, the rest next season. The three have planned places (below), to be hung and measured (#189), and every
+this season, the rest next season. Since 2026-12-24 the three stand on stakes in the front garden, forward of the porch (#189), and every
 Christmas and Messiah piece plays on them (#190).
 
 [glitter-ball.json](glitter-ball.json) has the measurements and `pixelhome/glitterball.py` is the model. The site's page,
@@ -101,18 +101,22 @@ it: 84 pixels, 252 channels. Six balls are 504 pixels, 1512 channels.
 `scripts/fpp_strings.py --apply` gives each one a string on its port, at the house's 80% and gamma 1.0, on the channels
 straight after the house's in the order listed. FPP makes an overlay model of each, by the same name.
 
-| ball           | port | channels  | place (planned)                                           |
+| ball           | port | channels  | place, from the street                                    |
 |----------------|-----:|-----------|-----------------------------------------------------------|
-| Glitter Ball 1 | 4    | 2278-2529 | Tree: 5 ft past Left's porch end, 5 ft out, eaves height  |
-| Glitter Ball 2 | 5    | 2530-2781 | Porch: the middle of Porch Front, 2 ft down               |
-| Glitter Ball 3 | 7    | 2782-3033 | Right: 10 ft along from its porch end, 2 ft down          |
+| Glitter Ball 1 | 5    | 2278-2529 | Left, by the bush: 3.8 ft in from Porch Front's left end, 15.5 ft out, 2.8 ft down |
+| Glitter Ball 2 | 7    | 2530-2781 | Middle, on the gravel: 7.9 ft in from the left end, 23 ft out, 4.1 ft down |
+| Glitter Ball 3 | 4    | 2782-3033 | Right, by the front door: 3.1 ft in from the right end, 15 ft out, 3.4 ft down |
 | Glitter Ball 4 | 3    | 3034-3285 | next season                                               |
 | Glitter Ball 5 | 6    | 3286-3537 | next season                                               |
 | Glitter Ball 6 | 8    | 3538-3789 | next season                                               |
 
-The channels belong to the place, not the port: the light data always has the tree's ball first, then the porch's, then
-Right's. When a ball is plugged in somewhere else, change its `port` and run the script. `place` puts it in the site's 3D model:
-`feet` along the eaves from an end of a run, `out` toward the street and `drop` below the eaves.
+The places were worked out from two photos, the lit porch corners and the balls' size giving the scale: good to about a foot,
+and 2 ft for how far out the middle one is. "Down" is to the ball's middle from the eaves.
+
+The channels belong to the place, not the port: the light data always has the left ball first, then the middle, then
+the right, as seen from the street. When a ball is plugged in somewhere else, change its `port` and run the script. `place` puts it in the site's 3D model:
+`feet` along the eaves from an end of a run, `out` toward the street and `drop` below the eaves,
+`on` a `stake` or the `eaves`.
 
 The channels move if a run of the house is re-strung: run the script again. Two ways to light one over a playing show, both tried 2026-12-22:
 
@@ -135,8 +139,13 @@ FSEQ effects (`FSEQ Effect Start`) didn't reach the balls while a playlist was p
 - **As a trio**: the three play together, not alike. Phrase by phrase each has its own colour and a role (`MODES`): the notes go
   from ball to ball, a beat sweeps across them, one answers another, each takes a part, they join one by one, and at the big
   moments all three hit at once and swap colours. `conduct()` picks the role from how busy and how loud the phrase is;
-  `balls.trio('together')` in a cue chooses it. They also brighten and dim with the roofline beside them.
-- **Without a sheet** they follow the roofline nearest each one: its colours and its level, with sparkles.
+  `balls.trio('together')` in a cue chooses it. They also brighten and dim with the roofline behind each one, as
+  seen from across the street: the left ball goes with Porch Left and that corner, the middle one with Porch Front, the right
+  one with Porch Right.
+- **With the house's big hits**: in every show the biggest jumps in the roofline's brightness are found from its own frames, and all
+  three balls land on them together: a short breath in, a burst from the seam to the poles, sparks on the biggest. A gentle
+  piece's hits stay gentle.
+- **Without a sheet** they follow the roofline behind each one: its colours and its level, with sparkles, and the same hits.
 - **Dark is allowed, briefly**: a pulse needs dark after it. A ball with nothing to play for about two seconds comes up to a low glow.
 
 It keeps to the levels above, and evens out a ball that would flash more than about three times a second.

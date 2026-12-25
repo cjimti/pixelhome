@@ -13,11 +13,14 @@ A cue is conducted by itself unless it holds a `trio(mode)`, which chooses the r
 balls out (`turn=True`, or `who`), which are left alone. Modes: see `MODES`.
 
 What drives a move (`src`) is a part's name or a tuple of them (its notes), a list of times, or `every(period, start)` /
-`beats(BAR, bar, per_bar)`. `who` picks balls by letter: t (the tree), p (the porch), r (on Right). `turn=True` hands the
-notes round the balls one each; `lag` makes a hit reach each ball a little after the last, tree to right.
+`beats(BAR, bar, per_bar)`. `who` picks balls by letter, as the street sees them: t left, p middle, r right
+(the letters, and the "tree", "porch" and "Right" balls in the sheets' comments, are from where they were first planned).
+`turn=True` hands the notes round the balls one each; `lag` makes a hit reach each ball a little after the last, left to
+right.
 
 A ball goes dark between its notes, which is what makes them read; one left dark for more than a couple of seconds comes
-up to a low glow until its next note. All three get brighter and dimmer with the roofline beside them.
+up to a low glow until its next note. Each gets brighter and dimmer with the roofline behind it, as the street sees it, and
+in a show all three land together on the house's biggest hits, with or without a sheet (`accents()`, `strike()`).
 
 Levels (judged on the house at night, homes/cjimti/GLITTER-BALLS.md): a move's level 1 is 50% PWM, which is plenty for a
 whole ball. Only sparks, single pixels, go to 90%. A whole ball is never flashed more than about three times a second
@@ -743,14 +746,24 @@ def _wake(x, c, cols, wait=1.6, over=0.8):
     return np.maximum(x, _mix(c, [glow(cols, 0.42, 4.0), glitter(_pal(cols)[0] * 0.5 + 0.5, 0.015, 2.0)]) * left[:, None, None])
 
 
+def _behind(home, place):
+    """How much each pixel of the roofline belongs to a ball, 0..1: what is behind and round the ball for someone
+    standing across the street, not what is nearest to it (the balls stand well forward of the eaves)."""
+    eye = np.array([np.mean([p['at'][0] for p in home.ball_places]), 0, home.pos[:, 2].max() + 45 * 12 * home.inch])
+    seen = lambda q: (q[..., 0] - eye[0]) / (eye[2] - q[..., 2])              # left to right in the street's view
+    d = np.abs(seen(home.pos) - seen(np.asarray(place, float)))
+    return np.exp(-(d / 0.12) ** 2)
+
+
 def _house_colours(home, frames, place):
-    """The colour and level of the roofline near a ball, frame by frame, smoothed."""
-    d = np.linalg.norm(home.pos - place, axis=1)
-    near = frames[:, d < max(330.0, np.sort(d)[60])]
+    """The colour and level of the roofline behind a ball, frame by frame, smoothed."""
+    own = _behind(home, place)
+    use = own > 0.02
+    near, own = frames[:, use], own[use]
     b = near.max(2)
-    w = b ** 2 + 1e-9
+    w = (b ** 2 + 1e-9) * own
     col = (near * w[..., None]).sum(1) / w.sum(1)[:, None]
-    level = np.sqrt((b ** 2).mean(1))
+    level = np.sqrt((b ** 2 * own).sum(1) / own.sum())
     k = np.hanning(17); k /= k.sum()
     smooth = lambda v: np.convolve(np.pad(v, 8, mode='wrap'), k, 'valid')
     col = np.stack([smooth(col[:, i]) for i in range(3)], 1)
@@ -758,9 +771,9 @@ def _house_colours(home, frames, place):
     return np.where(top > 0.004, col / np.maximum(top, 1e-6), WARM), smooth(level)
 
 
-def follow(G, home, frames, places, kind, seed=5, day=False):
+def follow(G, home, frames, places, kind, seed=5, day=False, room=1.0):
     """The balls for a piece without a cue sheet: the colours of the roofline round each one, its level, and sparkles.
-    Seamless for a loop."""
+    Seamless for a loop. `room` below 1 holds the glow down so that hits stand out of it."""
     F = len(frames)
     fade = min(160, F // 3) if kind == 'ambient' else 0
     out = np.zeros((F, 3, G.N, 3))
@@ -770,7 +783,7 @@ def follow(G, home, frames, places, kind, seed=5, day=False):
         wrap = np.arange(F + fade) % F
         c = Ctx(G, [], np.arange(F + fade) * DT, 0, (F + fade) * DT, i, seed + 17 * i)
         lift = np.clip(level / max(np.percentile(level, 95), 1e-4), 0, 1) ** 0.5
-        lv = (0.30 + (0.18 if calm else 0.5) * lift[wrap])[:, None]
+        lv = room * (0.30 + (0.18 if calm else 0.5) * lift[wrap])[:, None]
         tex = 0.7 + 0.5 * _hash_noise(c, 0.35 if calm else 1.2, 31) + 0.1 * np.sin(2 * np.pi * c.t / 6 - i)[:, None]
         body = perc(np.clip(lv * tex, 0, 0.8 if not calm else 0.5))[..., None] * col[wrap][:, None] * BODY
         if day:                                      # by day only single bright pixels show
@@ -789,9 +802,70 @@ def follow(G, home, frames, places, kind, seed=5, day=False):
     return out
 
 
-def render(G, cues, notes, F, floor=(WARM,), seed=3, bars=(), near=None):
+def accents(frames, apart=0.4):
+    """The house's biggest hits, from its own frames: [(frame it starts, how big 0..1)]. A hit is a jump in the brightness of
+    the whole roofline; the balls land on it together (`strike()`)."""
+    y = np.sqrt(np.clip(frames, 0, 1).max(2)).mean(1)
+    d = np.zeros(len(y))
+    d[2:] = np.maximum(y[2:] - y[:-2], 0)
+    least = max(0.04, np.percentile(d, 97))
+    got = []
+    for f in np.argsort(-d, kind='stable'):
+        if d[f] < least:
+            break
+        if all(abs(f - g) >= apart / DT for g in got):
+            got.append(int(f))
+    big = max(np.percentile(d[got], 80), 0.15) if got else 1.0            # a gentle piece's hits stay gentle
+    return [(max(f - 1, 0), float(min(d[f] / big, 1.0))) for f in sorted(got)]
+
+
+def strike(G, x, hits, colours, seed=3):
+    """All three balls hit with the house: they draw a breath just before each accent, burst from the seam to the poles on
+    it, and the biggest throw sparks. x (F, 3, G.N, 3), colours (F, 3, 3)."""
+    F = len(x)
+    pole = np.where(G.inside, 0, G.row / (len(G.rows) - 1.0))
+    out = x.copy()
+    ahead, tail = int(round(0.12 / DT)), int(round(0.9 / DT))
+    t = np.arange(F) * DT
+    on = np.array([f * DT for f, _ in hits])
+    j = np.searchsorted(on, t + 1e-6, side='right') - 1
+    struck = np.where(j >= 0, smoothstep(0.3, 0.1, t - on[np.clip(j, 0, None)]), 0.0) if len(on) else np.zeros(F)
+    for n, (f0, big) in enumerate(hits):
+        a = max(0, f0 - ahead)
+        if n and a <= hits[n - 1][0] + 4:
+            a = min(f0, hits[n - 1][0] + 5)
+        out[a:f0] *= 1 - 0.65 * big * np.linspace(0.4, 1, max(f0 - a, 1))[:f0 - a, None, None, None]
+        b = min(F, f0 + tail, hits[n + 1][0] - ahead if n + 1 < len(hits) else F)
+        if b <= f0:
+            b = min(F, f0 + 1)
+        age = np.arange(b - f0)[:, None] * DT
+        e = np.exp(-np.maximum(age - 0.09 * pole, 0) / 0.28) * (age >= 0.09 * pole - 1e-6)
+        lv = (0.6 + 0.4 * big) * e
+        for i in range(3):
+            col = colours[min(f0 + 2, F - 1), i]
+            col = col / max(col.max(), 1e-6)
+            hit = perc(np.clip(lv, 0, 1))[..., None] * col * BODY
+            rest = out[f0:b, i] * (1 - 0.6 * big * np.exp(-age / 0.25))[..., None]          # the notes under it step back
+            lum = lambda v: v.max(2).mean(1)
+            over = np.minimum(1, lum(hit) / np.maximum(lum(rest), 1e-4))                   # and don't flash again on its heels
+            hold = smoothstep(0.5, 0.35, age[:, 0])
+            rest = rest * (over * hold + 1 - hold)[:, None, None]
+            y = np.maximum(rest, hit)
+            if big > 0.6:
+                on = hash01(np.arange(G.N), n, seed + 17 * i) < 0.22 * big
+                w = (on * np.exp(-age / 0.12))[..., None]
+                y = np.maximum(y, w * (0.5 + 0.5 * col) * SPARK)
+            out[f0:b, i] = y
+    for i in range(3):                                                  # what still flashes too fast is evened out
+        even = np.minimum(steady(out[:, i], 3.0, 0.04), np.maximum(out[:, i], BODY))
+        out[:, i] += (even - out[:, i]) * (1 - 0.4 * struck)[:, None, None]             # but the hits themselves stay sharp
+    return out
+
+
+def render(G, cues, notes, F, floor=(WARM,), seed=3, bars=(), near=None, hits=(), house=None):
     """A cue sheet -> PWM (F, 3, G.N, 3), the balls in the order t, p, r. Cues run into each other over a quarter second.
-    `bars`: when the piece's bars begin. `near`: the roofline's level beside each ball (F, 3)."""
+    `bars`: when the piece's bars begin. `near`: the roofline's level behind each ball (F, 3), and `house`
+    its colour (F, 3, 3). `hits`: the house's accents, which all three land on."""
     t = np.arange(F) * DT
     out = np.zeros((F, 3, G.N, 3))
     cues = sorted(cues, key=lambda q: q[0])
@@ -817,6 +891,12 @@ def render(G, cues, notes, F, floor=(WARM,), seed=3, bars=(), near=None):
     for i in range(3):
         was = np.clip(out[:, i] * perc(with_house[:, i])[:, None, None], 0, SPARK)
         out[:, i] = np.minimum(steady(was, 3.0, 0.04), np.maximum(was, BODY))     # evened out, but no cup above its ceiling
+    if len(hits):
+        ours = np.zeros(F, bool)
+        for k in led:
+            ours |= (t >= starts[k] - 1e-6) & (t < starts[k + 1])
+        out = strike(G, out, hits, np.where(ours[:, None, None], hue, hue if house is None else house), seed)
+    for i in range(3):
         out[:, i] = _wake(out[:, i], Ctx(G, notes, t, 0, F * DT, i, seed + 17 * i), floor)
     return out
 
@@ -827,11 +907,18 @@ def part(module, s, home, frames):
     cues = getattr(module, 'BALLS', None)
     if cues:
         ex = getattr(module, 'EX', None) or {'notes': [], 'bars': []}
-        near = np.stack([_house_colours(home, frames, np.asarray(at))[1] for at in places], 1)
+        house = [_house_colours(home, frames, np.asarray(at)) for at in places]
+        near = np.stack([h[1] for h in house], 1)
+        hits = accents(frames) if s.kind == 'show' else ()
         seed = sum(ord(ch) for ch in s.code)                            # every piece starts the trio somewhere else
-        got = render(G, cues, ex['notes'], len(frames), getattr(module, 'BALL_GLOW', [WARM]), seed, [b[1] for b in ex['bars']], near)
+        got = render(G, cues, ex['notes'], len(frames), getattr(module, 'BALL_GLOW', [WARM]), seed, [b[1] for b in ex['bars']], near, hits,
+                     np.stack([h[0] for h in house], 1))
     else:
-        got = follow(G, home, frames, places, s.kind, day=s.playlist == 'daytime')
+        hits = accents(frames) if s.kind == 'show' else ()
+        got = follow(G, home, frames, places, s.kind, day=s.playlist == 'daytime', room=0.7 if len(hits) > 2 else 1.0)
+        if len(hits):
+            house = np.stack([_house_colours(home, frames, np.asarray(at))[0] for at in places], 1)
+            got = strike(G, got, hits, house)
     return np.clip(got, 0, 1).reshape(len(frames), -1, 3)
 
 

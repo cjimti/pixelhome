@@ -1,4 +1,4 @@
-// The glitter balls, to scale where they hang: drawn and lit the same way in the player (app.js) and on the Live page
+// The glitter balls, to scale where they stand: drawn and lit the same way in the player (app.js) and on the Live page
 // (live/live.js). In every frame of a sequence their pixels follow the house's.
 window.GlitterBalls = (function () {
   function build(B, group, GLOWS) {
@@ -13,8 +13,8 @@ window.GlitterBalls = (function () {
           .addScaledVector(b, B.rim * Math.sin(i * Math.PI / 8)).add(at).toArray();
         for (let i = 0; i < 16; i++) rims.push(...edge(i), ...edge(i + 1));
       }
-      if (p.hung) lines.push(...p.eaves, p.at[0], p.at[1] + B.radius, p.at[2]);
-      else lines.push(p.at[0], p.at[1] + B.radius, p.at[2], p.at[0], p.at[1] + B.radius * 3, p.at[2]);   // up to a branch
+      if (p.on === 'eaves') lines.push(...p.eaves, p.at[0], p.at[1] + B.radius, p.at[2]);
+      else lines.push(p.at[0], p.at[1] - B.radius, p.at[2], p.at[0], 0, p.at[2]);   // its stake, down to the ground
     }
     const segments = (a, color, opacity) => {
       const g = new THREE.BufferGeometry();
