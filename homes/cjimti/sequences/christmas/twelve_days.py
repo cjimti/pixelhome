@@ -32,7 +32,6 @@ import os
 import runpy
 
 import numpy as np
-from pixelhome import balls
 from pixelhome.carols import House, bar_finder, bar_times, decay, onsets, part, porch_light
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.ring import Orchestra, excerpt
@@ -130,21 +129,6 @@ def zones(H):
             out[k] = (cs[::-1], pitch)
             s += k * pitch + GAP
     return out
-
-
-# The balls count. On "On the nth day" each shows a twelfth more of its cups lit for every day gone by; each gift is a turn for
-# the next ball; and the five gold rings circle all three.
-BALL_GLOW = [RED, GREEN]
-BALLS = [(0, balls.ripple('Mel', [RED, GREEN]), balls.glitter(WHITE, 0.05))]
-for (_t, _n), (_a, _t0, _t1) in zip(VERSE_AT, [(k, min(n[0] for n in INTRO[k + 1]), VEND[k + 1]) for k in range(12)]):
-    _gifts = SENT[_n][-1][0] + SENT[_n][-1][1]
-    BALLS += [(_t0, balls.gather([RED, GREEN], 0.9, (_n - 1) / 12, _n / 12, 1.0), balls.shower('Mel', WHITE, 0.2)),
-              (_gifts, balls.toll('Mel', [RED, GREEN, WHITE], 0.45, turn=True), balls.gather([RED, GREEN], 0.6, _n / 12, _n / 12), balls.shower('Mel', WHITE, 0.2))]
-for _a, _b, _n in RINGS:
-    BALLS += [(_a, balls.orbit([GOLD], 1.1, 2, 0.7, tail=2.2), balls.burst([n[0] for n in GOLDS], [GOLD], 0.9), balls.glitter(WHITE, 0.10),
-               balls.trio('together', [n[0] for n in GOLDS], [GOLD, GOLD, GOLD])),
-              (_b, balls.toll('Mel', [RED, GREEN, WHITE], 0.45, turn=True), balls.gather([RED, GREEN], 0.6, _n / 12, _n / 12), balls.shower('Mel', WHITE, 0.2))]
-BALLS += [(FINAL, balls.burst([FINAL], [GOLD], 1.0), balls.gather([RED, GREEN], 0.9, 1.0), balls.glitter(WHITE, 0.16))]
 
 
 def render(G, seed=12):

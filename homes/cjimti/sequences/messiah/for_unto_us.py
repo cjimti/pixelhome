@@ -22,7 +22,6 @@ the chorus; the chorus sung on strings with oboes and a bassoon doubling, the or
 
 render() and score() both read the notes from the excerpt."""
 import numpy as np
-from pixelhome import balls
 from pixelhome.carols import House
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.oratorio import Onsets, cycle, finish, from_porch, over
@@ -72,21 +71,6 @@ BUNTING = np.array([PINK, CYAN, YELLOW, BLUE])
 NAME_COLOUR = [RUBY, ORANGE, YELLOW, GREEN, BLUE]
 CONFETTI = np.array([PINK, CYAN, YELLOW, CREAM, GREEN])
 FLAG = 40.0
-
-
-# Party balloons: a pop of pink, blue or yellow for every note, passed from ball to ball, candy stripes for the runs, and each
-# great name lights all three in its colour under confetti.
-BALL_GLOW = [PINK, BLUE]
-_runs = lambda t0: (balls.spin([PINK, CREAM, BLUE, CREAM], 'S', 8, 0.6), balls.glitter(CONFETTI, 0.05))
-BALLS = [(0, balls.bulbs(BUNTING, 0.85, 'Vn1'), balls.glitter(CREAM, 0.04)),
-         (PART['S'][0][0], balls.burst('S', [PINK, BLUE, YELLOW, CYAN], 0.6, turn=True), balls.bulbs(BUNTING, 0.6), balls.shower('S', CREAM, 0.2)),
-         (T_GOV, *_runs(T_GOV)), (T_RUSH, balls.rise([PINK, YELLOW, CREAM], SUN, 0.95, over=NAMES[0][0] - T_RUSH), balls.glitter(CONFETTI, 0.12)),
-         (T_GAP, balls.bulbs(BUNTING, 0.75, 'Vn1'), balls.glitter(CONFETTI, 0.05)), (T_GOV2, *_runs(T_GOV2))]
-for _t, _r in NAMES:
-    _c = NAME_COLOUR[_r]
-    BALLS += [(_t, balls.burst([_t], [SUN], 0.45), balls.spin([_c, _c, CREAM], balls.every(BEAT / 2, _t), 6, 0.5), balls.glitter(CONFETTI, 0.12))]
-BALLS += [(T_CODA, balls.spin([PINK, YELLOW, BLUE, GREEN], balls.every(BEAT / 2, T_CODA), 8, 0.8), balls.glitter(CONFETTI, 0.14)),
-          (END - 0.8, balls.burst([END - 0.8], [SUN], 0.8), balls.bulbs(BUNTING, 0.9), balls.glitter(CONFETTI, 0.3))]
 
 
 def render(G, seed=12):

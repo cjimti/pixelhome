@@ -26,7 +26,6 @@ below) in the first verse, violins with piano in the second, clarinet in the qui
 and horns and trumpets in the fourth over the organ, with timpani and tubular bells. render() and score() read the same
 notes."""
 import numpy as np
-from pixelhome import balls
 from pixelhome.carols import House, bar_finder, bar_times, decay, organ, part, porch_light
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.sparkle import Glitter, Twinkle, comet, hash01, ring
@@ -90,21 +89,6 @@ def arrivals(H):
     targets = [H.porch, H.porch - 0.55 * H.porch_half, H.porch + 0.55 * H.porch_half, H.mid('Left')]
     return [(bt(0, 4 * k), bt(0, 4 * k + 3) + 0.5 * (bt(0, 4 * k + 4) - bt(0, 4 * k + 3)), targets[k])
             for k in range(4)]
-
-
-# Angels circle the balls, one each, a white light with a silver tail. They brighten on the tune, sing in turn in the hushed
-# third verse, and "Peace on the earth" opens over all three.
-BALL_GLOW = [ICE, NIGHT * 2]
-BALLS = [(0, balls.stars([SILVER, WHITE], 0.3, 0.8)),
-         (BAR[VERSES[0]], balls.orbit([WHITE], 4.0, 1, 0.45, 0.95, 1.8), balls.stars([SILVER], 0.25, 0.6), balls.shower('Mel', WHITE, 0.10)),
-         (BAR[VERSES[1]], balls.orbit([WHITE, ICE], 3.0, 2, 0.6, 0.95, 2.0), balls.stars([SILVER], 0.3, 0.6), balls.shower('Mel', WHITE, 0.12)),
-         (BAR[VERSES[2]], balls.toll('Mel', [ICE, SILVER], 1.1, 0.75, turn=True), balls.snow(SILVER, 0.10, 0.3, 0.7)),
-         (BAR[LIFT], balls.rise([NIGHT * 2, ICE, WHITE], WHITE), balls.glitter(WHITE, 0.10)),
-         (BAR[VERSES[3]], balls.orbit([WHITE, SILVER], 2.0, 3, 0.6), balls.stars([SILVER, ICE], 0.45, 0.8), balls.shower('Mel', WHITE, 0.25))]
-for _k, _v in enumerate(VERSES):
-    BALLS += [(BAR[_v + PEACE], balls.ripple('Mel', [WHITE, ICE], speed=1.6, tau=1.2, lv=0.8 + 0.06 * _k), balls.stars([SILVER], 0.3 + 0.05 * _k, 0.7)),
-              (BAR[_v + PEACE + 4], balls.climb('Mel', [NIGHT * 2, ICE, WHITE], tau=1.8), balls.stars([SILVER], 0.3, 0.7), balls.shower('Mel', WHITE, 0.10 + 0.05 * _k))]
-BALLS += [(BAR[TAG], balls.stars([SILVER, WHITE], 0.45, 0.9), balls.glitter(WHITE, 0.03))]
 
 
 def render(G, seed=18):

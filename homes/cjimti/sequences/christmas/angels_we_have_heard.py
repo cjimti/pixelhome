@@ -18,7 +18,6 @@ timed into angels_we_have_heard.score.json), with our own harmony: an organ hold
 and oboe, then clarinets, then horns, and the Glorias on violins, trumpets and glockenspiel with timpani under the
 blaze. render() and score() read the same notes."""
 import numpy as np
-from pixelhome import balls
 from pixelhome.carols import House, bar_finder, bar_times, by_bar, organ, part, porch_light, sections
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.sparkle import Glitter, Twinkle, comet, dissolve, rank, ring
@@ -97,21 +96,6 @@ def gloria_path():
         ts.append(t0 + dd)
         fs.append(a['frac'])
     return {k: (np.array(ts), np.array(fs)) for k, (ts, fs) in out.items()}
-
-
-# The balls are angels: an angel's halo brightens on a ball in turn for each note of the verse, and in the Glorias a gold
-# comet circles all three at once, a step a note of the long run.
-BALL_GLOW = [HALO, ICE]
-BALLS = []
-for _k, _v in enumerate(VERSES):
-    _c = [WHITE, ICE, GOLD][_k]
-    BALLS += [(BAR[_v], balls.toll('Mel', [_c, HALO], 0.9, 0.85, turn=True), balls.stars([_c], 0.3, 0.6)),
-              (BAR[_v + 8], balls.spin([GOLD, _c], 'Mel', 4, 0.8, soft=0.6), balls.shower('Mel', WHITE, 0.4), balls.trio('bounce', 'Mel')),
-              (BAR[_v + 11], balls.ripple('Mel', [WHITE, GOLD]), balls.glitter(GOLD, 0.08)),
-              (BAR[_v + 14], balls.spin([GOLD, _c], 'Mel', 4, -0.8, soft=0.6, way=-1), balls.shower('Mel', WHITE, 0.4), balls.trio('turns', 'Mel')),
-              (BAR[_v + 17], balls.burst('Mel', [GOLD, _c], 0.7), balls.gather([GOLD, _c], 0.7), balls.glitter(WHITE, 0.10))]
-BALLS += [(BAR[LIFT], balls.rise([ICE, WHITE, GOLD], WHITE), balls.glitter(WHITE, 0.12)),
-          (BAR[64], balls.gather([GOLD, WHITE], 0.85, 1.0), balls.glitter(GOLD, 0.14))]
 
 
 def render(G, seed=8):

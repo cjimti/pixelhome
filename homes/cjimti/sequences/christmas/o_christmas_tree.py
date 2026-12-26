@@ -17,7 +17,6 @@ The music is our arrangement of the tune (o_christmas_tree.notes, transcribed to
 into o_christmas_tree.score.json): a waltz with the tune on clarinet, then violins and flute, a music-box verse on
 glockenspiel and harp, and the last verse for the whole band. render() and score() read the same notes."""
 import numpy as np
-from pixelhome import balls
 from pixelhome.carols import House, bar_finder, bar_times, part, porch_light, sections
 from pixelhome.fx import DT, hexc, light, nframes, smooth_noise, smoothstep
 from pixelhome.ring import Orchestra, excerpt
@@ -49,17 +48,6 @@ FAIRY = hexc('#ffd8a0')
 def height(m, key_up):
     """Where on the tree a note sits: 0 at the bottom of the wings to 1 at the top (D4 to E5 in G; a step up in A)."""
     return float(np.clip((m - key_up - 61) / 16.0, 0, 1))
-
-
-# The balls are the tree's biggest ornaments: tinsel grows over them in the first verse, a red chain winds round them in the
-# second, they are music boxes turning in the third, and glass ornaments blazing in the last.
-BALL_GLOW = [PINE, FAIRY]
-BALLS = [(0, balls.gather([PINE, PINE, RED, PINE, GOLD], 0.85, 0.0, 1.0, BAR[V2] - 0.4), balls.shower('Mel', FAIRY, 0.12)),
-         (BAR[V2], balls.orbit([RED], src=balls.beats(BAR, V2, 3), n=2, tilt=0.6), balls.glow([PINE, DEEP], 0.6), balls.shower('Mel', GOLD, 0.2)),
-         (BAR[BOX], balls.spin([RED, GOLD, PINE], balls.beats(BAR, BOX, 3), 6, soft=0.8, lv=0.65, accent=0.1), balls.shower('Mel', FAIRY, 0.12)),
-         (BAR[V3], balls.climb('Mel', [PINE, TINSEL, GOLD, RED]), balls.glow([PINE], 0.6), balls.shower('Mel', GOLD, 0.3)),
-         (BAR[V3 + 8], balls.ripple(balls.beats(BAR, V3 + 8, 3), [TINSEL, RED, GOLD]), balls.glitter(GOLD, 0.10)),
-         (BAR[49], balls.burst([BAR[49]], [GOLD], 1.5), balls.glitter(GOLD, 0.25))]
 
 
 def render(G, seed=6):

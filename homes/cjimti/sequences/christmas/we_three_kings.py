@@ -31,7 +31,6 @@ frankincense, violas and cellos for the myrrh, and trumpets with violins for the
 refrains, a bell tree and finger cymbals on every "O", tubular bells and timpani at the end. render() and score() read
 the same notes."""
 import numpy as np
-from pixelhome import balls
 from pixelhome.carols import House, bar_finder, bar_times, part, porch_light, sections
 from pixelhome.fx import DT, hexc, light, nframes, smooth_noise, smoothstep
 from pixelhome.ring import Orchestra, excerpt
@@ -104,25 +103,6 @@ def journey(t_all):
         c = np.cumsum(w[sel])
         P[sel] = marks[k] + (marks[k + 1] - marks[k]) * c / max(c[-1], 1e-9)
     return P, w
-
-
-# A king to each ball: Gaspar's gold, Melchior's cream and Balthazar's amber, swaying on the camels' gait. Then their gifts:
-# gold coins, drifting smoke, and embers in the gloom; and in the refrains the star of wonder turns.
-BALL_GLOW = [PURPLE, AMBER]
-_kings = lambda lv: [balls.toll(balls.beats(BAR, 1, 1), [KINGS[i]], 0.8, lv, who=w) for i, w in enumerate('tpr')]
-BALLS = [(0, *_kings(0.75), balls.stars([STAR], 0.2, 0.6)),
-         (BAR[V[0]], *_kings(0.85), balls.stars([STAR], 0.25, 0.7), balls.shower('Mel', GOLD, 0.15)),
-         (BAR[V[1]], balls.gather([GOLD, STAR, AMBER], 0.9, 0.05), balls.shower('Mel', GOLD, 0.35)),
-         (BAR[V[2]], balls.glow([SMOKE, PURPLE, SMOKE * 0.4], 0.75, 9.0, 0.9), balls.toll(balls.beats(BAR, V[2], 1), [CREAM], 0.6, 0.9, who='p'), balls.glitter(CREAM, 0.02)),
-         (BAR[V[3]], balls.ember([MYRRH, AMBER], 0.85, 'Mel'), balls.stars([MYRRH], 0.2, 0.6, 0.35)),
-         (BAR[LIFT], balls.rise([PURPLE, AMBER, GOLD], STAR), balls.glitter(STAR, 0.10)),
-         (BAR[V[4]], *_kings(0.95), balls.climb('Mel', [PURPLE, GOLD, STAR], fill=0.2), balls.shower('Mel', STAR, 0.25))]
-for _k, _r in enumerate(R):
-    BALLS += [(BAR[_r], balls.burst([BAR[_r]], [STAR], 1.6), balls.glow([PURPLE, GOLD], 0.6), balls.glitter(STAR, 0.05)),
-              (BAR[_r + 2], balls.spin([STAR, PURPLE], 'Mel', 6, 0.5, soft=0.7, lv=0.8 + 0.04 * _k), balls.shower('Mel', STAR, 0.2 + 0.05 * _k))]
-    if _k < 4 and BAR.get(_r + 17) and _k < 3:
-        BALLS += [(BAR[_r + 17], *_kings(0.75), balls.stars([STAR], 0.25, 0.6))]
-BALLS += [(BAR[LAST], balls.burst([BAR[LAST]], [STAR], 1.5), balls.glitter(GOLD, 0.14))]
 
 
 def render(G, seed=16):

@@ -24,7 +24,6 @@ violins over the organ in the fourth. The tune is legato, every note held just i
 with the first verse's gust, a triangle glints as the frost grows, and tubular bells ring the gold. render() and score()
 read the same notes."""
 import numpy as np
-from pixelhome import balls
 from pixelhome.carols import House, bar_finder, bar_times, decay, organ, part, porch_light
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.ring import Orchestra, excerpt
@@ -86,21 +85,6 @@ def gold_time():
     """When "Yet what I can I give Him" begins: the upbeat at the end of the last verse's twelfth bar."""
     b = VERSES[3] + GOLD_BAR
     return max(n[0] for n in MEL if BAR[b] <= n[0] < BAR[b + 1])
-
-
-# Snow globes. Flakes fall down them all through, the wind blows it round, frost grows over them a cup at a time, and in the
-# last line, "give my heart", a gold heart beats inside each.
-BALL_GLOW = [ICE, NIGHT]
-BALLS = [(0, balls.snow([SNOW, FROST], 0.18, 0.4, 0.85), balls.glow([NIGHT, DEEP * 2], 0.5, 9.0)),
-         (BAR[VERSES[0] + 4], balls.orbit([ICE, SNOW], 1.5, 3, 0.5, 0.75, 1.6), balls.snow(SNOW, 0.22, 0.7), balls.glow([NIGHT], 0.5)),
-         (BAR[VERSES[0] + 8], balls.snow([SNOW, FROST], 0.32, 0.45), balls.glow([NIGHT, DEEP * 2], 0.5, 9.0), balls.shower('Mel', SNOW, 0.12)),
-         (BAR[VERSES[1]], balls.gather([ICE, FROST, NIGHT * 1.5], 0.85, 0.0, 1.0), balls.shower('Mel', SNOW, 0.2)),
-         (BAR[VERSES[1] + 8], balls.ripple('Mel', [SNOW, ICE], up=False, speed=1.6, tau=1.1), balls.gather([ICE, NIGHT * 1.5], 0.65, 1.0)),
-         (BAR[VERSES[2]], balls.ember([SNOW, FROST], 0.75, 'Mel', 0.9), balls.snow(SNOW, 0.08, 0.25, 0.7)),
-         (BAR[LIFT], balls.rise([NIGHT * 1.5, ICE, SNOW], SNOW), balls.glitter(SNOW, 0.10)),
-         (BAR[VERSES[3]], balls.ripple('Mel', [SNOW, ICE], speed=1.8, tau=1.1), balls.gather([ICE, FROST], 0.75, 1.0), balls.glitter(SNOW, 0.10)),
-         (BAR[VERSES[3] + int(GOLD_BAR)], balls.ember([GOLD, WARM], 1.0, balls.beats(BAR, VERSES[3], 4), 0.6, cups=0.8), balls.glitter(WARM, 0.05)),
-         (BAR[LAST], balls.glow([GOLD, WARM], 0.75, 5.0), balls.snow(SNOW, 0.10, 0.3))]
 
 
 def render(G, seed=29):

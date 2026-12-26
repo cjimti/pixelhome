@@ -22,7 +22,6 @@ bass's line on cellos and a bassoon, and in the air the strings in unison with i
 
 render() and score() both read the notes from the excerpt."""
 import numpy as np
-from pixelhome import balls
 from pixelhome.carols import House
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.oratorio import Onsets, cycle, finish, from_porch, over, rings, shake
@@ -66,23 +65,6 @@ TORCH = [AMBER, GOLD, FLAME, ROSE]
 DAWN = [GOLD, FLAME, AMBER, ROSE]
 
 CROWD = [(T_AIR, 5), (BAR[16], 7), (BAR[19], 9), (BAR[22], 11)]         # torches on each side of the porch, by phrase
-
-
-# Violet storm shaken by the strings, the shadows rolling down the balls. The people are torches in them, blown low on every
-# "darkness", and the great light bursts out of the middle.
-BALL_GLOW = [VIOLET, INDIGO]
-BALLS = [(0, balls.halves('Vn1', VIOLET, BLUE, 0.7), balls.glitter(PLUM, 0.05)),
-         (T_BEHOLD, balls.ripple('Bass', [AMBER, GOLD]), balls.spin(STORM, 'Vn1', 4, 0.5, soft=0.4, lv=0.6), balls.glitter(PLUM, 0.04)),
-         (T_COVER, balls.rise([INDIGO * 0.4, INDIGO], VIOLET, 0.7, down=True, over=4.0), balls.ripple('Bass', [AMBER], lv=0.9)),
-         (T_GROSS, balls.spin([INDIGO * 0.3, VIOLET, INDIGO * 0.3, BLUE], 'Vn1', 4, 1.0, soft=0.3, lv=0.75), balls.ripple('Bass', [AMBER], lv=0.9)),
-         (T_AIR, balls.fire([FLAME, AMBER, GOLD], 0.7, 0.6, [n[0] for n in LINE]), balls.glow([INDIGO, BLUE], 0.5)),
-         (CROWD[1][0], balls.fire([FLAME, AMBER, GOLD], 0.85, 0.8, [n[0] for n in LINE]), balls.glow([INDIGO, BLUE], 0.5), balls.glitter(GOLD, 0.03)),
-         (CROWD[2][0], balls.fire([FLAME, AMBER, GOLD], 0.95, 0.95, [n[0] for n in LINE]), balls.glow([INDIGO, BLUE], 0.5), balls.glitter(GOLD, 0.05))]
-for _w in DARK_WORDS[3:]:
-    BALLS += [(_w, balls.ember([FLAME], 0.7), balls.rise([INDIGO], VIOLET, 0.6, down=True, over=1.2)),
-              (_w + 1.4, balls.fire([FLAME, AMBER, GOLD], 0.95, 0.95, [n[0] for n in LINE]), balls.glow([INDIGO, BLUE], 0.5), balls.glitter(GOLD, 0.04))]
-BALLS += [(T_LIGHT1, balls.ember([SUN], 1.0, cups=0.9), balls.rise([AMBER, GOLD, SUN], SUN, 0.95, over=1.6), balls.glitter(SUN, 0.06)),
-          (T_LIGHT2, balls.burst([T_LIGHT2], [SUN], 1.6), balls.spin([GOLD, ROSE, SUN, AMBER], balls.every(0.6, T_LIGHT2), 8), balls.glitter(SUN, 0.18))]
 
 
 def render(G, seed=8):

@@ -24,7 +24,6 @@ and timed into go_tell_it.score.json): a gospel band of organ, piano comping on 
 on two and four and a light kit; the refrains on brass with strings, our harmony on horns and violas, the verses a
 solo each (clarinet, trumpet, flute over the organ). render() and score() read the same notes."""
 import numpy as np
-from pixelhome import balls
 from pixelhome.carols import House, bar_finder, bar_times, part, porch_light, sections
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.sparkle import Firework, Glitter, Twinkle, comet, dissolve, flame, hash01, rank
@@ -97,28 +96,6 @@ def beats(sec_names):
 
 
 CLAPS = [t for t, q in beats({'r1', 'v1', 'r2', 'r3', 'lift', 'r4'}) if q in (1, 3)]
-
-
-# Suns. The dawn climbs the balls, each "Go" and "born" bursts out of the middle of them and the news turns round them; the
-# verses are stars and a campfire, then the angels, then the manger's glow.
-BALL_GLOW = [AMBER, GOLD]
-_sec = dict(STARTS)
-_shouts = sorted({n[0] for n in MEL if n[1] > 0.8})
-BALLS = [(0, balls.rise([EMBER, AMBER, GOLD], SUN), balls.shower('Mel', GOLD, 0.15))]
-for _k in range(5):
-    if 'r%d' % _k not in _sec:
-        continue
-    _r = _sec['r%d' % _k]
-    _look = [balls.climb('Mel', [EMBER, GOLD, SUN], fill=0.5), balls.rows('Mel', [EMBER, AMBER, GOLD, SUN]), balls.spin([GOLD, EMBER], 'Mel', 6, 0.5, soft=0.6),
-             balls.ripple('Mel', [GOLD, SUN, AMBER]), balls.spin([SUN, EMBER, GOLD, AMBER], 'Mel', 8, 0.8)][_k]
-    BALLS += [(BAR[_r], balls.burst(_shouts, [SUN, GOLD], 1.0), _look, balls.shower('Mel', WHITE, 0.2 + 0.07 * _k)),
-              (BAR[_r + 4], _look, balls.burst(_shouts, [GOLD, SUN], 0.8), balls.glitter(SUN, 0.04 + 0.02 * _k))]
-for _k, _look in enumerate(((balls.fire([EMBER, AMBER, GOLD], 0.7, 0.6, who='p'), balls.stars([STAR, GOLD], 0.4, 0.85), balls.trio('answer')),
-                            (balls.toll('Mel', [WHITE, GOLD], 0.7, turn=True), balls.stars([STAR], 0.35, 0.7), balls.shower('Mel', WHITE, 0.2)),
-                            (balls.ember([GOLD, AMBER], 1.0, 'Mel', cups=0.6), balls.stars([STAR], 0.2, 0.6)))):
-    BALLS += [(BAR[_sec['v%d' % _k]], *_look)]
-BALLS += [(BAR[_sec['lift']], balls.rise([EMBER, GOLD, SUN], WHITE), balls.glitter(SUN, 0.12)),
-          (BAR[LAST - 1], balls.burst([BAR[LAST - 1]], [SUN], 1.6), balls.glow([GOLD, AMBER], 0.8), balls.glitter(WHITE, 0.12))]
 
 
 def render(G, seed=28):

@@ -25,7 +25,6 @@ pah on the piano, the tune a different colour each verse (fiddles, then clarinet
 whole band), tambourine on the jig, and the refrains broad on brass and strings with bass drum and bells. Short notes
 are played staccato, as a brisk band plays. render() and score() read the same notes."""
 import numpy as np
-from pixelhome import balls
 from pixelhome.carols import House, bar_finder, bar_times, part, porch_light, sections
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.sparkle import Firework, Glitter, Twinkle, comet, dissolve, marquee, rank, ring
@@ -122,23 +121,6 @@ def walker(H):
     ps.append(R[5])
     order = np.argsort(ts, kind='stable')
     return np.array(ts)[order], np.array(ps)[order]
-
-
-# The balls are the carollers' lanterns, swinging as they walk, then in the refrain they are the wassail bowl: "Love and joy"
-# bursts out of them, and the year turns round.
-BALL_GLOW = [GOLD, RED]
-_sec = dict(STARTS)
-BALLS = [(0, balls.toll(balls.beats(BAR, 1, 2), [GOLD, RED, GREEN], 0.6, turn=True), balls.stars([RED, GREEN], 0.35, 0.5))]
-for _k in range(4):
-    _v, _r = _sec['v%d' % _k], _sec['r%d' % _k]
-    _look = [(balls.ember([RED], 1.0, 'Mel', cups=0.6), balls.stars([GREEN], 0.4, 0.75)), (balls.toll('Mel', [RED, GREEN], 0.45, turn=True), balls.glow([GREEN], 0.55)),
-             (balls.gather([RED, GREEN, GOLD], 0.85, 0.1), balls.shower('Mel', GOLD, 0.3)), (balls.spin([RED, GOLD, GREEN, GOLD], 'Mel', 8, 0.6), balls.glitter(WHITE, 0.05))][_k]
-    BALLS += [(BAR[_v], *_look),
-              (BAR[_r], balls.burst('Mel', [RED, GREEN], 0.6), balls.stars([RED, GREEN], 0.4, 0.55), balls.shower('Mel', WHITE, 0.3 + 0.05 * _k)),
-              (BAR[_r + 4], balls.climb('Mel', [GREEN, GOLD, RED], fill=0.5), balls.shower('Mel', WHITE, 0.2)),
-              (BAR[_r + 8], balls.halves('Mel', RED, GREEN), balls.shower('Mel', GOLD, 0.3))]
-BALLS += [(BAR[_sec['lift']], balls.rise([GREEN, RED, GOLD], WHITE), balls.glitter(WHITE, 0.12)),
-          (BAR[LAST - 1], balls.burst([BAR[LAST - 1]], [GOLD], 1.3), balls.gather([RED, GREEN], 0.85, 1.0), balls.glitter(WHITE, 0.14))]
 
 
 def render(G, seed=26):

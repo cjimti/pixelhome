@@ -190,6 +190,8 @@ def main():
     ap.add_argument('--home', default='cjimti')
     ap.add_argument('--dist', default=os.path.join(ROOT, 'dist'))
     ap.add_argument('--apply', action='store_true', help='make the changes (default: print the plan)')
+    ap.add_argument('--only', metavar='CODES', help='just upload changed files whose names start with one of these, e.g. CH,MS: '
+                    'for a night that is already playing. Playlists, schedule and deletions wait for a full sync')
     a = ap.parse_args()
     fpp = FPP(a.fpp)
     files, lists, sched, by_name = wanted(a.dist, a.home)
@@ -209,6 +211,9 @@ def main():
     upload = [(d, n, p) for d in files for n, p in sorted(files[d].items())
               if (have[d].get(n) != os.path.getsize(p) or sums.get(f'{d}/{n}') != local[f'{d}/{n}'])
               and n not in playing]
+    if a.only:
+        upload = [u for u in upload if u[1].startswith(tuple(a.only.split(',')))]
+        print(f'upload {len(upload)} files ({sum(os.path.getsize(p) for _, _, p in upload) / 1e6:.0f} MB), nothing else')
     delete = [(d, n) for d in files for n in sorted(have[d]) if n not in files[d]]
     lists_have = fpp.get('playlists')
     lists_new = {name for name, _, _ in lists + night_lists}
@@ -220,6 +225,8 @@ def main():
                      if (e['playlist'] in seq_names if e.get('sequence') else e['playlist'] in lists_new)]
     sched_changed = new_sched != old_sched
 
+    if a.only:
+        delete, drop_lists, lists, night_lists, sched_changed = [], [], [], [], False
     mb = sum(os.path.getsize(p) for _, _, p in upload) / 1e6
     print(f'upload {len(upload)} files ({mb:.0f} MB); delete {len(delete)} files; write {len(lists) + len(night_lists)} playlists; '
           f'delete {len(drop_lists)} playlists; schedule {len(old_sched)} -> {len(new_sched)} entries'
@@ -244,7 +251,14 @@ def main():
         fpp.call('POST', f'file/uploads/{MANIFEST}', json.dumps(keep, indent=0, sort_keys=True).encode(),
                  'application/octet-stream')
 
+    def on_now():                       # a show may be running, and it moves on while this uploads
+        st = fpp.get('fppd/status')
+        return {st.get('current_sequence', ''), st.get('current_song', '')}
+
     for i, (d, n, p) in enumerate(upload, 1):
+        if n in on_now():
+            print(f'  [{i}/{len(upload)}] {d}/{n} is playing now: left for the next sync')
+            continue
         with open(p, 'rb') as f:
             r = fpp.call('POST', f'file/{d}/{q(n)}', f.read(), 'application/octet-stream')
         if not (isinstance(r, dict) and r.get('status') == 'OK'):

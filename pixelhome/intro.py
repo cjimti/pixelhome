@@ -157,8 +157,7 @@ def write_lights(s, home, js, dest):
         env = json.load(f)['env']
     lit = frames(home, env, colour_of(s.occasion), s.title, spoken_text(s))
     if home.ball_pixels:
-        places = [p['at'] for p in home.ball_places]
-        lit = np.concatenate([lit, balls.follow(home.ball, home, lit, places, 'show').reshape(len(lit), -1, 3)], 1)
+        lit = np.concatenate([lit, balls.part(home, lit)], 1)
     data = to_bytes(lit)
     fseq.write(os.path.join(dest, 'intro.fseq'), data, int(round(DT * 1000)))
     Image.fromarray(data.reshape(len(data), -1, 3), 'RGB').save(os.path.join(dest, 'intro.png'), optimize=True)

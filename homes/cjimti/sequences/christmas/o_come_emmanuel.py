@@ -28,7 +28,6 @@ the string choir with a harp in the third, and in the fourth trumpets, horns and
 orchestra, ending on an E major chord. A triangle rings with the Rejoices from the second verse, tubular bells from the
 third, timpani in the fourth. render() and score() read the same notes."""
 import numpy as np
-from pixelhome import balls
 from pixelhome.carols import House, bar_times, decay, organ, part, porch_light
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.sparkle import Glitter, Twinkle, comet, flame, hash01, rank, ring
@@ -86,24 +85,6 @@ def blooms(v):
     """The two "-joice" notes of a verse's Rejoice line: when each blooms."""
     ns = notes_of(v, REJOICE)
     return [ns[1][0], ns[3][0]]
-
-
-# Advent candles: a ball is lit each verse, the tree, then Right, then the porch, and "Rejoice!" blooms gold and white out of
-# every one that burns; the ones still waiting keep a dim violet glow.
-BALL_GLOW = [PURPLE, VIOLET]
-_long = sorted({n[0] for n in MEL if n[1] > 1.2})
-BALLS = [(0, balls.glow([PURPLE, NIGHT * 1.5], 0.5, 9.0), balls.stars([LAVENDER], 0.10, 0.5, 0.35))]
-_bars = sorted(BAR)
-for _k, _on in enumerate(('t', 'tr', 'tpr', 'tpr')):
-    _v = [q for q in _bars if q > 1][0] + 6 * _k
-    _off = ''.join(w for w in 'tpr' if w not in _on)
-    _wait = (balls.glow([PURPLE, VIOLET], 0.5, 9.0, who=_off),) if _off else ()
-    BALLS += [(BAR[_v], balls.candle([AMBER, CORE], 0.65 + 0.07 * _k, 'Mel', who=_on), *_wait, balls.stars([LAVENDER], 0.15 + 0.05 * _k, 0.6, 0.4)),
-              (BAR[_v + 2], balls.ripple('Mel', [VIOLET, LAVENDER], speed=1.5, tau=1.2, lv=0.75, who=_on), balls.candle([AMBER, CORE], 0.6 + 0.07 * _k, 'Mel', who=_on), *_wait),
-              (BAR[_v + REJOICE], balls.burst(_long, [GOLD, WHITE], 1.5, who=_on), balls.glow([GOLD, PURPLE], 0.6 + 0.06 * _k, 7.0),
-               balls.shower('Mel', WHITE, 0.15 + 0.12 * _k, who=_on))]
-    if BAR.get(_v + AFTER) and _k < 3:
-        BALLS += [(BAR[_v + AFTER], balls.climb('Mel', [PURPLE, AMBER, CORE], tau=2.0, who=_on), *_wait, balls.stars([LAVENDER], 0.2, 0.6, 0.4))]
 
 
 def render(G, seed=24):

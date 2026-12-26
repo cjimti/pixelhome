@@ -130,23 +130,20 @@ FSEQ effects (`FSEQ Effect Start`) didn't reach the balls while a playlist was p
 
 ## What they play
 
-`pixelhome/balls.py` lights them, after the house's pixels in every sequence and intro:
+`pixelhome/balls.py` lights them, from the house's own rendered frames, in every sequence and intro. They are three more pieces of
+the roofline, not a part of their own:
 
-- **A cue sheet**: a sequence's `BALLS`, a list of `(seconds, move, move, ...)`. The moves use the ball's shape (its poles, the seam,
-  the rings of cups, the two pixels inside) and take their timing from the piece's own notes, by part: `toll` and `burst` ring,
-  `climb` follows a tune up and down, `spin` turns stripes a step a beat, `fire`, `candle`, `snow`, `gather`, `orbit`... Every
-  Christmas and Messiah piece has one.
-- **As a trio**: the three play together, not alike. Phrase by phrase each has its own colour and a role (`MODES`): the notes go
-  from ball to ball, a beat sweeps across them, one answers another, each takes a part, they join one by one, and at the big
-  moments all three hit at once and swap colours. `conduct()` picks the role from how busy and how loud the phrase is;
-  `balls.trio('together')` in a cue chooses it. They also brighten and dim with the roofline behind each one, as
-  seen from across the street: the left ball goes with Porch Left and that corner, the middle one with Porch Front, the right
-  one with Porch Right.
-- **With the house's big hits**: in every show the biggest jumps in the roofline's brightness are found from its own frames, and all
-  three balls land on them together: a short breath in, a burst from the seam to the poles, sparks on the biggest. A gentle
-  piece's hits stay gentle.
-- **Without a sheet** they follow the roofline behind each one: its colours and its level, with sparkles, and the same hits.
-- **Dark is allowed, briefly**: a pulse needs dark after it. A ball with nothing to play for about two seconds comes up to a low glow.
+- **Each has a stretch of the house**: the left ball plays Left and Porch Left, the middle one Porch Front, the right one Porch
+  Right and Right. A cup shows one pixel of its stretch, laid out left to right as the street sees it, in the same frame and the same
+  colour. A chase along the eaves runs across the balls; a call on Left answered on Right goes from the left ball to the right one.
+- **They hit when the house hits**: a ball swells on the frame its stretch gets brighter or steps to a new pattern, and settles to
+  about 40% between.
+- **When its stretch is dark** for more than about a second while the rest of the house plays, a ball shows the whole front of
+  the house instead. When the house is dark, so are they.
+
+Until 2026-12-25 every Christmas and Messiah piece had a cue sheet that played the balls from the score's notes, with colours and
+roles of their own. In most of the Christmas songs fewer than four flashes in ten fell on something the house did, and on the street
+it looked random.
 
 It keeps to the levels above, and evens out a ball that would flash more than about three times a second.
 `python -m pixelhome preview` writes a picture of the balls beside the timeline.

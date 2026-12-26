@@ -30,7 +30,6 @@ strings with oboes and a bassoon doubling, as Handel doubled it, and the organ u
 
 render() and score() both read the notes from the excerpt."""
 import numpy as np
-from pixelhome import balls
 from pixelhome.carols import House
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.oratorio import Onsets, finish, from_porch, over, rings
@@ -88,25 +87,6 @@ def note_at(p, t):
             break
         hit = n
     return (hit, t - hit[0]) if hit else (None, 0.0)
-
-
-# Stained-glass lamps turning a pane a beat in the dance; the altos' notes ring gold through them, and when the voices take their
-# own runs each ball sings one: sopranos ruby, altos gold, basses sapphire.
-BALL_GLOW = [AMETHYST, AMBER]
-_glass = lambda t0, lv=0.8, way=1: balls.spin(GLASS, balls.every(BEAT, t0), 5, 0.4, soft=0.1, lv=lv, way=way)
-_choir = lambda: (balls.climb('S', [RUBY, GOLD], fill=0.5, who='t'), balls.climb('A', [GOLD, SUN], fill=0.5, who='p'), balls.climb('B', [SAPPHIRE, AMETHYST], fill=0.5, who='r'))
-_adagio = sorted({n[0] for n in EX['notes'] if n[5] == 'S' and n[0] >= T_ADAGIO - 0.05})
-BALLS = [(0, _glass(0), balls.glitter(SUN, 0.04)),
-         (min(n[0] for n in PART['A']), balls.ripple('A', [GOLD, SUN]), _glass(0, 0.6)),
-         (T_TUTTI1, *_choir(), balls.shower('S', SUN, 0.3)),
-         (T_TUTTI1 + 9.0, balls.burst(('S', 'A', 'T', 'B'), [RUBY, GOLD, EMERALD, SAPPHIRE], 0.5, turn=True), _glass(0, 0.55), balls.glitter(SUN, 0.05)),
-         (T_TUTTI2, balls.rows(balls.every(BEAT, T_TUTTI2), [RUBY, GOLD, EMERALD, SAPPHIRE]), balls.glitter(SUN, 0.10)),
-         (T_FLESH, balls.ripple(('A', 'T'), [GOLD, EMERALD]), _glass(0, 0.6), balls.shower('Vn1', SUN, 0.15)),
-         (T_MOUTH, balls.ember([GOLD, CRIMSON], 1.0, ('T', 'B'), 0.9, cups=0.8), balls.glitter(SUN, 0.05)),
-         (T_CLOSE, _glass(T_CLOSE, 0.95, -1), balls.burst('S', [GOLD, RUBY], 0.4), balls.shower('S', SUN, 0.35)),
-         (T_PAUSE, balls.gather([AMBER, GOLD], 0.6, 0.6, 0.15)),
-         (T_HATH, balls.burst(_adagio, [SUN, GOLD], 2.0), balls.glow([GOLD, CRIMSON], 0.7), balls.glitter(SUN, 0.08)),
-         (T_LAST, balls.burst([T_LAST], [SUN], 1.8), balls.spin(GLASS, balls.every(BEAT, 0), 5, soft=1.0, lv=0.8), balls.glitter(SUN, 0.14))]
 
 
 def render(G, seed=4):

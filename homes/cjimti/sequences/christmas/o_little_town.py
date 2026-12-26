@@ -23,7 +23,6 @@ violins over a soft organ with horns in the second, flute over harp and hushed s
 trombones and the organ in the fourth; harp and a suspended cymbal under the rising light, a triangle for the morning
 stars and a tubular bell at the top of every line in the last verse. render() and score() read the same notes."""
 import numpy as np
-from pixelhome import balls
 from pixelhome.carols import House, bar_finder, bar_times, organ, part, porch_light, sections
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.sparkle import Glitter, Twinkle, comet, dissolve, rank, ring
@@ -75,22 +74,6 @@ def lines(v):
         b = VERSES[v] + 4 * q
         out.append(max(n[0] for n in MEL if n[0] < BAR[b] - 1e-3))
     return out
-
-
-# The balls are three more houses of the little town: amber windows coming on a cup at a time, a lamplighter's flame passing,
-# and the everlasting light growing inside them.
-BALL_GLOW = [AMBER, PANE]
-BALLS = [(0, balls.gather([AMBER, PANE], 0.85, 0.0, 0.9, BAR[VERSES[0] + 8] - 0.7), balls.stars([STARW], 0.08, 0.5, 0.4)),
-         (BAR[VERSES[0] + 8], balls.ember([LIGHT], 1.0, 'Mel', cups=0.55), balls.gather([AMBER, PANE], 0.65, 0.9)),
-         (BAR[VERSES[0] + 12], balls.ripple('Mel', [LIGHT, PANE]), balls.gather([AMBER, PANE], 0.65, 0.9)),
-         (BAR[VERSES[1]], balls.orbit([GOLD], src='Mel', tilt=0.5), balls.gather([AMBER, PANE], 0.65, 0.8, 1.0)),
-         (BAR[VERSES[1] + 8], balls.burst('Mel', [STARW, GOLD], 0.7, turn=True), balls.stars([STARW, GOLD], 0.4, 0.8), balls.shower('Mel', STARW, 0.35)),
-         (BAR[VERSES[2]], balls.candle([AMBER, PALE], 0.55, 'Mel'), balls.stars([STARW], 0.14, 0.55, 0.35)),
-         (BAR[VERSES[2] + 12], balls.ember([LIGHT], 1.0, 'Mel', cups=0.6), balls.glow([AMBER], 0.45)),
-         (BAR[LIFT], balls.rise([AMBER, GOLD, LIGHT], LIGHT), balls.glitter(STARW, 0.08)),
-         (BAR[VERSES[3]], balls.climb('Mel', [AMBER, GOLD, LIGHT], fill=0.55), balls.shower('Mel', LIGHT, 0.2)),
-         (BAR[VERSES[3] + 8], balls.ripple('Mel', [LIGHT, GOLD]), balls.gather([AMBER, PANE, GOLD], 0.8, 1.0), balls.glitter(STARW, 0.08)),
-         (BAR[66], balls.gather([AMBER, PANE], 0.75, 1.0, 0.3), balls.stars([STARW], 0.15, 0.6))]
 
 
 def render(G, seed=19):

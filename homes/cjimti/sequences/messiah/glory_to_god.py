@@ -24,7 +24,6 @@ doubling and the organ joining for the fortissimo, the trumpets on their own dis
 
 render() and score() both read the notes from the excerpt."""
 import numpy as np
-from pixelhome import balls
 from pixelhome.carols import House
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.oratorio import Onsets, cycle, finish, from_porch, over, rings, shake
@@ -72,23 +71,6 @@ SPARKS = np.array([CYAN, PINK, GOLD, SILVER])
 SHELLS = [GOLD, PINK, CYAN, SUN, ORANGE]
 MARCH = [[SCARLET, GOLD, SCARLET, ORANGE], [ROYAL, GOLD, PINK, GOLD], [SCARLET, GOLD, ROYAL, SUN]]
 RAINBOW = [SCARLET, ORANGE, GOLD, EMERALD, ROYAL, VIOLET]
-
-
-# The heavenly host multiplies in the balls, a cup, then ten, then all. Every trumpet note is a firework in the next ball, and
-# "peace on earth" is a slow green tide with fireflies.
-BALL_GLOW = [ROYAL, SILVER]
-_tr = ('Tr1', 'Tr2')
-BALLS = [(0, balls.halves('Vn1', ROYAL, NAVY * 1.4, 0.65), balls.toll('Soprano', [SILVER], 0.5, turn=True), balls.glitter(SILVER, 0.02)),
-         (T_MULT, balls.gather(SPARKS, 0.9, 0.0, 0.5), balls.glow([ROYAL, NAVY * 1.4], 0.5), balls.glitter(SPARKS, 0.05)),
-         (T_PRAISE, balls.gather(SPARKS, 0.95, 0.5, 1.0), balls.glitter(SPARKS, 0.18))]
-for _a, _b, _k in GLORIES:
-    BALLS += [(_a, balls.burst(_tr, [GOLD, PINK, CYAN, SUN], 0.6, apart=0.3), balls.spin([SCARLET, GOLD], 'S', 6, 0.5, lv=0.7), balls.shower(_tr, SUN, 0.25 + 0.1 * _k), balls.trio('turns' if _k % 2 == 0 else 'pairs', _tr, [SCARLET, GOLD, CYAN])),
-              (_a + 0.5 * (_b - _a), balls.burst(_tr, [GOLD, PINK, CYAN, SUN], 0.6, apart=0.3), balls.rows('S', [SCARLET, GOLD, ORANGE, GOLD], 0.75),
-               balls.shower('Vn1', SILVER, 0.15 + 0.06 * _k), balls.trio('together', _tr, [PINK, GOLD, CYAN]))]
-for _a, _b in PEACE:
-    BALLS += [(_a, balls.ripple(('T', 'B'), [SUN, AQUA], speed=1.2, tau=1.5, lv=0.8), balls.glow([EMERALD, AQUA, TEAL * 1.5], 0.7, 7.0, 1.0), balls.stars([GOLD], 0.15, 0.9))]
-BALLS += [(T_GOOD, balls.spin(RAINBOW, 'S', 6, 0.6, soft=1.0), balls.shower(_tr, SUN, 0.5)),
-          (T_MEN, balls.burst([T_MEN], [SUN], 1.8), balls.glow([GOLD, ORANGE], 0.8), balls.glitter(SUN, 0.2))]
 
 
 def render(G, seed=12):

@@ -20,7 +20,6 @@ and timed into o_come_all_ye_faithful.score.json), with our own harmony: an orga
 violins with flute, then trumpets and the whole orchestra, with timpani and a tubular bell on "Christ the Lord".
 render() and score() read the same notes."""
 import numpy as np
-from pixelhome import balls
 from pixelhome.carols import House, bar_finder, bar_times, organ, part, porch_light, sections
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.sparkle import Firework, Glitter, Twinkle, comet, dissolve, rank, ring
@@ -56,21 +55,6 @@ def where(t):
     if name == 'lift':
         return 1, 20
     return int(name[1]), p
-
-
-# Candles, then stars, then torches in the balls as the procession passes, and the call to adore Him climbs them higher each
-# time until "Christ the Lord" bursts.
-BALL_GLOW = [GOLD, CANDLE]
-BALLS = []
-for _k, _v in enumerate(VERSES):
-    _walk = [balls.candle([GOLD, CANDLE], 0.8, 'Mel'), balls.stars([STAR, GOLD], 0.45, 0.95, 0.9),
-             balls.fire([hexc('#ff3a08'), GOLD, CANDLE], 0.95, 0.9, 'Mel')][_k]
-    BALLS += [(BAR[_v] - (0.5 if _k else 0.57), _walk, balls.shower('Mel', WHITE, 0.2)),
-              (BAR[_v + 8], balls.ripple('Mel', [STAR, GOLD], turn=_k == 0), balls.glow([ROYAL, hexc('#4070ff')], 0.65)),
-              (BAR[_v + 12], balls.climb('Mel', [GOLD, WHITE], who='p'), balls.glow([ROYAL], 0.55, who='tr'), balls.shower('Mel', GOLD, 0.15)),
-              (BAR[_v + 14], balls.climb('Mel', [GOLD, WHITE]), balls.shower('Mel', GOLD, 0.25)),
-              (BAR[_v + 16], balls.burst('Mel', [GOLD, WHITE], 0.7), balls.gather([GOLD, CANDLE], 0.8, 0.2), balls.glitter(WHITE, 0.10))]
-BALLS += [(BAR[LIFT], balls.rise([ROYAL, GOLD, WHITE], WHITE), balls.glitter(WHITE, 0.10))]
 
 
 def render(G, seed=9):

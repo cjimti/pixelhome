@@ -21,7 +21,6 @@ only, as Handel scored it, with a harpsichord continuo; the last chord is held.
 
 render() and score() both read the notes from the excerpt."""
 import numpy as np
-from pixelhome import balls
 from pixelhome.carols import House
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.oratorio import Onsets, cycle, finish, from_porch, over
@@ -76,24 +75,6 @@ def grave_events():
             if t < T_CHORD + 0.01:
                 (long_ if d > 0.6 else short).add(round(t, 2))
     return sorted(long_), sorted(short - long_)
-
-
-# Storm lanterns in the Grave: violet cloud turning in the balls, blue blows and forks of lightning. In the fugue each ball takes
-# a voice, gold, pink and turquoise, and bounces its notes, until all three spin in every colour.
-BALL_GLOW = [VIOLET, BLUE]
-_blows = sorted({n[0] for p in PARTS for n in EX['notes'] if n[5] == p and n[1] > 1.0 and n[0] < T_FUGUE})
-_snaps = sorted({n[0] for n in EX['notes'] if n[5] == 'Vn1' and n[1] < 0.4 and n[0] < T_CHORD})
-_four = [GOLD, PINK, TURQ, GREEN]
-BALLS = [(0, balls.burst(_blows, [ELECTRIC, MAGENTA], 0.9), balls.bolt(_snaps, WHITE), balls.glow([VIOLET, NAVY, BLUE], 0.65, 5.0, 1.0)),
-         (T_CHORD, balls.glow([VIOLET, BLUE], 0.6, 5.0), balls.glitter(WHITE, 0.12)),
-         (T_FUGUE, balls.climb('Vn1', [GOLD, SUN], fill=0.5), balls.shower('Vn1', SUN, 0.2)),
-         (ENTRY['Vn2'], balls.climb('Vn1', [GOLD, SUN], fill=0.5, who='tp'), balls.climb('Vn2', [PINK, MAGENTA], fill=0.5, who='r'), balls.glitter(SUN, 0.05)),
-         (ENTRY['Va'], balls.climb('Vn2', [PINK, MAGENTA], fill=0.5, who='t'), balls.climb('Vn1', [GOLD, SUN], fill=0.5, who='p'),
-          balls.climb('Va', [TURQ, GREEN], fill=0.5, who='r'), balls.glitter(WHITE, 0.05)),
-         (T_LAST, balls.halves('Vn1', GOLD, PINK), balls.shower('Vn1', WHITE, 0.3)),
-         (T_TUTTI, balls.burst([T_TUTTI], [WHITE], 0.8), balls.spin(_four, balls.every(BEAT, T_TUTTI), 8, 0.8), balls.shower('Vn1', WHITE, 0.25)),
-         (T_LENTO, balls.toll('Bassi', _four, 1.2), balls.glow(_four, 0.6)),
-         (T_FINAL, balls.burst([T_FINAL], [SUN], 1.5), balls.spin(_four, balls.every(BEAT, T_FINAL), 4, soft=1.0, lv=0.8), balls.glitter(WHITE, 0.14))]
 
 
 def render(G, seed=1):

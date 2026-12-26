@@ -323,7 +323,7 @@ def preview(want, out, occasion=None, video=False):
             Image.fromarray(img).resize((img.shape[1] * 2, img.shape[0] * 2), Image.NEAREST).save(name + ' timeline.png')
             stills(home, frames, name + ' stills.png', gain)
             if home.ball_pixels:
-                balls.sheet(home, balls.part(s.load(), s, home, frames), name + ' balls.png', gain)
+                balls.sheet(home, balls.part(home, frames, s.kind, s.playlist == 'daytime'), name + ' balls.png', gain)
             if video:
                 idx, wts, node = _splat(home)
                 outline = np.zeros(H * W)

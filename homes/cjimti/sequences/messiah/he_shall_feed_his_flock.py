@@ -24,7 +24,6 @@ harpsichord continuo; the alto's line on violas with a clarinet, the soprano's o
 
 render() and score() both read the notes from the excerpt."""
 import numpy as np
-from pixelhome import balls
 from pixelhome.carols import House
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.oratorio import Onsets, cycle, finish, from_porch, over, rings
@@ -81,25 +80,6 @@ SUNSET = [ROSE, CORAL, AMBER, VIOLET]
 NIGHT = [BLUE, TURQ, NAVY, VIOLET]
 IRIS = np.array([TURQ, GREEN, GOLD, hexc('#30a0ff')])
 EYES = 112.0                                # the pairs of eyes' spacing
-
-
-# "The eyes of the blind be opened": every ball opens two eyes, looks about and blinks. The stag leaps from ball to ball; the
-# tongue of the dumb sings; then they rock like the flock at sunset, and the stars come out.
-BALL_GLOW = [VIOLET, PLUM]
-_rock = lambda t0, cols, lv=0.75: balls.toll(balls.every(BEAT, t0), cols, 1.5, lv)
-BALLS = [(0, balls.glow([PLUM, VIOLET], 0.55, 7.0), balls.ember([VIOLET], 0.7, 'Alto')),
-         (T_OPENED, balls.eyes([BLUE, GREEN, GOLD]), balls.glow([PLUM], 0.3)),
-         (T_UNSTOP, balls.eyes([BLUE, GREEN, GOLD]), balls.ripple([T_UNSTOP, T_UNSTOP + 0.8], [TURQ], speed=1.6, tau=1.2), balls.glow([PLUM], 0.3)),
-         (T_LEAP[0], balls.burst([T_LEAP[0], T_LEAP[1], T_LEAP[2]], [GOLD], 0.7, lag=0.25, apart=0.1), balls.shower([T_LEAP[0]], SUN, 0.6, 0.7, lag=0.25), balls.glow([VIOLET], 0.45)),
-         (T_LEAP[2] + 1.6, balls.climb('Alto', [VIOLET, ROSE, GOLD], tau=1.5), balls.glow([VIOLET], 0.45)),
-         (T_SING[0], balls.burst(list(T_SING), [ROSE, GOLD], 0.6), balls.glow([ROSE], 0.55), balls.glitter(SUN, 0.14)),
-         (T_AIR, _rock(T_AIR, [ROSE, AMBER]), balls.glow(SUNSET, 0.65, BEAT * 5, 0.9), balls.shower('Alto', WOOL, 0.10)),
-         (ALTO_LONG[7], balls.ripple(ALTO_LONG, [WOOL, ROSE], speed=1.3, tau=1.3), balls.glow(SUNSET, 0.7, BEAT * 5, 0.9)),
-         (T_COME, balls.stars([SILVER, SUN], 0.35, 0.85), balls.glow(NIGHT, 0.6, BEAT * 5, 0.9), balls.ember([GOLD], 0.9, 'Soprano'))]
-for _t in COMES:
-    BALLS += [(_t, balls.rise([GOLD, SUN], SUN, 0.85, over=2.2), balls.glow(NIGHT, 0.6), balls.stars([SILVER], 0.3, 0.8)),
-              (_t + 3.0, balls.climb('Soprano', [BLUE, TURQ, GOLD, SUN], tau=2.0), balls.stars([SILVER], 0.35, 0.8), balls.glow(NIGHT, 0.55))]
-BALLS += [(T_REST, _rock(T_REST, [GOLD, ROSE], 0.7), balls.stars([SILVER, SUN], 0.3, 0.8), balls.glow([GOLD, ROSE], 0.5, 7.0))]
 
 
 def render(G, seed=14):

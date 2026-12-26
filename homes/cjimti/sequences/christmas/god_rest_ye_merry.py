@@ -22,7 +22,6 @@ into god_rest_ye_merry.score.json), with our own harmony: cellos and basses driv
 chords, the tune on horns, then violins with oboe, then clarinets and flute, then trumpets with the whole orchestra,
 timpani on the stamps and a crash on every "joy". render() and score() read the same notes."""
 import numpy as np
-from pixelhome import balls
 from pixelhome.carols import House, bar_finder, bar_times, part, porch_light, sections
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.sparkle import Firework, Glitter, Twinkle, comet, dissolve, rank, ring
@@ -103,22 +102,6 @@ def beats():
 
 
 BEATS = beats()
-
-
-# The band stamps: the balls' two halves change places red and green on the beat, the theatre chase runs round them, and
-# "comfort and joy" bursts.
-BALL_GLOW = [RED, GREEN]
-BALLS = [(0, balls.halves(balls.beats(BAR, 1, 4), RED, GREEN, 0.85), balls.glitter(WHITE, 0.05))]
-for _k, _v in enumerate(VERSES):
-    _stamp = [balls.toll('Mel', [RED], 0.45, turn=True), balls.orbit([RED], src='Mel', n=2), balls.ripple('Mel', [RED, GOLD]), balls.rows('Mel', [RED, GREEN])][_k]
-    _answer = [balls.toll('Mel', [GREEN], 0.45, turn=True), balls.orbit([GREEN], src='Mel', n=2, way=-1), balls.ripple('Mel', [GREEN, GOLD], up=False),
-               balls.rows('Mel', [GREEN, RED], way=-1)][_k]
-    BALLS += [(BAR[_v] - 0.48, _stamp, balls.stars([RED, GREEN], 0.35, 0.5), balls.shower('Mel', WHITE, 0.25)),
-              (BAR[_v + 4] - 0.48, _answer, balls.stars([RED, GREEN], 0.35, 0.5), balls.shower('Mel', WHITE, 0.25)),
-              (BAR[_v + 8] - 0.48, balls.spin([RED, WHITE, GREEN, WHITE], 'Mel', 8, 0.6 * (-1) ** _k, way=(-1) ** _k), balls.glitter(WHITE, 0.05)),
-              (BAR[_v + 11] + 0.95, balls.ripple('Mel', [GOLD, RED, GREEN]), balls.shower('Mel', GOLD, 0.3)),
-              (BAR[_v + 14] + 0.95, balls.burst('Mel', [RED, GREEN, GOLD], 0.6), balls.stars([RED, GREEN], 0.45, 0.6), balls.shower('Mel', WHITE, 0.55))]
-BALLS += [(BAR[LIFT], balls.rise([RED, GOLD, GREEN], WHITE), balls.glitter(WHITE, 0.12))]
 
 
 def render(G, seed=13):

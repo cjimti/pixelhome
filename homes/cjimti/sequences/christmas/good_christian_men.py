@@ -27,7 +27,6 @@ peals, pizzicato basses and spiccato strings on the lilt, the tune on flute and 
 trumpets and violins with the brass; every short note from the instruments' recorded staccato. Bells and timpani
 strike the hammered words. render() and score() read the same notes."""
 import numpy as np
-from pixelhome import balls
 from pixelhome.carols import House, bar_finder, bar_times, part, porch_light
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.ring import Orchestra, excerpt
@@ -91,27 +90,6 @@ EVENTS = tune()
 def bursts():
     """The two long hammered words of each verse: [(verse, 0|1, t)]."""
     return [(e['v'], e['i'], e['t']) for e in EVENTS if e['ph'] == 'news']
-
-
-# The bells bounce from ball to ball. "News! News!" and "Joy! Joy!" burst out of all three, and the stripes turn as the house
-# chases.
-BALL_GLOW = [RED, GREEN]
-BALLS = [(0, balls.toll('Bel', [RED, GREEN], 0.8), balls.stars([RED, GREEN], 0.35, 0.5))]
-for _k, _v in enumerate(VERSES):
-    _look = [(balls.toll('Mel', [RED, GREEN], 0.6, turn=True), balls.stars([RED, GREEN], 0.4, 0.55)), (balls.spin([RED, WHITE, GREEN, WHITE], 'Mel', 8, 0.5),),
-             (balls.ripple('Mel', [RED, GREEN]), balls.snow(WHITE, 0.14))][_k]
-    BALLS += [(BAR[_v] - 0.3, *_look, balls.shower('Mel', WHITE, 0.2)),
-              (BAR[_v + 2] - 0.3, balls.halves('Mel', RED, GREEN), balls.shower('Mel', WHITE, 0.2)),
-              (BAR[_v + 4] - 0.3, *_look, balls.shower('Mel', WHITE, 0.25))]
-    for _p, _m in (('news', balls.burst('Mel', [RED, GREEN], 0.8)), ('l4', balls.climb('Mel', [GREEN, WHITE, RED], fill=0.5)),
-                   ('l6', balls.rows('Mel', [RED, WHITE, GREEN, WHITE])), ('r1', balls.burst('Mel', [GREEN, RED, WHITE], 0.6, turn=True))):
-        _at = [e['t'] for e in EVENTS if e['v'] == _k and e['ph'] == _p]
-        if _at:
-            BALLS += [(min(_at) - 0.02, _m, balls.stars([RED, GREEN], 0.4, 0.55), balls.shower('Mel', WHITE, 0.45 if _p in ('news', 'r1') else 0.2),
-                       *([balls.trio('together')] if _p == 'news' else []))]
-BALLS += [(BAR[LIFT], balls.rise([RED, WHITE, GREEN], WHITE), balls.glitter(WHITE, 0.12)),
-          (BAR[TAG], balls.toll(balls.beats(BAR, TAG, 2), [RED, GREEN], 0.8), balls.glitter(WHITE, 0.10)),
-          (BAR[LAST], balls.burst([BAR[LAST]], [WHITE], 1.2), balls.gather([RED, GREEN], 0.85, 1.0), balls.glitter(WHITE, 0.14))]
 
 
 def render(G, seed=25):

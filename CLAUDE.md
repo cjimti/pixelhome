@@ -47,14 +47,13 @@ pixel and time so renders stay deterministic. A lit run should have texture, not
 
 ## Glitter balls (`pixelhome/balls.py`)
 
-Three balls (84 px each, on stakes in front of the porch: left, middle, right) follow the house's pixels in every FSEQ; `render()` still returns only the house.
-A sequence choreographs them with `BALLS = [(seconds, move, ...), ...]` and `BALL_GLOW = [colours]` before `render()`, built from
-its own bars, parts and colours; without a sheet they follow the roofline behind them. In every
-show all three also land on the house's biggest hits (`accents()`, `strike()`), found from the rendered frames. Every Christmas and Messiah piece has its own
-sheet. They are a trio, not three copies: each has its own colour, and they pass notes along, answer each other and hit together at
-the peaks (`conduct()` chooses by phrase, `balls.trio(mode)` in a cue overrides). A ball may go dark between notes, up to about two
-seconds, then a low glow comes up. A whole ball stays at 50% PWM or less, and 80-90% is
-only for single-pixel sparkles. `homes/cjimti/GLITTER-BALLS.md` › What they play has the rest.
+Three balls (84 px each, on stakes in front of the porch: left, middle, right) follow the house's pixels in every FSEQ; `render()`
+returns only the house, and a sequence says nothing about the balls. `part()` makes them from the rendered frames: each plays its own
+stretch of roofline (left: Left and Porch Left; middle: Porch Front; right: Porch Right and Right), a cup to a pixel, in the same
+frame and the same colour, and swells when that stretch gets brighter or steps to a new pattern. They never have notes, colours or
+timing of their own: choreography written from the score instead of the house looked random beside it (December 2026). To change
+what the balls do, change what the house does there. A whole ball stays at 50% PWM or less, and 80-90% is only for single-pixel
+sparkles. `homes/cjimti/GLITTER-BALLS.md` › What they play has the rest.
 
 ## Rules that matter
 

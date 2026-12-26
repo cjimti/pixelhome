@@ -21,7 +21,6 @@ and timed into away_in_a_manger.score.json): a harp rocking in eighths under the
 low flute, then oboe and violins with horns beneath, cellos holding the bass and a soft glockenspiel on the stars.
 render() and score() read the same notes."""
 import numpy as np
-from pixelhome import balls
 from pixelhome.carols import House, bar_finder, bar_times, part, porch_light, sections
 from pixelhome.fx import DT, hexc, light, nframes, perc, smoothstep
 from pixelhome.ring import Orchestra, excerpt
@@ -56,23 +55,6 @@ def sec(t):
 def stars_bars():
     """When the stars look down: "The stars in the bright sky looked down where he lay" in each verse."""
     return [(BAR[b + 8], BAR[b + 10]) for b in (V1, V2, V3)]
-
-
-# The balls rock like cradles, light swaying side to side once a bar, red and green by turns; the stars look down over them
-# and slide away, and a small red glow stays inside.
-BALL_GLOW = [RED, GREEN]
-_rock = lambda bar, cols, lv: balls.toll(balls.beats(BAR, bar, 1), cols, 2.2, lv)
-_stars = lambda: (balls.snow(STAR, 0.14, 0.3, 0.85), balls.ember([MANGER], 0.9))
-BALLS = [(0, balls.ember([MANGER], 0.9)),
-         (BAR[V1], balls.gather([RED, GREEN], 0.8, 0.0, 1.0, BAR[V1 + 8] - BAR[V1]), balls.ember([MANGER], 0.8, 'Mel')),
-         (BAR[V1 + 8], *_stars()), (BAR[V1 + 12], _rock(V1, [RED, GREEN], 0.8), balls.bulbs([RED, GREEN], 0.55, 'Mel')),
-         (BAR[V2], balls.orbit([GREEN, RED], BAR[2] - BAR[1], 2, 0.3, 0.9, 2.2), balls.bulbs([RED, GREEN], 0.5)),
-         (BAR[V2 + 8], *_stars()), (BAR[V2 + 12], _rock(V1, [GREEN, RED], 0.85), balls.bulbs([RED, GREEN], 0.55, 'Mel')),
-         (BAR[LIFT], balls.rise([RED, STAR, GREEN], STAR, 0.8)),
-         (BAR[V3], balls.climb('Mel', [RED, STAR, GREEN], tau=2.0, lv=0.9), balls.bulbs([RED, GREEN], 0.6), balls.glitter(STAR, 0.02, 2.0)),
-         (BAR[V3 + 8], *_stars(), balls.stars([STAR], 0.25, 0.8, 0.5)),
-         (BAR[V3 + 12], balls.halves(balls.beats(BAR, V3, 1), RED, GREEN, 0.8, 2.0), balls.glitter(STAR, 0.02, 2.0)),
-         (BAR[TAG], balls.ember([MANGER], 0.9), balls.stars([STAR], 0.2, 0.7, 0.4))]
 
 
 def render(G, seed=20):

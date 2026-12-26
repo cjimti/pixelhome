@@ -20,7 +20,6 @@ violins an octave below as Prout prints them, the drone on cellos and basses.
 
 render() and score() both read the notes from the excerpt."""
 import numpy as np
-from pixelhome import balls
 from pixelhome.carols import House
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.oratorio import Onsets, cycle, finish, from_porch, over
@@ -64,21 +63,6 @@ PINK = hexc('#ff3080')
 FIRE = [hexc('#ff2800'), hexc('#ff7800'), hexc('#ffc030')]
 HILLS = {'green': [EMERALD, TEAL, LIME, FOREST], 'heather': [PURPLE, MAGENTA, PLUM, hexc('#ff4080')],
          'minor': [BLUE, INDIGO, CYAN, PLUM]}
-
-
-# Fireflies and hills: the first violins' notes flit over the tree's ball in gold, the seconds' over Right's in pink, and the
-# shepherds' fire burns in the porch ball on the drone.
-BALL_GLOW = [EMERALD, TEAL]
-_flies = lambda d: (balls.shower('Vn1', GOLD, d, 0.6, who='t'), balls.shower('Vn2', PINK, d, 0.6, who='r'))
-_fire = lambda lv, h: balls.fire(FIRE, lv, h, 'Bassi', who='p')
-_hills = lambda cols, lv=0.7: balls.glow(cols, lv, BEAT * 4, 0.9, who='tr')
-BALLS = [(0, _hills([EMERALD, TEAL, LIME]), _fire(0.75, 0.7), *_flies(0.18), balls.ripple('Vn1', [LIME], speed=1.4, tau=1.0, lv=0.75, who='t'), balls.trio('swell')),
-         (T_MID, _hills([PURPLE, MAGENTA, PLUM]), _fire(0.8, 0.8), *_flies(0.22), balls.trio('answer')),
-         (T_CRESC, _hills([MAGENTA, PURPLE], 0.85), _fire(0.95, 1.0), *_flies(0.4), balls.glitter(GOLD, 0.05), balls.trio('wave')),
-         (T_MINOR, balls.snow(CYAN, 0.16, 0.6, who='tr'), _hills([BLUE, INDIGO], 0.6), _fire(0.7, 0.6), balls.trio('swell')),
-         (T_DIM, _hills([EMERALD, TEAL, LIME]), _fire(0.8, 0.8), *_flies(0.22), balls.ripple('Vn1', [LIME], speed=1.4, tau=1.0, lv=0.75, who='t')),
-         (T_CLOSE, balls.toll(balls.every(BEAT, T_CLOSE), [LIME, EMERALD, GOLD], 1.0, turn=True), _hills([EMERALD, LIME], 0.65), _fire(0.8, 0.8), *_flies(0.2)),
-         (END - 3.0, balls.ripple(balls.every(1.0, END - 3.0), [GOLD, LIME], speed=1.4, tau=1.4), balls.glow([EMERALD, GOLD], 0.7), balls.glitter(GOLD, 0.05))]
 
 
 def render(G, seed=13):

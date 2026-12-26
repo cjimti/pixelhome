@@ -16,7 +16,6 @@ The music is our arrangement of Gruber's tune (silent_night.notes, transcribed t
 silent_night.score.json): a harp rocking in eighths under the tune on flute, then violins, then oboe with horns, a
 cello holding the bass, and a glockenspiel on the last line. render() and score() read the same notes."""
 import numpy as np
-from pixelhome import balls
 from pixelhome.carols import House, bar_finder, bar_times, decay, part, porch_light, sections
 from pixelhome.fx import DT, Flicker, hexc, light, nframes, smoothstep
 from pixelhome.sparkle import Glitter, Twinkle
@@ -43,18 +42,6 @@ CORE = hexc('#ffd890')
 STAR = hexc('#e8f0ff')
 GLOW = hexc('#ffc060')
 WARM = hexc('#ffd8a8')
-
-
-# The balls are lanterns, a candle breathing inside each. In the second verse gold drifts down them from the star, in the
-# third they shimmer all over, and they end as they began.
-BALL_GLOW = [FLAME, GLOW]
-BALLS = [(0, balls.candle([FLAME, CORE], 0.6, 'Mel'), balls.stars([STAR], 0.10, 0.5, 0.35), balls.trio('swell')),
-         (BAR[V1 + 8], balls.candle([FLAME, CORE], 0.65, 'Mel'), balls.stars([STAR], 0.22, 0.7, 0.4)),
-         (BAR[V2], balls.candle([FLAME, CORE], 0.6, 'Mel'), balls.snow(GLOW, 0.12, 0.28, 0.75)),
-         (BAR[LIFT], balls.rise([FLAME, GLOW, WARM], CORE, 0.75)),
-         (BAR[V3], balls.glow([GLOW, WARM, FLAME], 0.75, 8.0), balls.stars([STAR, WARM], 0.35, 0.95, 0.5), balls.glitter(CORE, 0.012, 1.5)),
-         (BAR[V3 + 8], balls.ripple([BAR[_b] for _b in range(V3 + 8, TAG)], [CORE], lv=0.9, speed=0.9, tau=2.0), balls.stars([STAR, GLOW], 0.35, 0.8, 0.5)),
-         (BAR[TAG], balls.candle([FLAME, CORE], 0.55), balls.stars([STAR], 0.10, 0.5, 0.35))]
 
 
 def render(G, seed=5):

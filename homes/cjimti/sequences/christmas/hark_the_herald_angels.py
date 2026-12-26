@@ -26,7 +26,6 @@ and timed into hark_the_herald_angels.score.json), with our own harmony: an orga
 on every "Hark!", the tune on horns, then violins with flute, then trumpets with the whole orchestra, with timpani and a
 tubular bell on every "Glory". render() and score() read the same notes."""
 import numpy as np
-from pixelhome import balls
 from pixelhome.carols import House, bar_finder, bar_times, organ, part, porch_light, sections
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.sparkle import Firework, Glitter, Twinkle, comet, dissolve, rank, ring
@@ -94,22 +93,6 @@ EVENTS = events()
 LINES = {}
 for _e in EVENTS:
     LINES.setdefault((_e[3], _e[2]), []).append(_e)
-
-
-# Herald trumpets: every "Hark" is a ripple of red and green up the balls, every "Glory" a gold burst from the inside, and
-# "Joyful, all ye nations" sets them spinning.
-BALL_GLOW = [RED, GOLD]
-BALLS = [(0, balls.ripple('Mel', [GOLD, RED, GREEN]), balls.shower('Mel', WHITE, 0.3))]
-for _k, _v in enumerate(VERSES):
-    _hark = [balls.ripple('Mel', [RED, GREEN]), balls.toll('Mel', [RED, GREEN], 0.6), balls.climb('Mel', [RED, GOLD, GREEN])][_k]
-    BALLS += [(BAR[_v], _hark, balls.shower('Mel', GOLD, 0.25)),
-              (BAR[_v + 2], balls.burst('Mel', [GOLD, RED, GREEN], 0.7), balls.stars([RED, GREEN], 0.45, 0.6), balls.shower('Mel', GOLD, 0.4)),
-              (BAR[_v + 4], balls.gather([RED, GREEN], 0.85, 0.05, 1.0), balls.shower('Mel', WHITE, 0.25)),
-              (BAR[_v + 8], balls.spin([RED, WHITE, GREEN, WHITE], 'Mel', 8, 0.6), balls.glitter(GOLD, 0.06)),
-              (BAR[_v + 12], balls.halves('Mel', RED, GREEN), balls.shower('Mel', WHITE, 0.3)),
-              (BAR[_v + 16], _hark, balls.glitter(GOLD, 0.08)),
-              (BAR[_v + 18], balls.burst('Mel', [GOLD, WHITE], 0.9), balls.glow([GOLD, RED], 0.6), balls.shower('Mel', GOLD, 0.6), balls.trio('together'))]
-BALLS += [(BAR[LIFT], balls.rise([GREEN, RED, GOLD], WHITE), balls.glitter(WHITE, 0.12))]
 
 
 def render(G, seed=11):

@@ -28,7 +28,6 @@ violins and flutes, then trumpets, then everyone, every short note on the player
 bell the lights strike sounds on the tubular bells, and the third verse adds timpani and cymbals. render() and score()
 read the same notes."""
 import numpy as np
-from pixelhome import balls
 from pixelhome.carols import House, bar_finder, bar_times, part, porch_light
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.sparkle import Glitter, Twinkle, comet, ring
@@ -217,20 +216,6 @@ def peal_pos(H, v, f):
     if v == 1:                                      # out from the porch both ways
         return [P - f * (P - a0), P + f * (L - P)]
     return [a0 + f * (P - a0), L - f * (L - P)]     # in from both wing ends to the porch
-
-
-# Three bells in the peal. Ding, dong goes from ball to ball, each one swinging its light; the long Gloria runs round and up
-# them, and Hosanna rings out of the middle.
-BALL_GLOW = [RED, GREEN]
-BALLS = [(0, balls.toll('Bel', [RED, GREEN], 0.8, turn=True), balls.stars([RED, GREEN], 0.35, 0.5))]
-for _k, _v in enumerate(VERSES):
-    BALLS += [(BAR[_v], balls.toll('Mel', [RED, GREEN, GOLD], 0.9, turn=True), balls.stars([RED, GREEN], 0.35, 0.55), balls.shower('Mel', WHITE, 0.25)),
-              (BAR[_v + 8], [balls.spin([RED, WHITE, GREEN, WHITE], 'Mel', 8, 0.8), balls.climb('Mel', [GREEN, GOLD, RED], fill=0.5),
-                             balls.rows('Mel', [RED, GOLD, GREEN, GOLD])][_k], balls.shower('Mel', WHITE, 0.25)),
-              (BAR[_v + 14], balls.burst('Mel', [RED, GREEN], 0.8), balls.stars([RED, GREEN], 0.45, 0.6), balls.shower('Mel', GOLD, 0.5))]
-BALLS += [(BAR[LIFT], balls.rise([GREEN, RED, GOLD], WHITE), balls.glitter(WHITE, 0.12)),
-          (BAR[TAG], balls.toll(balls.beats(BAR, TAG, 4), [RED, GREEN], 0.8), balls.glitter(WHITE, 0.10)),
-          (BAR[LAST], balls.burst([BAR[LAST]], [GOLD], 1.4), balls.gather([RED, GREEN], 0.85, 1.0), balls.glitter(WHITE, 0.15))]
 
 
 def render(G, seed=21):

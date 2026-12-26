@@ -29,7 +29,6 @@ bells, flutes over strings, full strings, and trumpets with the whole band in th
 players' recorded staccato or spiccato. The sea washes in under the opening and the swell. render() and score() read
 the same notes."""
 import numpy as np
-from pixelhome import balls
 from pixelhome.carols import House, bar_finder, bar_times, part, porch_light
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.sparkle import Firework, Glitter, Twinkle, comet, rank, ring
@@ -166,28 +165,6 @@ def fleet(H, t):
         u = smoothstep(81, 88.5, x)
         pos = [(P - 55) * (1 - u) + H.mid('Left') * u, P, (P + 55) * (1 - u) + H.mid('Right') * u]
     return pos, vis
-
-
-# The balls are three ships' lanterns on the sea: blue swell rolling up them with froth on it, a white sail and gold lamp on
-# each, bells on "all the bells on earth", and gold sunrise every "Christmas day in the morning".
-BALL_GLOW = [BLUE, SAIL * 0.6]
-_sea = lambda lv=0.7: balls.spin([BLUE, BLUE * 0.35, WHITE * 0.7, BLUE], balls.beats(BAR, 1, 2), 4, 1.6, soft=0.8, lv=lv, accent=0.2)
-BALLS = [(0, _sea(0.6), balls.glitter(WHITE, 0.03))]
-for _k, (_n, _b) in enumerate(SECTIONS):
-    if _n == 'sea':
-        continue
-    _look = {'v1': (balls.toll('Mel', [SAIL, LAMP], 0.5, turn=True), _sea()), 'v2': (balls.ember([LAMP], 1.0, 'Mel', cups=0.7), _sea(0.55)),
-             'v3': (balls.toll('Mel', [WARM, LAMP], 0.6, who='p'), _sea()), 'band': (_sea(0.95), balls.shower('Mel', WHITE, 0.4)),
-             'v4': (balls.orbit([SAIL], 1.3, 2, 0.4), _sea(0.6)), 'v5': (balls.candle([GOLD, LAMP], 0.85, 'Mel'), balls.glow([BLUE], 0.55)),
-             'v6': (balls.toll(balls.beats(BAR, 55, 2), [SAIL, BLUE, GOLD], 0.9), balls.shower('Mel', WHITE, 0.2)),
-             }.get(_n, (balls.climb('Mel', [BLUE, WHITE, GOLD], fill=0.5), balls.shower('Mel', WHITE, 0.25 + 0.03 * _k)) if _k % 2
-                   else (_sea(0.9), balls.burst('Mel', [SAIL, GOLD], 0.4, turn=True), balls.shower('Mel', GOLD, 0.3)))
-    BALLS += [(BAR[_b], *_look)]
-for _k, (_a, _z) in enumerate(MORNINGS):
-    _next = max((q for q in BALLS if q[0] <= _a), key=lambda q: q[0])
-    BALLS += [(_a, balls.rise([GOLD, LAMP, SAIL], SAIL, 0.9, over=_z - _a), _sea(0.5), balls.shower('Mel', GOLD, 0.35))]
-    if not any(_z - 0.7 < q[0] < _z + 0.7 for q in BALLS) and _z < D - 3:
-        BALLS += [(_z, *_next[1:])]
 
 
 def render(G, seed=22):

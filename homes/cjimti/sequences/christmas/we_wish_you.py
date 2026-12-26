@@ -21,7 +21,6 @@ we_wish_you.score.json): a waltzing band, tuba and pizzicato on the oom, piano a
 on violins, then clarinet, oboe and bassoon, trumpets for the stamping verse and everyone for the last.
 render() and score() read the same notes."""
 import numpy as np
-from pixelhome import balls
 from pixelhome.carols import House, bar_finder, bar_times, by_bar, decay, onsets, part, porch_light, sections
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.ring import Orchestra, excerpt
@@ -94,22 +93,6 @@ def events():
 
 
 EVENTS = events()
-
-
-# The balls are party lights: a waltz turning a third at a time in the verses, fireworks on every New Year, and in the
-# refrain the good tidings climb them.
-BALL_GLOW = [RED, GREEN]
-BALLS = [(0, balls.toll('Mel', [RED, GREEN], 0.4, turn=True), balls.glitter(WHITE, 0.05))]
-for _k, _v in enumerate(VERSES):
-    _a, _b = (GREEN, RED) if _k % 2 else (RED, GREEN)
-    BALLS += [(BAR[_v], balls.spin([_a, WHITE, _b], balls.beats(BAR, _v, 3), 6), balls.shower('Mel', WHITE, 0.2)),
-              (BAR[_v + 6], balls.burst('Mel', [_a, GOLD], 0.6), balls.stars([_b], 0.4, 0.5), balls.shower('Mel', GOLD, 0.5), balls.trio('together', cols=[RED, GREEN, GOLD]))]
-    if _k < 4:
-        BALLS += [(BAR[_v + 8], balls.climb('Mel', [GREEN, WHITE, RED]), balls.glitter(WHITE, 0.05), balls.trio('answer')),
-                  (BAR[_v + 14], balls.burst('Mel', [GOLD, _b], 0.6), balls.shower('Mel', WHITE, 0.5))]
-BALLS += [(BAR[LIFT], balls.rise([RED, GREEN], WHITE), balls.glitter(WHITE, 0.12)),
-          (BAR[VERSES[4] + 8], balls.spin([RED, WHITE, GREEN, WHITE], balls.beats(BAR, 75, 3), 8, 0.8), balls.glitter(WHITE, 0.12)),
-          (BAR[LAST], balls.burst([BAR[LAST]], [GOLD], 1.2), balls.glitter([RED, GREEN, WHITE], 0.25))]
 
 
 def render(G, seed=4):

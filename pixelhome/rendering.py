@@ -29,16 +29,15 @@ def frames(s, home, module=None):
     return out
 
 
-def with_balls(s, home, module, out):
+def with_balls(s, home, out):
     """The house's frames with the glitter balls' after them, (F, N + home.ball_pixels, 3)."""
-    return np.concatenate([out, balls.part(module, s, home, out)], 1) if home.ball_pixels else out
+    return np.concatenate([out, balls.part(home, out, s.kind, s.playlist == 'daytime')], 1) if home.ball_pixels else out
 
 
 def write(s, home, dest):
     """Render a sequence into dest/ as seq.fseq, seq.png and meta.json."""
     t0 = time.time()
-    module = s.load()
-    data = with_balls(s, home, module, frames(s, home, module))
+    data = with_balls(s, home, frames(s, home))
     data = to_bytes_dithered(data) if s.kind == 'ambient' else to_bytes(data)
     step = int(round(DT * 1000))
     fseq.write(os.path.join(dest, 'seq.fseq'), data, step)

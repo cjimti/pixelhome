@@ -12,7 +12,6 @@ landing as the gold meets in the middle."""
 import os
 
 import numpy as np
-from pixelhome import balls
 from pixelhome.fx import DT, Flicker, hexc, light, smoothstep
 from pixelhome.intermission import MARKS, SECONDS, countdown
 from pixelhome.ring import Orchestra, excerpt
@@ -29,18 +28,6 @@ NIGHT = hexc('#14204a')                     # the bed
 GOLD = hexc('#ffb020')                      # the fill
 EDGE = hexc('#fff2c8')                      # its bright front, white-gold
 STAR = hexc('#fff4e0')
-
-
-# The balls keep the time one after another: the tree's fills with gold from the bottom, then the porch's, then Right's, each over
-# a third of the wait. The one that is filling is the brightest; the full ones breathe gold and the ones to come are night
-# blue with stars. All three swell for the last call.
-BALL_GLOW = [NIGHT * 2, GOLD]
-BALLS = []
-for _k in range(3):
-    BALLS += [(FULL * _k / 3, balls.rise([GOLD, GOLD, EDGE], EDGE, 0.85, over=FULL / 3, who='tpr'[_k]),
-               *([balls.glow([GOLD, EDGE], 0.5, 6.0, who='tpr'[:_k])] if _k else []),
-               *([balls.stars([STAR], 0.16, 0.7, 0.35, who='tpr'[_k + 1:]), balls.glow([NIGHT * 2], 0.42, 9.0, who='tpr'[_k + 1:])] if _k < 2 else []))]
-BALLS += [(FULL, balls.burst([FULL], [EDGE], 2.5, 0.9), balls.glow([GOLD, EDGE], 0.7, 4.0), balls.stars([STAR], 0.25, 0.8, 0.5))]
 
 
 def render(G, seed=16):

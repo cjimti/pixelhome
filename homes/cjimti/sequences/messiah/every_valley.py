@@ -24,7 +24,6 @@ it; the tenor's line on violins and an oboe.
 
 render() and score() both read the notes from the excerpt."""
 import numpy as np
-from pixelhome import balls
 from pixelhome.carols import House
 from pixelhome.fx import DT, hexc, light, nframes, smoothstep
 from pixelhome.oratorio import Onsets, cycle, finish, from_porch, over, rings
@@ -80,26 +79,6 @@ def ground(h):
     i = np.minimum(x.astype(int), len(MAP) - 2)
     w = (x - i)[:, None]
     return MAP[i] * (1 - w) + MAP[i + 1] * w
-
-
-# Each ball is a little world: blue valleys at the bottom, green slopes, gold tops and snow at the pole. "Exalted" fills it with
-# land, "made low" drops it, "crooked" breaks it into zig-zags and "straight" and "plain" smooth it out.
-BALL_GLOW = [GREEN, BLUE]
-_world = [BLUE, BLUE, GREEN, GREEN, GOLD, SNOW]
-_zig = lambda: balls.halves(balls.every(BEAT / 2, 0), RED, GOLD)
-BALLS = [(0, balls.climb('Vn1', _world, fill=0.6), balls.glow([BLUE, GREEN], 0.6), balls.shower('Vn1', SNOW, 0.12)),
-         (TEN[0][0], balls.ripple('Tenor', [GOLD, SUN]), balls.glow([VIOLET, BLUE, TEAL], 0.65)),
-         (T_MELISMA0, balls.rise(_world, SUN, 0.95), balls.shower('Tenor', SUN, 0.2)),
-         (T_MELISMA1, balls.climb('Vn1', _world, fill=0.75), balls.glitter(SUN, 0.06)),
-         (T_MOUNTAIN, balls.burst('Tenor', [RED, SNOW], 0.5), balls.glow([ORANGE, RED], 0.6), balls.shower('Tenor', SNOW, 0.4)),
-         (T_LOW, balls.rise([GREEN, GOLD, RED], SUN, 0.95, down=True, over=3.4), balls.shower('Tenor', GOLD, 0.25)),
-         (T_CROOK, _zig(), balls.glitter(SNOW, 0.05)),
-         (T_STRAIGHT, balls.burst([T_STRAIGHT], [SUN], 1.2), balls.glow([GOLD], 0.8)),
-         (T_ROUGH, balls.toll('Tenor', ROCKS, 0.35, turn=True), balls.bulbs(ROCKS, 0.7, 'Vn1')),
-         (T_PLAIN, balls.spin([GREEN, LIME, GOLD, LIME], balls.every(BEAT, T_PLAIN), 4, 0.0, soft=1.0, accent=0.1), balls.glitter(SUN, 0.05)),
-         (T_CHORDS, _zig(), balls.glitter(SNOW, 0.08)),
-         (T_ADAGIO, balls.climb('Tenor', [GREEN, LIME, GOLD, SUN], tau=2.0, fill=0.7), balls.glitter(GOLD, 0.03)),
-         (T_CODA, balls.spin([BLUE, GREEN, GOLD, SNOW], balls.every(BEAT, T_CODA), 8, 0.6), balls.glitter(SUN, 0.10))]
 
 
 def render(G, seed=3):
