@@ -134,10 +134,15 @@ FSEQ effects (`FSEQ Effect Start`) didn't reach the balls while a playlist was p
 the roofline, not a part of their own:
 
 - **Each has a stretch of the house**: the left ball plays Left and Porch Left, the middle one Porch Front, the right one Porch
-  Right and Right. A cup shows one pixel of its stretch, laid out left to right as the street sees it, in the same frame and the same
-  colour. A chase along the eaves runs across the balls; a call on Left answered on Right goes from the left ball to the right one.
-- **They hit when the house hits**: a ball swells on the frame its stretch gets brighter or steps to a new pattern, and settles to
-  about 40% between.
+  Right and Right. A cup shows one pixel of its stretch, in the same frame and the same colour, and the ball is as bright as its
+  stretch is.
+- **The sphere gives it a shape** (`LOOKS`): the stretch goes round the equator, so a chase orbits the ball; round it with a twist, a
+  barber's pole; bottom to top, in rings that climb; or out from the seam to both poles, for what spreads out from the porch. The look
+  changes only where the house changes, and suits the way the house is moving. Where the house holds a pattern still, each of its hits
+  turns the ball a notch.
+- **It fills when the house fills**: while a run of light grows along the eaves, the ball fills from the bottom with it.
+- **It hits when the house hits**: a ball swells on the frame its stretch gets brighter or steps to a new pattern, from the inside
+  and the seam out to the poles, and settles to about 40% between.
 - **When its stretch is dark** for more than about a second while the rest of the house plays, a ball shows the whole front of
   the house instead. When the house is dark, so are they.
 

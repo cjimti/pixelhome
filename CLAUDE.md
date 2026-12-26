@@ -50,7 +50,8 @@ pixel and time so renders stay deterministic. A lit run should have texture, not
 Three balls (84 px each, on stakes in front of the porch: left, middle, right) follow the house's pixels in every FSEQ; `render()`
 returns only the house, and a sequence says nothing about the balls. `part()` makes them from the rendered frames: each plays its own
 stretch of roofline (left: Left and Porch Left; middle: Porch Front; right: Porch Right and Right), a cup to a pixel, in the same
-frame and the same colour, and swells when that stretch gets brighter or steps to a new pattern. They never have notes, colours or
+frame, colour and brightness. The house says when, what colour and which way; the sphere says what shape (`LOOKS`: orbit, spiral,
+climb, bloom; it turns a notch on the house's hits, fills when a run fills, and bursts from the inside out). They never have notes, colours or
 timing of their own: choreography written from the score instead of the house looked random beside it (December 2026). To change
 what the balls do, change what the house does there. A whole ball stays at 50% PWM or less, and 80-90% is only for single-pixel
 sparkles. `homes/cjimti/GLITTER-BALLS.md` › What they play has the rest.
