@@ -38,3 +38,9 @@ npx wrangler secret put PUSH_TOKEN < ~/.config/pixelhome/live-token
 `install_pi.py` installs over FPP's API (upload to the scripts folder, then "Run Script"); run it again to
 update the Pi after changing `pi/pixelhome-live.py`. On the Pi: `systemctl status pixelhome-live`.
 Locally: `npx wrangler dev --port 8788` with `PUSH_TOKEN=...` in `.dev.vars`.
+
+## Starting each song on its first note
+
+The page works out the next song itself (`following()` in `site/live/live.js`: the set in catalog order, then the schedule), downloads
+its lights and music while the current one plays, and starts it when the current one ends. The house's report, about a second later,
+confirms it or puts it right. Before this, a phone waited for the report and then for 5 to 7 MB of lights, and the music came in five seconds late.

@@ -147,8 +147,15 @@
 
   // ---------- sequence data ----------
   const cache = new Map();
-  async function loadPng(url) {
+  function loadPng(url) {              // one download however many ask, and tried again if it failed
     if (cache.has(url)) return cache.get(url);
+    const p = readPng(url);
+    cache.set(url, p);
+    p.catch(() => { if (cache.get(url) === p) cache.delete(url); });
+    while (cache.size > 2) cache.delete(cache.keys().next().value);   // this song and the next
+    return p;
+  }
+  async function readPng(url) {
     const res = await fetch(url);
     if (!res.ok) throw new Error(res.status);
     const bmp = await createImageBitmap(await res.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
@@ -164,8 +171,6 @@
     for (let i = 0, j = 0; i < rgba.length; i += 4, j += 3) {
       out[j] = rgba[i]; out[j + 1] = rgba[i + 1]; out[j + 2] = rgba[i + 2];
     }
-    cache.set(url, out);
-    while (cache.size > 2) cache.delete(cache.keys().next().value);
     return out;
   }
 
@@ -173,11 +178,33 @@
   function find(name) {
     for (const s of home.sequences) {
       if (s.fseqName === name)
-        return { key: s.id, meta: s, data: ROOT + s.data, frames: s.frames, fps: s.fps, audio: s.audio && ROOT + s.audio, lut: s.kind === 'ambient' ? LUT_NIGHT : LUT_SHOW };
+        return { key: s.id, fseq: name, meta: s, data: ROOT + s.data, frames: s.frames, fps: s.fps, audio: s.audio && ROOT + s.audio, lut: s.kind === 'ambient' ? LUT_NIGHT : LUT_SHOW };
       if (s.introName && `${s.introName}.fseq` === name)
-        return { key: s.id + ' intro', meta: s, intro: true, data: ROOT + s.introData, frames: s.introFrames, fps: 40, audio: ROOT + s.introAudio, lut: LUT_SHOW };
+        return { key: s.id + ' intro', fseq: name, meta: s, intro: true, data: ROOT + s.introData, frames: s.introFrames, fps: 40, audio: ROOT + s.introAudio, lut: LUT_SHOW };
     }
     return null;
+  }
+
+  // What the house plays after w, worked out as the build and the player do (the set in catalog order, then the
+  // schedule's next block), so it can be downloaded ahead. sure: it follows straight on, inside the same set.
+  // null when it can't be known; a wrong guess only costs a download, since the house's own report always wins.
+  function following(w) {
+    if (w.intro) return { w: find(w.meta.fseqName), sure: true };
+    const shows = (pl) => home.sequences.filter((s) => s.playlist === pl && s.kind === 'show' && s.audio);
+    const open = (s) => s && find(s.introName ? `${s.introName}.fseq` : s.fseqName);
+    const set = shows(w.meta.playlist), i = set.indexOf(w.meta), now = Date.now();
+    const blocks = SCHED ? SCHED.nights.flatMap((n) => n.blocks) : [];
+    const b = blocks.findIndex((x) => Date.parse(x.start) - 60e3 <= now && now < Date.parse(x.end));
+    if (w.meta.kind === 'intermission') return { w: open(set[0]), sure: true };
+    if (w.meta.kind !== 'show' || i < 0) return null;
+    const alone = b >= 0 && blocks[b].kind === 'show' && blocks[b].fseqName === w.fseq;    // an opener, or on the clock
+    if (!alone && i + 1 < set.length) return { w: open(set[i + 1]), sure: true };
+    if (b < 0) return null;
+    const secs = set.reduce((t, x) => t + x.frames / x.fps, 0);
+    if (!alone && blocks[b].plays > 1 && Date.parse(blocks[b].end) - now > secs * 900) return { w: open(set[0]), sure: true };
+    const x = blocks[b + 1];
+    if (!x || Date.parse(x.start) - Date.parse(blocks[b].end) > 5e3) return null;
+    return { w: x.kind === 'set' ? open(shows(x.playlist)[0]) : find(x.fseqName), sure: false };
   }
 
   // ---------- show times ----------
@@ -264,6 +291,9 @@
   let state = null, anchor = null, recv = 0;   // the last report, and when it arrived here
   let cur = null;                              // what is loaded and showing: find() plus data
   let wanted = null;                           // what the house is on (may still be loading)
+  let song = null;                             // the same, for the music, which doesn't wait for the lights
+  let nxt = null;                              // the song after it, downloading ahead: { w, sure, lights, url }
+  let turn = 0, turned = null;                 // the timer for the next song, and the last turn made: { from, to, at }
   const livePos = () => (anchor ? (anchor.ms + performance.now() - anchor.recv) / 1000 : 0);
 
   function setAccent(occ) {
@@ -281,6 +311,8 @@
   function dark(kicker, title, desc, on = false) {
     wanted = null;
     cur = null;
+    song = null;
+    clearTimeout(turn);
     colors.fill(0);
     pixelGeo.attributes.color.needsUpdate = true;
     if (balls) GlitterBalls.dark(balls);
@@ -291,8 +323,48 @@
     syncAudio();
   }
 
-  async function apply(st) {
-    state = st;
+  // Download the next song's lights and music while this one plays, so it can start on its first note.
+  function ahead() {
+    if (!cur || !song || cur.key !== song.key) return;                                // this one comes first
+    if (soundOn && song.audio && music.readyState < 4 && !music.ended) return;
+    const f = following(song);
+    if (!f || !f.w || f.w.key === song.key) return;
+    if (!nxt || nxt.w.key !== f.w.key) {
+      if (nxt && nxt.url && music.src !== nxt.url) URL.revokeObjectURL(nxt.url);
+      nxt = { w: f.w, sure: f.sure, lights: false, url: '', asked: false };
+      const n = nxt;
+      loadPng(f.w.data).then(() => { n.lights = true; }, () => { if (nxt === n) nxt = null; });
+    }
+    const n = nxt;
+    n.sure = f.sure;
+    if (soundOn && n.w.audio && !n.asked) {
+      n.asked = true;
+      fetch(n.w.audio).then((res) => { if (!res.ok) throw new Error(res.status); return res.blob(); })
+        .then((b) => { n.url = URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' })); if (nxt !== n) URL.revokeObjectURL(n.url); })
+        .catch(() => { n.asked = false; });
+    }
+  }
+  // The house's report of a new song takes up to a second and a half to get here. When the next song is certain and
+  // already here, start it when this one ends; the report then only confirms it.
+  const GAP = 0.05;                            // the player's pause between songs: 0.04 s measured
+  function planTurn() {
+    clearTimeout(turn);
+    if (!song) return;
+    const from = song, left = from.frames / from.fps + GAP - livePos();
+    if (left < -1 || left > 1200) return;
+    turn = setTimeout(() => {
+      if (song !== from || !nxt || !nxt.sure || !nxt.lights || (soundOn && nxt.w.audio && !nxt.url)) return;
+      turned = { from: from.key, to: nxt.w.key, at: performance.now() };
+      apply({ status: 'playing', seq: nxt.w.fseq, ms: 0 }, true);
+    }, Math.max(0, left * 1000));
+  }
+
+  async function apply(st, guess = false) {
+    if (!guess && turned && st.status === 'playing' && performance.now() - turned.at < 4000) {
+      const said = find(st.seq);
+      if (said && said.key === turned.from) return;      // sent just before the change
+    }
+    state = guess ? { ...st, age: state ? (state.age || 0) : 0 } : st;
     if (st.status === 'offline') return dark('Live', 'The house is offline', 'We can’t reach the lights right now. Keep this page open; it will join in when they’re back.');
     if (st.status !== 'playing') return dark('Live', 'The show is resting', `The lights are taking a break. Keep this page open; it will join in when the show starts again. ${nextLine()}`.trim());
     anchor = { ms: st.ms + (st.age || 0), recv: performance.now() };
@@ -305,10 +377,22 @@
       : w.meta.description;
     show(kind === 'intermission' ? 'Intermission' : 'Now playing', w.intro ? `${w.meta.title} Intro` : w.meta.title, desc, true,
       sets[w.meta.playlist]);
-    if (cur && cur.key === w.key) { syncAudio(); return; }
+    if (!song || song.key !== w.key) song = w;
+    planTurn();
+    if (cur && cur.key === w.key) {
+      // the first true report after a turn: if the guess was well out, line the music up once, while it is still starting
+      if (!guess && turned && turned.to === w.key && performance.now() - turned.at < 4000) {
+        turned = null;
+        if (audioClock() && Math.abs(livePos() - music.currentTime) > 0.4) { lockOn(); return; }
+      }
+      syncAudio();
+      return;
+    }
     if (wanted && wanted.key === w.key) return;   // already loading
     wanted = w;
-    msg('Loading the lights…');
+    if (nxt && nxt.w.key === w.key && nxt.lights) msg('');
+    else msg('Loading the lights…');
+    syncAudio();                                  // the music doesn't wait for the lights
     try {
       const data = await loadPng(w.data);
       if (wanted !== w) return;                   // the house moved on while this loaded
@@ -324,7 +408,7 @@
   const music = new Audio();
   music.preload = 'auto';
   window.pixelhomeBusy = () => !music.paused;               // update.js waits for a tap while the music plays
-  let soundOn = false, wake = null;
+  let soundOn = false, wake = null, playing = '';   // playing: the downloaded song's blob address, freed when it is done
   // the one case a song is lined up again: the phone's own sound already cut out (a stalled download), so a seek
   // as it comes back costs no new gap
   let stalled = false;
@@ -380,19 +464,24 @@
     stalled = false;
   }
   function syncAudio() {
-    if (!soundOn || !cur || !cur.audio) {
+    if (!soundOn || !song || !song.audio) {
       if (!music.paused) music.pause();
       return;
     }
-    if (music.dataset.key !== cur.key) {
-      music.dataset.key = cur.key;
-      music.src = cur.audio;
+    if (music.dataset.key !== song.key) {
+      const here = nxt && nxt.w.key === song.key ? nxt.url : '';
+      music.dataset.key = song.key;
+      music.src = here || song.audio;
+      if (playing) URL.revokeObjectURL(playing);
+      playing = here;
+      if (here) nxt.url = '';
       music.play().catch(blocked);
       lockOn();
       return;
     }
     if (locking) return;
-    if (music.paused && !music.ended) { lockOn(); return; }
+    // stopped, or a loop that has come round again
+    if (music.paused && (!music.ended || livePos() < music.duration - 5)) { lockOn(); return; }
     // mid-song, never a seek while the music is sounding: only once it has stalled and is playing again
     if (!stalled || music.seeking || music.readyState < 3) return;
     const at = livePos();
@@ -431,7 +520,7 @@
     track(soundOn ? 'live_sound_on' : 'live_sound_off', { sequence_id: cur ? cur.meta.id : '' });
     if (!soundOn) { lockId++; locking = false; music.pause(); return; }
     // this tap is what lets the phone play sound: start the element now, even before there's a song
-    if (cur && cur.audio) syncAudio();
+    if (song && song.audio) syncAudio();
     else {
       music.dataset.key = '';
       music.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
@@ -478,6 +567,7 @@
   // start each song's music, and notice a Pi that has gone quiet (it reports every 30 s playing, every minute idle)
   setInterval(() => {
     syncAudio();
+    ahead();
     if (!state || !recv || state.status === 'offline') return;
     const age = (state.age || 0) + performance.now() - recv;
     if (age > (state.status === 'playing' ? 90e3 : 180e3)) apply({ status: 'offline' });
@@ -485,7 +575,7 @@
 
   // ---------- drawing ----------
   function paint() {
-    if (!cur) return;
+    if (!cur || (song && song.key !== cur.key)) return;      // hold the last frame while the next lights load
     const at = audioClock() ? music.currentTime : livePos();
     const f = Math.max(0, Math.min(cur.frames - 1, Math.floor(at * cur.fps)));
     const d = cur.bytes, L = cur.lut;
