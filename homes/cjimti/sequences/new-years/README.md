@@ -1,7 +1,7 @@
 # New Year's on the roofline
 
 Seven shows with original music (`NY11`..`NY17`), an intermission (`NY18`) and an all-night loop (`NY08`), for the nights around
-December 31. The countdown itself, *Midnight*, is a playlist of its own next door
+December 31. The set is short, so its nights play it back to back and the schedule leaves the intermission out. The countdown itself, *Midnight*, is a playlist of its own next door
 (`homes/cjimti/sequences/midnight/`), so that it only plays when it is midnight somewhere. Ticket: #206.
 
 ## About the work

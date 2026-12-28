@@ -112,9 +112,10 @@ def wanted(dist, home):
 def night_playlist(blocks, by_name, names):
     """(name, description, items) of the FPP playlist that plays these blocks one after another."""
     sets = [b for b in blocks if b['kind'] == 'set']
+    count = sum(b.get('plays', 1) for b in sets)
     labels = list(dict.fromkeys(b['label'] for b in sets))
     openers = list(dict.fromkeys(by_name[b['fseqName']]['code'] for b in blocks if b['kind'] == 'show'))
-    name = (f"{' + '.join(labels)} Night ({len(sets)} set{'s' * (len(sets) != 1)})"
+    name = (f"{' + '.join(labels)} Night ({count} set{'s' * (count != 1)})"
             + (f" with {' '.join(openers)}" if openers else '')) if sets else f"On the Clock {' '.join(openers)}"
     items = []
     for b in blocks:
@@ -130,8 +131,8 @@ def night_playlist(blocks, by_name, names):
                               timecode='Default', duration=int(round(m['seconds']))))
         elif b['kind'] == 'set':
             with_intros = f"{b['label']} Music wIntros"
-            items.append(dict(type='playlist', enabled=1, playOnce=0,
-                              name=with_intros if with_intros in names else f"{b['label']} Music"))
+            items += [dict(type='playlist', enabled=1, playOnce=0,
+                           name=with_intros if with_intros in names else f"{b['label']} Music") for _ in range(b.get('plays', 1))]
         else:
             m = by_name[b['fseqName']]
             items.append(dict(type='both' if m.get('audioName') else 'sequence', enabled=1, playOnce=0,

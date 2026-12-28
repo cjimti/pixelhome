@@ -3,7 +3,8 @@
 Every set is its playlist's shows, each after its spoken intro, in catalog order; an intermission is the playlist's
 `intermission` sequence. A set may have an opener: one show (a sequence id) played after the set's intermission and
 straight before it, as Hanukkah's candle-lighting show opens a night's Judas Maccabaeus. A show can also start `at` a
-clock time (the midnight countdown): whatever was on ends there, and loops fill any gap before it. FPP takes a moment between items (measured at about 0.17 s on the cjimti player), which
+clock time (the midnight countdown): whatever was on ends there, and loops fill any gap before it. A short set can
+`repeat` back to back with no intermissions: one block, with how many times it `plays`. FPP takes a moment between items (measured at about 0.17 s on the cjimti player), which
 adds up over a night, so it is counted in.
 """
 import datetime as dt, importlib.util, os
@@ -120,6 +121,20 @@ def nights(home, metas):
                                        start=_iso(t), end=_iso(end), fseqName=m['fseqName']))
                     if 'at' in step:
                         blocks[-1]['clock'] = True              # FPP starts it on the second, not after what's before it
+                    if step.get('note'):
+                        blocks[-1]['note'] = step['note']
+                    t = end
+                    continue
+                if 'repeat' in step:            # one set over and over, no intermissions, as many times as fit before `until`
+                    pl = name(step['repeat'])
+                    if pl not in plen or not plen[pl]['set']:
+                        raise SystemExit(f'{home}/schedule.py: no shows with music in playlist {pl!r}')
+                    run = plen[pl]['set'] + GAP * (plen[pl]['items'] + 1)
+                    plays = int((_at(day, step['until'], tz) - t).total_seconds() // run)
+                    if plays < 1:
+                        raise SystemExit(f"{home}/schedule.py: {pl!r} doesn't fit before {step['until']} on {day}")
+                    end = t + dt.timedelta(seconds=run * plays)
+                    blocks.append(dict(info(pl), kind='set', plays=plays, start=_iso(t), end=_iso(end)))
                     if step.get('note'):
                         blocks[-1]['note'] = step['note']
                     t = end

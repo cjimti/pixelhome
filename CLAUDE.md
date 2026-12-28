@@ -81,7 +81,7 @@ rotation. It is built on `pixelhome/intermission.py`'s `countdown()`: the house 
 the porch, so the street can see how long is left; its score marks each minute and calls the street back at the
 finale (`MARKS`), at about -19 dBFS.
 `homes/<home>/schedule.py` says which sets play which nights at clock times (a set can have an `opener`, one show
-straight before it: Hanukkah's candle-lighting for the night) (and which loops keep the house lit
+straight before it: Hanukkah's candle-lighting for the night; a short set is a `repeat`, back to back with no intermissions) (and which loops keep the house lit
 by day and late at night: it is never dark). A step `dict(show=id, at='HH:MM:SS')` plays one show on the clock: it gets a playlist and schedule
 entry of its own, and the late loops fill the gap before it (New Year's Eve's *Midnight*, whose `LEAD` makes up for the player's start delay;
 `homes/cjimti/sequences/midnight/README.md`). The build works it out against the

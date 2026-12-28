@@ -795,7 +795,7 @@ def _home(out, built, by_pl, sched):
 </section>
 <section class="coming" id="coming"{'' if len(upcoming) > 1 else ' hidden'}>
   <h2>The coming nights</h2>
-  <p class="spec">Five-minute intermissions between sets. The house stays lit day and night; these are the shows.</p>
+  <p class="spec">The house stays lit day and night; these are the shows.</p>
   <div class="nights" data-fold="7">{rest}</div>
   <button class="more" type="button" hidden>Every night of the season</button>
 </section>

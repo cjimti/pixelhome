@@ -7,11 +7,12 @@ and again after them until DAY[0] the next morning. Clock times, not sunset, so 
 A night's `program` starts at `shows` and runs its steps in order, each straight after the last:
   dict(sets=[playlist, ...])                    those sets, once each
   dict(rotation=[playlist, ...], until='HH:MM')  the playlists take turns until the next set would end past `until`
+  dict(repeat=playlist, until='HH:MM')           one set back to back, no intermissions, as often as fits before `until`
   dict(sets=[playlist], opener=sequence id)       that set, opened by one show played straight before it
   dict(show=sequence id, at='HH:MM', until='HH:MM') one show over and over until `until` (past midnight as '25:00'),
                                                 from `at` if given, cutting short whatever was on
   dict(show=sequence id, at='HH:MM')             one show, once, starting on the clock; the late loops fill the gap before it
-A set is a playlist's shows, each after its spoken intro; every set but the night's first comes after its own
+A set is a playlist's shows, each after its spoken intro; every set but the night's first (and a `repeat`) comes after its own
 five-minute intermission (an opener plays after it). `note` labels a step's sets on the Live page ('Early show').
 With `each_night`, the nights take its entries in turn, and '{each}' in a step stands for that night's (a playlist,
 or anything else a step names, such as part of a sequence id).
@@ -21,7 +22,8 @@ TIMEZONE = 'America/Los_Angeles'
 DAY = ('07:00', '16:30')
 FAMILY = ['thanksgiving', 'chef-charlie']   # November's family sets, round again between the night's bigger sets
 
-NEW_YEARS_NIGHT = [dict(sets=['new-years'] * 24)]         # New Year's only, to about 11:30: no Christmas after the 26th
+# New Year's only, back to back: the set is eleven minutes, too short for five-minute intermissions
+NEW_YEARS_NIGHT = [dict(repeat='new-years', until='23:30', note='All evening')]
 
 
 NIGHTS = [
@@ -110,12 +112,12 @@ NIGHTS = [
     # New Year's Eve: the countdown on the clock twice, for New York's midnight at 9 pm and for ours. The show is 302 s
     # before zero (homes/cjimti/sequences/midnight/README.md)
     dict(dates=('2026-12-31', '2026-12-31'), shows='17:00', day='daytime', late='new-years',
-         program=[dict(sets=['new-years'] * 14),
+         program=[dict(repeat='new-years', until='20:54:58', note='Back to back'),
                   dict(show='midnight/midnight', at='20:54:58', note="New York's midnight"),
-                  dict(sets=['new-years'] * 10),
+                  dict(repeat='new-years', until='23:54:58', note='Back to back'),
                   dict(show='midnight/midnight', at='23:54:58', note='The countdown'),
                   # the party runs to 3 am, then the all-night loop as usual
-                  dict(sets=['new-years'] * 11)]),
+                  dict(repeat='new-years', until='27:00', note='Until 3 am')]),
     # The first week of January, to Twelfth Night
     dict(dates=('2027-01-01', '2027-01-06'), shows='17:00', day='daytime', late='new-years',
          program=NEW_YEARS_NIGHT),
