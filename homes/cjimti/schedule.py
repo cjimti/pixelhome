@@ -10,6 +10,7 @@ A night's `program` starts at `shows` and runs its steps in order, each straight
   dict(sets=[playlist], opener=sequence id)       that set, opened by one show played straight before it
   dict(show=sequence id, at='HH:MM', until='HH:MM') one show over and over until `until` (past midnight as '25:00'),
                                                 from `at` if given, cutting short whatever was on
+  dict(show=sequence id, at='HH:MM')             one show, once, starting on the clock; the late loops fill the gap before it
 A set is a playlist's shows, each after its spoken intro; every set but the night's first comes after its own
 five-minute intermission (an opener plays after it). `note` labels a step's sets on the Live page ('Early show').
 With `each_night`, the nights take its entries in turn, and '{each}' in a step stands for that night's (a playlist,
@@ -19,6 +20,9 @@ or anything else a step names, such as part of a sequence id).
 TIMEZONE = 'America/Los_Angeles'
 DAY = ('07:00', '16:30')
 FAMILY = ['thanksgiving', 'chef-charlie']   # November's family sets, round again between the night's bigger sets
+
+NEW_YEARS_NIGHT = [dict(sets=['new-years'] * 24)]         # New Year's only, to about 11:30: no Christmas after the 26th
+
 
 NIGHTS = [
     # the night before Halloween: loops only (the schedule started partway through it)
@@ -91,8 +95,8 @@ NIGHTS = [
                   dict(sets=['messiah'], note='Late show'),
                   dict(sets=['christmas']),
                   dict(sets=['christmas'])]),
-    # Christmas nights again after Hanukkah, through Christmas Day
-    dict(dates=('2026-12-12', '2026-12-25'), shows='17:00', day='daytime', late='hanukkah',
+    # Christmas nights again after Hanukkah, through the day after Christmas (which the schedule first left dark)
+    dict(dates=('2026-12-12', '2026-12-26'), shows='17:00', day='daytime', late='hanukkah',
          program=[dict(sets=['christmas']),
                   dict(sets=['christmas']),
                   dict(sets=['messiah'], note='Early show'),
@@ -100,4 +104,19 @@ NIGHTS = [
                   dict(sets=['messiah'], note='Late show'),
                   dict(sets=['christmas']),
                   dict(sets=['christmas'])]),
+    # The nights before New Year's: the New Year's set, all evening
+    dict(dates=('2026-12-27', '2026-12-30'), shows='17:00', day='daytime', late='new-years',
+         program=NEW_YEARS_NIGHT),
+    # New Year's Eve: the countdown on the clock twice, for New York's midnight at 9 pm and for ours. The show is 302 s
+    # before zero (homes/cjimti/sequences/midnight/README.md)
+    dict(dates=('2026-12-31', '2026-12-31'), shows='17:00', day='daytime', late='new-years',
+         program=[dict(sets=['new-years'] * 14),
+                  dict(show='midnight/midnight', at='20:54:58', note="New York's midnight"),
+                  dict(sets=['new-years'] * 10),
+                  dict(show='midnight/midnight', at='23:54:58', note='The countdown'),
+                  # the party runs to 3 am, then the all-night loop as usual
+                  dict(sets=['new-years'] * 11)]),
+    # The first week of January, to Twelfth Night
+    dict(dates=('2027-01-01', '2027-01-06'), shows='17:00', day='daytime', late='new-years',
+         program=NEW_YEARS_NIGHT),
 ]

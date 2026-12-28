@@ -2,7 +2,8 @@
 
 Every set is its playlist's shows, each after its spoken intro, in catalog order; an intermission is the playlist's
 `intermission` sequence. A set may have an opener: one show (a sequence id) played after the set's intermission and
-straight before it, as Hanukkah's candle-lighting show opens a night's Judas Maccabaeus. FPP takes a moment between items (measured at about 0.17 s on the cjimti player), which
+straight before it, as Hanukkah's candle-lighting show opens a night's Judas Maccabaeus. A show can also start `at` a
+clock time (the midnight countdown): whatever was on ends there, and loops fill any gap before it. FPP takes a moment between items (measured at about 0.17 s on the cjimti player), which
 adds up over a night, so it is counted in.
 """
 import datetime as dt, importlib.util, os
@@ -24,8 +25,8 @@ def load(home):
 
 
 def _at(day, hhmm, tz):
-    h, m = map(int, hhmm.split(':'))
-    return dt.datetime.combine(day, dt.time(0), tz) + dt.timedelta(hours=h, minutes=m)
+    h, m, s = (list(map(int, hhmm.split(':'))) + [0])[:3]
+    return dt.datetime.combine(day, dt.time(0), tz) + dt.timedelta(hours=h, minutes=m, seconds=s)
 
 
 def _iso(t):
@@ -113,9 +114,12 @@ def nights(home, metas):
                         t = _at(day, step['at'], tz)
                         cut = _iso(t)
                         blocks[:] = [dict(b, end=min(b['end'], cut)) for b in blocks if b['start'] < cut]
-                    end = _at(day, step['until'], tz)
+                    end = (_at(day, step['until'], tz) if 'until' in step
+                           else t + dt.timedelta(seconds=m['seconds'] + GAP))
                     blocks.append(dict(info(m['playlist']), kind='show', id=m['id'], label=m['title'],
                                        start=_iso(t), end=_iso(end), fseqName=m['fseqName']))
+                    if 'at' in step:
+                        blocks[-1]['clock'] = True              # FPP starts it on the second, not after what's before it
                     if step.get('note'):
                         blocks[-1]['note'] = step['note']
                     t = end

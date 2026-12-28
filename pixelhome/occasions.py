@@ -10,7 +10,7 @@ playlist use (e.g. CH01..CH10). `desc` describes a playlist (for an occasion, it
 the Live page; `set` names an occasion's own playlist when it isn't the occasion's name (Halloween Variety)."""
 
 OCCASIONS = [
-    dict(id='new-years', date='01-01', label="New Year's", accent='#f2c14e', prefix='NY',
+    dict(id='new-years', date='01-01', label="New Year's", accent='#f2c14e', prefix='NY', set="New Year's Variety",
          desc='Countdowns, champagne and confetti to ring in the year.'),
     dict(id='valentines', date='02-14', label="Valentine's Day", accent='#ff5d8f', prefix='VD',
          desc='Hearts, roses and love letters for the sweethearts on the street.'),
@@ -51,6 +51,8 @@ OCCASIONS = [
 
 # Playlists besides each occasion's own, in the order they list under it.
 PLAYLISTS = [
+    dict(id='midnight', occasion='new-years', label='Midnight', accent='#fff0b8', prefix='MN',
+         desc="The countdown: the last five minutes of the year, zero on the stroke of twelve, and everything after."),
     dict(id='nightmare', occasion='halloween', label='Nightmare', accent='#7fd13b', prefix='NM',
          desc="Jack Skellington's story retold in twenty scenes, with original music."),
     dict(id='chef-charlie', occasion='thanksgiving', label='Chef Charlie', accent='#f2c200', prefix='CC',
@@ -73,7 +75,7 @@ PLAYLISTS = [
 
 # The big sets, in the order the Sets page features them. Each has a page of its own (as every playlist does), with
 # its README's visitor sections when it has a README.
-SETS = ['das-rheingold', 'die-walkure', 'siegfried', 'gotterdammerung', 'elijah', 'judas-maccabaeus', 'messiah',
+SETS = ['new-years', 'das-rheingold', 'die-walkure', 'siegfried', 'gotterdammerung', 'elijah', 'judas-maccabaeus', 'messiah',
         'nightmare', 'chef-charlie', 'christmas']
 
 BY_ID = {o['id']: o for o in OCCASIONS}

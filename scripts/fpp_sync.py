@@ -109,6 +109,38 @@ def wanted(dist, home):
     return files, lists, (json.load(open(sched)) if os.path.exists(sched) else None), {m['fseqName']: m for m in seqs}
 
 
+def night_playlist(blocks, by_name, names):
+    """(name, description, items) of the FPP playlist that plays these blocks one after another."""
+    sets = [b for b in blocks if b['kind'] == 'set']
+    labels = list(dict.fromkeys(b['label'] for b in sets))
+    openers = list(dict.fromkeys(by_name[b['fseqName']]['code'] for b in blocks if b['kind'] == 'show'))
+    name = (f"{' + '.join(labels)} Night ({len(sets)} set{'s' * (len(sets) != 1)})"
+            + (f" with {' '.join(openers)}" if openers else '')) if sets else f"On the Clock {' '.join(openers)}"
+    items = []
+    for b in blocks:
+        if b['kind'] == 'show':                 # a set's opener: the one show, after its spoken intro
+            m = by_name[b['fseqName']]
+            if m.get('intro'):
+                items.append(dict(type='both', enabled=1, playOnce=0, sequenceName=m['introName'] + '.fseq',
+                                  mediaName=m['introName'] + '.mp3', videoOut='--Default--', timecode='Default',
+                                  duration=int(round(m['introFrames'] / m['fps']))))
+            items.append(dict(type='both' if m.get('audioName') else 'sequence', enabled=1, playOnce=0,
+                              sequenceName=m['fseqName'], **({'mediaName': m['audioName'], 'videoOut': '--Default--'}
+                                                           if m.get('audioName') else {}),
+                              timecode='Default', duration=int(round(m['seconds']))))
+        elif b['kind'] == 'set':
+            with_intros = f"{b['label']} Music wIntros"
+            items.append(dict(type='playlist', enabled=1, playOnce=0,
+                              name=with_intros if with_intros in names else f"{b['label']} Music"))
+        else:
+            m = by_name[b['fseqName']]
+            items.append(dict(type='both' if m.get('audioName') else 'sequence', enabled=1, playOnce=0,
+                              sequenceName=m['fseqName'], **({'mediaName': m['audioName'], 'videoOut': '--Default--'}
+                                                           if m.get('audioName') else {}),
+                              timecode='Default', duration=int(round(m['seconds']))))
+    return name, f"{' and '.join(labels)} taking turns, intermissions between" if sets else 'One show, on the clock', items
+
+
 def nights(sched, by_name, now, names):
     """Night playlists [(name, desc, items)] and FPP schedule entries for every night not over yet."""
     lists, entries = {}, []
@@ -129,39 +161,31 @@ def nights(sched, by_name, now, names):
         if not n['blocks']:
             entries.append(entry(late, on, off, 1, 0))
             continue
-        b0, b1 = t(n['blocks'][0]['start']), t(n['blocks'][-1]['end'])
-        b1 = b1.replace(second=0) + dt.timedelta(minutes=1)
-        sets = [b for b in n['blocks'] if b['kind'] == 'set']
-        labels = list(dict.fromkeys(b['label'] for b in sets))
-        openers = list(dict.fromkeys(by_name[b['fseqName']]['code'] for b in n['blocks'] if b['kind'] == 'show'))
-        name = f"{' + '.join(labels)} Night ({len(sets)} sets)" + (f" with {' '.join(openers)}" if openers else '')
-        items = []
+        # A block on the clock (the midnight countdown) starts a playlist of its own, so FPP's scheduler starts it on the
+        # second; the late loops fill any gap before it. Everything else plays straight through.
+        parts = []
         for b in n['blocks']:
-            if b['kind'] == 'show':                 # a set's opener: the one show, after its spoken intro
-                m = by_name[b['fseqName']]
-                if m.get('intro'):
-                    items.append(dict(type='both', enabled=1, playOnce=0, sequenceName=m['introName'] + '.fseq',
-                                      mediaName=m['introName'] + '.mp3', videoOut='--Default--', timecode='Default',
-                                      duration=int(round(m['introFrames'] / m['fps']))))
-                items.append(dict(type='both' if m.get('audioName') else 'sequence', enabled=1, playOnce=0,
-                                  sequenceName=m['fseqName'], **({'mediaName': m['audioName'], 'videoOut': '--Default--'}
-                                                               if m.get('audioName') else {}),
-                                  timecode='Default', duration=int(round(m['seconds']))))
-            elif b['kind'] == 'set':
-                with_intros = f"{b['label']} Music wIntros"
-                items.append(dict(type='playlist', enabled=1, playOnce=0,
-                                  name=with_intros if with_intros in names else f"{b['label']} Music"))
-            else:
-                m = by_name[b['fseqName']]
-                items.append(dict(type='both' if m.get('audioName') else 'sequence', enabled=1, playOnce=0,
-                                  sequenceName=m['fseqName'], **({'mediaName': m['audioName'], 'videoOut': '--Default--'}
-                                                               if m.get('audioName') else {}),
-                                  timecode='Default', duration=int(round(m['seconds']))))
-        lists[name] = (name, f"{' and '.join(labels)} taking turns, intermissions between", items)
-        if on < b0:
-            entries.append(entry(late, on, b0, 1, 1))       # hard stop: the show starts on the minute
-        entries.append(entry(name, b0, b1, 0, 0))
-        entries.append(entry(late, b1, off, 1, 0))
+            if not parts or b.get('clock'):
+                parts.append([])
+            parts[-1].append(b)
+        at = on
+        for i, part in enumerate(parts):
+            b0, b1 = t(part[0]['start']), t(part[-1]['end'])
+            nxt = t(parts[i + 1][0]['start']) if i + 1 < len(parts) else None
+            end = b1.replace(second=0) + dt.timedelta(minutes=1)
+            if nxt and end > nxt:
+                end = nxt
+            name, desc, items = night_playlist(part, by_name, names)
+            base, k = name, 1
+            while name in lists and lists[name][2] != items:        # the same sets in another order, on another night
+                k += 1
+                name = f'{base} {k}'
+            lists[name] = (name, desc, items)
+            if at < b0:
+                entries.append(entry(late, at, b0, 1, 1 if i == 0 or part[0].get('clock') else 0))   # hard stop: on the minute
+            entries.append(entry(name, b0, end, 0, 1 if end == nxt else 0))
+            at = end
+        entries.append(entry(late, at, off, 1, 0))
     return list(lists.values()), entries
 
 

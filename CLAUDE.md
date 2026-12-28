@@ -82,7 +82,9 @@ the porch, so the street can see how long is left; its score marks each minute a
 finale (`MARKS`), at about -19 dBFS.
 `homes/<home>/schedule.py` says which sets play which nights at clock times (a set can have an `opener`, one show
 straight before it: Hanukkah's candle-lighting for the night) (and which loops keep the house lit
-by day and late at night: it is never dark). The build works it out against the
+by day and late at night: it is never dark). A step `dict(show=id, at='HH:MM:SS')` plays one show on the clock: it gets a playlist and schedule
+entry of its own, and the late loops fill the gap before it (New Year's Eve's *Midnight*, whose `LEAD` makes up for the player's start delay;
+`homes/cjimti/sequences/midnight/README.md`). The build works it out against the
 catalog into `data/<home>/schedule.json` (the Live page's show times), and `scripts/fpp_sync.py --apply` writes
 the same nights into FPP (a playlist per kind of night and the whole schedule), uploads what changed and removes
 what the site doesn't have. Change the schedule, `make verify`, then sync.
